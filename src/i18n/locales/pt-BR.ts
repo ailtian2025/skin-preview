@@ -4,10 +4,10 @@ import type { MessageSchema } from './zh-CN'
 const messages: MessageSchema = {
   nav: {
     home: 'Início',
-    category: 'Categorias',
-    discover: 'Descobrir',
-    message: 'Mensagens',
-    mine: 'Perfil',
+    bonuses: 'Bônus',
+    share: 'Compartilhar',
+    deposit: 'Depósito',
+    profile: 'Perfil',
   },
   common: {
     placeholderHint: 'Conteúdo em breve',
@@ -18,6 +18,7 @@ const messages: MessageSchema = {
   },
   theme: {
     names: {
+      'olive-green': 'Verde Oliva',
       'deep-sea-teal': 'Verde-azulado Profundo',
       'supreme-green': 'Verde Supremo',
     },

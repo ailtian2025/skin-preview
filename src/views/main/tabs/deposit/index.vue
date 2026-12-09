@@ -6,5 +6,5 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <PagePlaceholder :title="t('nav.message')" />
+  <PagePlaceholder :title="t('nav.deposit')" />
 </template>

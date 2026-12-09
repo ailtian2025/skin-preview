@@ -5,10 +5,10 @@
 const messages = {
   nav: {
     home: '首页',
-    category: '分类',
-    discover: '发现',
-    message: '消息',
-    mine: '我的',
+    bonuses: '优惠',
+    share: '分享',
+    deposit: '充值',
+    profile: '我的',
   },
   common: {
     placeholderHint: '页面内容待设计',
@@ -19,6 +19,7 @@ const messages = {
   },
   theme: {
     names: {
+      'olive-green': '橄榄绿',
       'deep-sea-teal': '深海蓝绿',
       'supreme-green': '至尊绿',
     },

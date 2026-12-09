@@ -6,5 +6,5 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <PagePlaceholder :title="t('nav.discover')" />
+  <PagePlaceholder :title="t('nav.bonuses')" />
 </template>

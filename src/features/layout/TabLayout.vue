@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import TabBar, { type TabBarItem } from '@/widgets/TabBar.vue'
+import TabBar, { type TabBarCenterItem, type TabBarItem } from '@/widgets/TabBar.vue'
 import IconHome from '@/components/icons/IconHome.vue'
-import IconCategory from '@/components/icons/IconCategory.vue'
-import IconDiscover from '@/components/icons/IconDiscover.vue'
-import IconMessage from '@/components/icons/IconMessage.vue'
+import IconHomeFilled from '@/components/icons/IconHomeFilled.vue'
+import IconGift from '@/components/icons/IconGift.vue'
+import IconGiftFilled from '@/components/icons/IconGiftFilled.vue'
+import IconShare from '@/components/icons/IconShare.vue'
+import IconWallet from '@/components/icons/IconWallet.vue'
+import IconWalletFilled from '@/components/icons/IconWalletFilled.vue'
 import IconUser from '@/components/icons/IconUser.vue'
+import IconUserFilled from '@/components/icons/IconUserFilled.vue'
 
 /**
  * 带底部导航栏的页面框架。内容通过默认插槽传入。
@@ -16,12 +20,17 @@ const { t } = useI18n()
 
 // 文案在这里翻译好再交给 TabBar，widgets 不感知语言
 const tabs = computed<TabBarItem[]>(() => [
-  { key: 'home', label: t('nav.home'), icon: IconHome },
-  { key: 'category', label: t('nav.category'), icon: IconCategory },
-  { key: 'discover', label: t('nav.discover'), icon: IconDiscover },
-  { key: 'message', label: t('nav.message'), icon: IconMessage },
-  { key: 'mine', label: t('nav.mine'), icon: IconUser },
+  { key: 'home', label: t('nav.home'), icon: IconHome, activeIcon: IconHomeFilled },
+  { key: 'bonuses', label: t('nav.bonuses'), icon: IconGift, activeIcon: IconGiftFilled },
+  { key: 'deposit', label: t('nav.deposit'), icon: IconWallet, activeIcon: IconWalletFilled },
+  { key: 'profile', label: t('nav.profile'), icon: IconUser, activeIcon: IconUserFilled },
 ])
+
+const center = computed<TabBarCenterItem>(() => ({
+  key: 'share',
+  label: t('nav.share'),
+  icon: IconShare,
+}))
 
 defineProps<{
   active: string
@@ -37,7 +46,13 @@ const emit = defineEmits<{
     <main class="content">
       <slot />
     </main>
-    <TabBar class="tab-bar" :items="tabs" :active="active" @select="emit('select', $event)" />
+    <TabBar
+      class="tab-bar"
+      :items="tabs"
+      :center="center"
+      :active="active"
+      @select="emit('select', $event)"
+    />
   </div>
 </template>
 
