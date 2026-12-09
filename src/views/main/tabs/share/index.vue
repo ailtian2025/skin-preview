@@ -1,10 +1,7 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n'
-import PagePlaceholder from '@/features/common/PagePlaceholder.vue'
-
-const { t } = useI18n()
+import ShareFeature from '@/features/main/tabs/share/index.vue'
 </script>
 
 <template>
-  <PagePlaceholder :title="t('nav.share')" />
+  <ShareFeature />
 </template>

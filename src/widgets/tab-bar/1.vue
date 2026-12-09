@@ -1,37 +1,15 @@
 <script setup lang="ts">
-import { computed, type Component } from 'vue'
+import { computed } from 'vue'
+import type { TabBarEmits, TabBarProps } from './types'
 
 /**
- * 底部导航栏（Figma：tab bar / module/tab-bar 底部导航）。
+ * 底部导航栏 · 样式 1：凸起式（Figma：tab bar / module/tab-bar 底部导航）。
  * 两侧为普通导航项，中间为凸起的圆形按钮；导航栏背景是带中间凸起的异形底板。
  * 只负责显示：选中项由 active 传入，点击时发出 select 事件，由上层决定如何跳转。
  */
-export interface TabBarItem {
-  key: string
-  label: string
-  /** 未选中图标（线框） */
-  icon: Component
-  /** 选中图标（实心） */
-  activeIcon: Component
-}
+const props = defineProps<TabBarProps>()
 
-export interface TabBarCenterItem {
-  key: string
-  /** 中间按钮不显示文字，label 用作无障碍名称 */
-  label: string
-  icon: Component
-}
-
-const props = defineProps<{
-  /** 两侧的导航项，前一半在左侧、后一半在右侧 */
-  items: ReadonlyArray<TabBarItem>
-  center: TabBarCenterItem
-  active: string
-}>()
-
-const emit = defineEmits<{
-  select: [key: string]
-}>()
+const emit = defineEmits<TabBarEmits>()
 
 const half = computed(() => Math.ceil(props.items.length / 2))
 const leftItems = computed(() => props.items.slice(0, half.value))

@@ -4,11 +4,21 @@ import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescri
 import pluginVue from 'eslint-plugin-vue'
 import pluginOxlint from 'eslint-plugin-oxlint'
 import skipFormatting from 'eslint-config-prettier/flat'
+import viewFeatureMapping from './eslint/rules/view-feature-mapping.ts'
+import widgetStructure from './eslint/rules/widget-structure.ts'
 
 // To allow more languages other than `ts` in `.vue` files, uncomment the following lines:
 // import { configureVueProject } from '@vue/eslint-config-typescript'
 // configureVueProject({ scriptLangs: ['ts', 'tsx'] })
 // More info at https://github.com/vuejs/eslint-config-typescript/#advanced-setup
+
+// 项目自定义规则（目录结构约定，详见 AGENTS.md）
+const appPlugin = {
+  rules: {
+    'view-feature-mapping': viewFeatureMapping,
+    'widget-structure': widgetStructure,
+  },
+}
 
 // 分层依赖规则（详见 AGENTS.md）：views → features → widgets → components
 const forbid = (dirs: string[], message: string) => ({
@@ -69,11 +79,30 @@ export default defineConfigWithVueTs(
   ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
 
   {
-    // 页面统一命名为 views/<page>/index.vue，只作为路由组件使用，不会与 HTML 标签冲突
-    name: 'app/views-index-name',
-    files: ['src/views/**/index.vue'],
+    // 页面 views/<page>/index.vue 与视图入口 features/<page>/index.vue 统一命名为 index.vue，
+    // 组合部件的样式 widgets/<部件>/<编号>.vue 用编号命名；它们只按路径引入或由 registry 动态加载，不会与 HTML 标签冲突
+    name: 'app/index-file-name',
+    files: ['src/views/**/index.vue', 'src/features/**/index.vue', 'src/widgets/*/[0-9]*.vue'],
     rules: {
       'vue/multi-word-component-names': 'off',
+    },
+  },
+  {
+    // views 与 features 一一对应（规则实现见 eslint/rules/view-feature-mapping.ts）
+    name: 'app/view-feature-mapping',
+    files: ['src/views/**/*.{vue,ts}', 'src/features/**/*.{vue,ts}'],
+    plugins: { app: appPlugin },
+    rules: {
+      'app/view-feature-mapping': 'error',
+    },
+  },
+  {
+    // 组合部件一个目录，样式用编号命名，外部只能通过 registry 和 types 引入（规则实现见 eslint/rules/widget-structure.ts）
+    name: 'app/widget-structure',
+    files: ['src/**/*.{vue,ts}'],
+    plugins: { app: appPlugin },
+    rules: {
+      'app/widget-structure': 'error',
     },
   },
   {

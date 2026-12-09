@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import TabBar, { type TabBarCenterItem, type TabBarItem } from '@/widgets/TabBar.vue'
+import { resolveWidget, type WidgetConfig } from '@/widgets/registry'
+import type { TabBarCenterItem, TabBarItem } from '@/widgets/tab-bar/types'
 import IconHome from '@/components/icons/IconHome.vue'
 import IconHomeFilled from '@/components/icons/IconHomeFilled.vue'
 import IconGift from '@/components/icons/IconGift.vue'
@@ -14,7 +15,7 @@ import IconUserFilled from '@/components/icons/IconUserFilled.vue'
 
 /**
  * 带底部导航栏的页面框架。内容通过默认插槽传入。
- * 导航项的 key 与 src/router/index.ts 中的路由 name 一一对应。
+ * 对应页面 src/views/main/index.vue；导航项的 key 与 src/router/index.ts 中的路由 name 一一对应。
  */
 const { t } = useI18n()
 
@@ -32,9 +33,13 @@ const center = computed<TabBarCenterItem>(() => ({
   icon: IconShare,
 }))
 
-defineProps<{
+const props = defineProps<{
   active: string
+  /** 底部导航栏使用的部件和样式，来自页面布局配置 */
+  tabBar: WidgetConfig
 }>()
+
+const TabBar = computed(() => resolveWidget(props.tabBar))
 
 const emit = defineEmits<{
   select: [key: string]
@@ -46,13 +51,16 @@ const emit = defineEmits<{
     <main class="content">
       <slot />
     </main>
-    <TabBar
-      class="tab-bar"
-      :items="tabs"
-      :center="center"
-      :active="active"
-      @select="emit('select', $event)"
-    />
+    <!-- 定位放在外层容器上：样式组件按需异步加载，它的 CSS 晚于这里插入，直接给组件根元素设定位会被覆盖 -->
+    <div class="tab-bar">
+      <component
+        :is="TabBar"
+        :items="tabs"
+        :center="center"
+        :active="active"
+        @select="emit('select', $event)"
+      />
+    </div>
   </div>
 </template>
 

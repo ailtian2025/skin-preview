@@ -1,10 +1,7 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n'
-import PagePlaceholder from '@/features/common/PagePlaceholder.vue'
-
-const { t } = useI18n()
+import BonusesFeature from '@/features/main/tabs/bonuses/index.vue'
 </script>
 
 <template>
-  <PagePlaceholder :title="t('nav.bonuses')" />
+  <BonusesFeature />
 </template>

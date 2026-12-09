@@ -1,10 +1,7 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n'
-import PagePlaceholder from '@/features/common/PagePlaceholder.vue'
-
-const { t } = useI18n()
+import ProfileFeature from '@/features/main/tabs/profile/index.vue'
 </script>
 
 <template>
-  <PagePlaceholder :title="t('nav.profile')" />
+  <ProfileFeature />
 </template>

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n'
-import PagePlaceholder from '@/features/common/PagePlaceholder.vue'
+import { usePageLayoutStore } from '@/stores/page-layout'
+import HomeFeature from '@/features/main/tabs/home/index.vue'
 
-const { t } = useI18n()
+const pageLayout = usePageLayoutStore()
 </script>
 
 <template>
-  <PagePlaceholder :title="t('nav.home')" />
+  <HomeFeature :modules="pageLayout.visibleHome" />
 </template>

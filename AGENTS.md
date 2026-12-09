@@ -13,15 +13,15 @@ views  →  features  →  widgets  →  components
 | 目录 | 职责 | 可以依赖 | 禁止 |
 | --- | --- | --- | --- |
 | `src/views/` | 路由页面与逻辑：取数据、调用 stores、使用 router、处理事件 | `features`、`stores`、`router`、`i18n`、`vue-router`、`pinia`、`vue-i18n` | 直接引入 `components`、`widgets`；写大段模板 |
-| `src/features/` | 纯视图渲染：按业务模块组织页面里的内容区块 | `widgets`、`components`、同一业务模块内的其他 features、`vue-i18n` 的 `useI18n` | 引入 `views`、`stores`、`router`、`i18n`、`vue-router`、`pinia`、`vue-i18n` 的其他导出；调用 `fetch` |
-| `src/widgets/` | 复合型组件：由多个基础组件组合而成、可跨业务复用 | `components`、其他 `widgets` | 引入 `views`、`features`、`stores`、`router`、`i18n`、`vue-router`、`pinia`、`vue-i18n`；调用 `fetch` |
+| `src/features/` | 纯视图渲染：与 views 一一对应，`features/<页面>/` 存放该页面的视图 | `widgets`、`components`、本页面目录下的 features、`features/common`、`vue-i18n` 的 `useI18n` | 引入 `views`、`stores`、`router`、`i18n`、`vue-router`、`pinia`、`vue-i18n` 的其他导出；调用 `fetch` |
+| `src/widgets/` | 组合部件：由多个基础组件组合而成、可跨业务复用；每个部件一个目录，可有多种样式 | `components`、其他 `widgets` | 引入 `views`、`features`、`stores`、`router`、`i18n`、`vue-router`、`pinia`、`vue-i18n`；调用 `fetch` |
 | `src/components/` | 复用组件：最基础、与业务无关的组件和图标 | 其他 `components` | 引入其他任何层、`stores`、`router`、`i18n`、`vue-router`、`pinia`、`vue-i18n`；调用 `fetch` |
 
 ## 编写要求
 
-- **views**：模板只负责拼装 features，例如 `<HomeContent :list="list" @select="onSelect" />`。数据、状态、请求、跳转都写在这里，通过 props 传给 features，通过事件接收交互。
-- **features**：放在 `src/features/<业务模块>/` 下，例如 `src/features/home/`。只接收 props、只发出 emits，不持有业务数据，不做请求或跳转。
-- **widgets**：必须能脱离具体业务使用，数据全部来自 props，交互全部通过 emits 抛出。只允许组件内部的纯界面状态，例如展开/收起。
+- **views**：模板只渲染对应的视图入口，例如 `<HomeFeature :list="list" @select="onSelect" />`。数据、状态、请求、跳转都写在这里，通过 props 传给 features，通过事件接收交互。
+- **features**：放在与页面对应的 `src/features/<页面>/` 下（见下文「views 与 features 的对应关系」）。只接收 props、只发出 emits，不持有业务数据，不做请求或跳转。
+- **widgets**：必须能脱离具体业务使用，数据全部来自 props，交互全部通过 emits 抛出。只允许组件内部的纯界面状态，例如展开/收起。目录结构见下文「组合部件的目录与样式」。
 - **components**：保持原子化，不包含业务文案和业务逻辑。
 - 新增文件前先判断它属于哪一层；拿不准时，按"有没有逻辑 → views；是不是某个业务专用 → features；是不是多个组件的组合 → widgets；否则 → components"来判断。
 - 不要为了绕过限制而把逻辑塞进 composable 再在下层调用；需要的数据由 views 准备好往下传。
@@ -39,9 +39,86 @@ src/views/
     ├── index.vue          # 首页框架：底部导航栏 + 子页出口
     └── tabs/
         ├── home/index.vue
-        ├── category/index.vue
+        ├── bonuses/index.vue
         └── ...
 ```
+
+### views 与 features 的对应关系
+
+每个页面 `src/views/<页面>/index.vue` 都有一个同路径的视图入口 `src/features/<页面>/index.vue`：
+
+```
+src/views/main/index.vue             ↔  src/features/main/index.vue
+src/views/main/tabs/home/index.vue   ↔  src/features/main/tabs/home/index.vue
+```
+
+- **页面只渲染自己的视图入口**：`views/<页面>/index.vue` 只能从 features 引入 `features/<页面>/index.vue` 这一个文件，引入名用 `XxxFeature`，例如 `import HomeFeature from '@/features/main/tabs/home/index.vue'`。页面上的其他区块都在视图入口里组合。
+- **页面专属区块放在视图入口旁边**：例如首页轮播放 `features/main/tabs/home/HomeBanner.vue`，由 `features/main/tabs/home/index.vue` 引入。区块文件用多单词的 PascalCase 命名。
+- **features 之间的引用范围**：`features/<页面>/` 下的文件只能引入本页面目录下的视图和 `features/common`，不能引入其他页面的视图。需要在多个页面复用时，移到 `features/common`；如果与业务无关，考虑做成 `widgets`。
+- **两个例外目录**不对应页面：
+  - `features/common/`：多个页面共用的视图，例如 `PagePlaceholder`。只能引入 `features/common`。
+  - `features/shell/`：应用外壳（`App.vue` 两侧面板）的视图，例如 `ThemeSwitcher`、`LocaleSwitcher`。可以引入 `features/common` 和 `features/shell`。
+- **新增页面**：同时创建 `views/<页面>/index.vue` 和 `features/<页面>/index.vue`，并在路由中登记。
+
+以上规则由自定义 lint 规则 `app/view-feature-mapping`（`eslint/rules/view-feature-mapping.ts`）检查：页面文件不叫 `index.vue`、缺少视图入口、页面引入了其他 features、跨页面引用、features 下出现没有对应页面的目录，都会报错。
+
+### 组合部件的目录与样式
+
+每个组合部件一个目录，同一个部件可以有多种样式（不同的外观或布局），用编号区分。部件和样式**按目录约定自动注册**，不需要手动登记：
+
+```
+src/widgets/
+├── registry.ts             # 自动收集全部部件和样式（import.meta.glob），提供 WIDGETS、resolveWidget() 和配置项类型
+├── tab-bar/                # 部件 "tab-bar"
+│   ├── types.ts            # 各样式共用的 props / 事件类型
+│   ├── 1.vue               # 样式 1（凸起式，Figma 设计稿）
+│   ├── 2.vue               # 样式 2（平铺式）
+│   └── parts/              # （可选）样式内部用的子组件，不会被当成样式
+└── module-placeholder/     # 部件 "module-placeholder"：首页模块实现之前的占位块
+```
+
+- **目录**：`src/widgets/<部件>/`，目录名用小写短横线；`src/widgets/` 下只允许 `registry.ts`。
+- **样式文件**：部件目录第一层的 `.vue` 都是样式，用编号命名：`1.vue`、`2.vue`……编号就是配置里的 `variant`。
+- **样式可互换**：同一部件的所有样式接收相同的 props、发出相同的事件（定义在 `types.ts`），切换样式时不需要改任何传参。
+- **按需加载**：每个样式单独打包，第一次渲染到时才下载。因此样式组件的 CSS 会晚于使用方插入，**不要在 features 里给 `<component :is>` 的根元素写定位、尺寸等样式**（会被样式组件自己的根样式覆盖），需要时包一层容器，把样式写在容器上。
+- **新增样式**：在部件目录添加下一个编号的 `.vue` 文件，然后在每种语言的 `widgets.<部件>.variants.<编号>` 中添加显示名称（缺少名称时面板显示「样式 N」）。
+- **新增组合部件**：新建 `src/widgets/<部件>/`，放入 `types.ts` 和至少一个样式文件 `1.vue`，在每种语言的 `widgets.<部件>.name` 中添加部件名称。
+
+以上目录规则由自定义 lint 规则 `app/widget-structure`（`eslint/rules/widget-structure.ts`）检查：`src/widgets/` 下出现 `registry.ts` 以外的文件、部件目录名不是小写短横线、样式文件不是编号命名、从部件目录外直接引入样式或内部文件（应通过 `registry` 和 `types`），都会报错。
+
+### 页面布局配置
+
+页面由哪些组合部件组成、用哪个样式、按什么顺序排列，统一写在 `src/config/page-layout.ts`：
+
+```ts
+export const PAGE_LAYOUT: PageLayoutConfig = {
+  // 所有底部导航子页共用、位置固定的部件；props 由页面框架 features/main 提供
+  layout: {
+    tabBar: { widget: 'tab-bar', variant: 1 },
+  },
+  // 首页模块：按数组顺序从上到下渲染；同一部件可以出现多次，各自带不同的 props
+  home: [
+    {
+      id: 'games-hot',
+      widget: 'module-placeholder',
+      variant: 2,
+      props: { title: { i18n: 'home.modules.gamesHot' }, height: 220 },
+    },
+    {
+      id: 'games-pg',
+      widget: 'module-placeholder',
+      variant: 2,
+      props: { title: { i18n: 'home.modules.gamesPg' }, height: 220 },
+    },
+  ],
+}
+```
+
+- **配置项**：`widget` 是部件目录名，`variant` 是样式编号，`id` 在首页中唯一，`enabled: false` 表示默认不显示（仍出现在面板中，可勾选），`props` 原样传给部件。
+- **文案**：`props` 中的文案写成 `{ i18n: '<语言文件 key>' }`，由 features 翻译后再传给部件；不要在配置里写死文字。
+- **新增首页模块**：在 `home` 数组中加一项即可，不需要改 features。
+- **运行时状态**：配置文件只是初始值，运行时由 `src/stores/page-layout.ts` 的 `usePageLayoutStore()` 维护。左侧面板 `features/shell/PageLayoutEditor.vue` 可以切换样式、上移下移、勾选是否显示，修改只能通过该 store 的方法。首页只渲染 `visibleHome`（`enabled !== false` 的模块）。
+- **渲染**：页面（views）把 `layout.tabBar` / `visibleHome` 传给 features；features 用 `resolveWidget(config)` 取得组件，再用 `<component :is>` 渲染（首页见 `features/main/tabs/home/index.vue`）。类型从 `@/widgets/registry` 和 `@/widgets/<部件>/types` 引入。
 
 ## 屏幕自适应
 
@@ -104,7 +181,7 @@ src/views/
 各层职责：
 
 - **views / features**：用 `const { t } = useI18n()` 取文案。features 只能从 `vue-i18n` 引入 `useI18n`。
-- **widgets / components**：不感知语言，不引入 `vue-i18n`；文案由上层翻译好后通过 props 或插槽传入（例如 `TabBar` 的 `label`）。
+- **widgets / components**：不感知语言，不引入 `vue-i18n`；文案由上层翻译好后通过 props 或插槽传入（例如底部导航 `tab-bar` 的 `label`）。
 - **切换语言**：只能在 views（或 App.vue）中调用 `useLocaleStore().setLocale()`，不要直接修改 `locale.value`。
 - 已关闭全局注入（`globalInjection: false`），模板里不能用 `$t`，统一用 `useI18n()` 返回的 `t`。
 
