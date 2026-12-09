@@ -66,18 +66,20 @@ let latestRequest = 0
 /**
  * 加载并切换到指定语言，同步 <html lang>。
  * 连续切换时只有最后一次生效，避免先发起、后加载完的请求把语言改回去。
+ * 返回是否真正切换到了该语言：被之后的切换取代时返回 false，加载失败时抛出错误。
  */
-export async function applyLocale(name: LocaleName): Promise<void> {
+export async function applyLocale(name: LocaleName): Promise<boolean> {
   const request = ++latestRequest
 
   if (!i18n.global.availableLocales.includes(name)) {
     const { default: messages } = await loaders[name]()
     i18n.global.setLocaleMessage(name, messages)
   }
-  if (request !== latestRequest) return
+  if (request !== latestRequest) return false
 
   i18n.global.locale.value = name
   document.documentElement.lang = name
+  return true
 }
 
 /** 记住用户主动选择的语言，下次打开时使用。 */

@@ -10,8 +10,8 @@ export const useLocaleStore = defineStore('locale', () => {
   const locale = computed(() => i18n.global.locale.value)
 
   async function setLocale(name: LocaleName) {
-    rememberLocale(name)
-    await applyLocale(name)
+    // 切换成功后才记住，保证存下的语言与界面一致；被后续切换取代或加载失败时都不保存
+    if (await applyLocale(name)) rememberLocale(name)
   }
 
   return { locale, setLocale }
