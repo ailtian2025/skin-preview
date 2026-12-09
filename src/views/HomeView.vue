@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import TheWelcome from '../components/TheWelcome.vue'
+import TheWelcome from '@/features/home/TheWelcome.vue'
+
+const openReadmeInEditor = () => fetch('/__open-in-editor?file=README.md')
 </script>
 
 <template>
   <main>
-    <TheWelcome />
+    <TheWelcome @open-readme="openReadmeInEditor" />
   </main>
 </template>
