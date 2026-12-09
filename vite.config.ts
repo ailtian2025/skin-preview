@@ -16,6 +16,12 @@ export default defineConfig({
     // Vue DevTools 默认关闭，页面底部不显示浮动按钮；需要时运行 npm run dev:devtools
     process.env.VUE_DEVTOOLS === 'true' && vueDevTools(),
   ],
+  // vue-i18n 编译开关：只用 Composition API，构建时移除 Legacy API 以减小体积
+  define: {
+    __VUE_I18N_FULL_INSTALL__: true,
+    __VUE_I18N_LEGACY_API__: false,
+    __INTLIFY_PROD_DEVTOOLS__: false,
+  },
   css: {
     postcss: {
       plugins: [

@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import TheWelcome from '@/features/home/TheWelcome.vue'
+import { useI18n } from 'vue-i18n'
+import PagePlaceholder from '@/features/common/PagePlaceholder.vue'
 
-const openReadmeInEditor = () => fetch('/__open-in-editor?file=README.md')
+const { t } = useI18n()
 </script>
 
 <template>
-  <main>
-    <TheWelcome @open-readme="openReadmeInEditor" />
-  </main>
+  <PagePlaceholder :title="t('nav.home')" />
 </template>

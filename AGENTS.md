@@ -12,10 +12,10 @@ views  →  features  →  widgets  →  components
 
 | 目录 | 职责 | 可以依赖 | 禁止 |
 | --- | --- | --- | --- |
-| `src/views/` | 路由页面与逻辑：取数据、调用 stores、使用 router、处理事件 | `features`、`stores`、`router`、`vue-router`、`pinia` | 直接引入 `components`、`widgets`；写大段模板 |
-| `src/features/` | 纯视图渲染：按业务模块组织页面里的内容区块 | `widgets`、`components`、同一业务模块内的其他 features | 引入 `views`、`stores`、`router`、`vue-router`、`pinia`；调用 `fetch` |
-| `src/widgets/` | 复合型组件：由多个基础组件组合而成、可跨业务复用 | `components`、其他 `widgets` | 引入 `views`、`features`、`stores`、`router`、`vue-router`、`pinia`；调用 `fetch` |
-| `src/components/` | 复用组件：最基础、与业务无关的组件和图标 | 其他 `components` | 引入其他任何层、`stores`、`router`、`vue-router`、`pinia`；调用 `fetch` |
+| `src/views/` | 路由页面与逻辑：取数据、调用 stores、使用 router、处理事件 | `features`、`stores`、`router`、`i18n`、`vue-router`、`pinia`、`vue-i18n` | 直接引入 `components`、`widgets`；写大段模板 |
+| `src/features/` | 纯视图渲染：按业务模块组织页面里的内容区块 | `widgets`、`components`、同一业务模块内的其他 features、`vue-i18n` 的 `useI18n` | 引入 `views`、`stores`、`router`、`i18n`、`vue-router`、`pinia`、`vue-i18n` 的其他导出；调用 `fetch` |
+| `src/widgets/` | 复合型组件：由多个基础组件组合而成、可跨业务复用 | `components`、其他 `widgets` | 引入 `views`、`features`、`stores`、`router`、`i18n`、`vue-router`、`pinia`、`vue-i18n`；调用 `fetch` |
+| `src/components/` | 复用组件：最基础、与业务无关的组件和图标 | 其他 `components` | 引入其他任何层、`stores`、`router`、`i18n`、`vue-router`、`pinia`、`vue-i18n`；调用 `fetch` |
 
 ## 编写要求
 
@@ -73,9 +73,39 @@ views  →  features  →  widgets  →  components
 - 两侧控制面板用 `--app-shell-*` 变量；在 `.page` 外使用 `--ep-` 主题颜色变量会取不到值。
 - 用 `<Teleport>` 渲染弹窗等内容时，目标必须在 `.page` 内部，或给弹窗容器也绑定 `data-theme`，否则取不到主题变量。
 
+## 多语言
+
+使用 `vue-i18n`（Composition API，`legacy: false`）。
+
+| 文件 | 内容 |
+| --- | --- |
+| `src/i18n/locales/zh-CN.ts` | 简体中文文案。默认语言、回退语言，它的结构即全部语言的类型 `MessageSchema` |
+| `src/i18n/locales/<语言>.ts` | 其他语言文案，类型标注为 `MessageSchema`，缺少或多出 key 时 type-check 报错 |
+| `src/i18n/index.ts` | i18n 实例、语言列表 `LOCALES`、按需加载 `applyLocale()`、初始语言检测 |
+| `src/stores/locale.ts` | 当前语言 store `useLocaleStore()`，切换语言用 `setLocale()` |
+
+各层职责：
+
+- **views / features**：用 `const { t } = useI18n()` 取文案。features 只能从 `vue-i18n` 引入 `useI18n`。
+- **widgets / components**：不感知语言，不引入 `vue-i18n`；文案由上层翻译好后通过 props 或插槽传入（例如 `TabBar` 的 `label`）。
+- **切换语言**：只能在 views（或 App.vue）中调用 `useLocaleStore().setLocale()`，不要直接修改 `locale.value`。
+- 已关闭全局注入（`globalInjection: false`），模板里不能用 `$t`，统一用 `useI18n()` 返回的 `t`。
+
+编写要求：
+
+- 界面上的文字一律写进语言文件，不要在模板或脚本里写死中文或英文。
+- 新增文案：先加在 `zh-CN.ts`，再在其他所有语言文件中补齐。key 用小驼峰，按页面或业务模块分组，如 `nav.home`、`common.placeholderHint`；需要与代码里的标识对应时可用 `-`，如 `theme.names.deep-sea-teal`。
+- `t()` 能自动补全 key，但**不会**在 type-check 时拦截写错的 key；写错时开发环境控制台会提示 `Not found 'xxx' key`，页面上原样显示 key。
+- 变量用插值，不要拼接字符串：`'共 {count} 件'` + `t('cart.total', { count })`。复数用 `|` 分隔：`'no items | one item | {n} items'` + `t('cart.items', n)`。
+- 文案中的 `{`、`}`、`@`、`$`、`|` 是语法字符，作为普通文字时写成 `{'@'}` 这样的字面量。
+- 译文长度差异大（英文通常比中文长），布局要允许换行或截断，不要按中文字数写死宽度。
+- 日期、数字、货币用 `Intl` 或 vue-i18n 的 `d()` / `n()` 按当前语言格式化，不要手动拼接。
+- 新增语言：复制 `src/i18n/locales/en-US.ts` 改名并翻译，在 `src/i18n/index.ts` 的 `LOCALES` 和 `loaders` 中各登记一行；`label` 用该语言自身书写（如 `日本語`）。非默认语言会被打包成单独的文件，首次切换到它时才下载。
+- 初始语言依次取：用户上次选择的语言（`localStorage`）→ 浏览器语言（按完整标签，再按语种匹配）→ `zh-CN`。
+
 ## 规则检查
 
-分层规则由 `eslint.config.ts` 中的 `app/layer-*` 配置强制执行，违反时 `npm run lint` 会报错。改完代码后运行：
+分层规则由 `eslint.config.ts` 中的 `app/layer-*`（含多语言的引入限制）和 `app/i18n-no-global` 配置强制执行，违反时 `npm run lint` 会报错。改完代码后运行：
 
 ```bash
 npm run lint

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+
 /**
  * 主题切换面板：单选列表，显示主题名称和主色调色块。
  * 位于应用外壳（.page 之外），面板本身使用 --app-shell-* 变量；
@@ -9,11 +11,13 @@ defineProps<{
 }>()
 
 const selected = defineModel<string>({ required: true })
+
+const { t } = useI18n()
 </script>
 
 <template>
   <fieldset class="theme-switcher">
-    <legend class="title">主题</legend>
+    <legend class="title">{{ t('shell.theme') }}</legend>
 
     <label
       v-for="theme in themes"

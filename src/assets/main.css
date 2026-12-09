@@ -4,16 +4,12 @@
   font-weight: normal;
 }
 
-a,
-.green {
+a {
+  color: inherit;
   text-decoration: none;
-  color: var(--ep-color-text-brand-primary);
-  transition: 0.4s;
-  padding: 3px;
 }
 
-@media (hover: hover) {
-  a:hover {
-    background-color: var(--ep-color-background-fill-glow-primary-opacity-40);
-  }
+button {
+  font: inherit;
+  color: inherit;
 }
