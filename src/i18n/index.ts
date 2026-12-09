@@ -9,6 +9,7 @@ import zhCN, { type MessageSchema } from './locales/zh-CN'
 export const LOCALES = [
   { name: 'zh-CN', label: '简体中文' },
   { name: 'en-US', label: 'English' },
+  { name: 'pt-BR', label: 'Português (Brasil)' },
 ] as const
 
 export type LocaleName = (typeof LOCALES)[number]['name']
@@ -21,6 +22,7 @@ const STORAGE_KEY = 'locale'
 const loaders: Record<LocaleName, () => Promise<{ default: MessageSchema }>> = {
   'zh-CN': async () => ({ default: zhCN }),
   'en-US': () => import('./locales/en-US'),
+  'pt-BR': () => import('./locales/pt-BR'),
 }
 
 // 启动时只有默认语言的文案，其余语言由 applyLocale() 按需加入
@@ -48,7 +50,7 @@ export function detectLocale(): LocaleName {
     const lower = tag.toLowerCase()
     const exact = LOCALES.find((locale) => locale.name.toLowerCase() === lower)
     if (exact) return exact.name
-    // 只匹配语种，例如 en-GB → en-US、zh → zh-CN
+    // 只匹配语种，例如 en-GB → en-US、zh → zh-CN、pt-PT → pt-BR
     const language = lower.split('-')[0]
     const sameLanguage = LOCALES.find((locale) =>
       locale.name.toLowerCase().startsWith(`${language}-`),
