@@ -1,0 +1,88 @@
+/*
+ * 与主题无关的设计变量：数值、字号、字重、圆角、字体，以及黑白透明度色。
+ * 尺寸按设计稿写 px，构建时由 postcss-pxtorem 换算成 rem 并随屏幕自适应。
+ * 需要固定像素时见 AGENTS.md「屏幕自适应」。
+ */
+:root {
+  /* 数值 */
+  --ep-values-2: 2px;
+  --ep-values-4: 4px;
+  --ep-values-6: 6px;
+  --ep-values-8: 8px;
+  --ep-values-10: 10px;
+  --ep-values-12: 12px;
+  --ep-values-14: 14px;
+  --ep-values-16: 16px;
+  --ep-values-18: 18px;
+  --ep-values-20: 20px;
+  --ep-values-24: 24px;
+  --ep-values-32: 32px;
+  --ep-values-36: 36px;
+  --ep-values-70: 70px;
+  --ep-values-infinity: 9999px;
+
+  /* 字体 */
+  --ep-default-font-family: 'Prompt', -apple-system, 'Roboto', sans-serif;
+  --ep-font-family: 'Prompt', -apple-system, 'Roboto', sans-serif;
+
+  /* 字号 */
+  --ep-font-size-xs: var(--ep-values-10);
+  --ep-font-size-s: var(--ep-values-12);
+  --ep-font-size-m: var(--ep-values-14);
+  --ep-font-size-l: var(--ep-values-16);
+  --ep-font-size-xl: var(--ep-values-18);
+  --ep-font-size-xxl: var(--ep-values-24);
+  --ep-font-size-xxxl: var(--ep-values-36);
+  --ep-font-size-xxxxl: var(--ep-values-70);
+
+  /* 字重 */
+  --ep-font-weight-light: 200;
+  --ep-font-weight-regular: 400;
+  --ep-font-weight-medium: 600;
+  --ep-font-weight-bold: 700;
+  --ep-font-weight-black: 900;
+
+  /* 圆角 */
+  --ep-border-radius-xs: var(--ep-values-2);
+  --ep-border-radius-s: var(--ep-values-4);
+  --ep-border-radius-m: var(--ep-values-6);
+  --ep-border-radius-l: var(--ep-values-8);
+  --ep-border-radius-xl: var(--ep-values-10);
+  --ep-border-radius-surface-default: var(--ep-values-6);
+  --ep-border-radius-surface-small: var(--ep-values-12);
+  --ep-border-radius-surface-large: var(--ep-values-20);
+  --ep-border-radius-infinity: var(--ep-values-infinity);
+
+  /* 白色透明度系列 */
+  --ep-neutral-white-white-100: rgb(255, 255, 255);
+  --ep-neutral-white-white-90: rgba(255, 255, 255, 0.9);
+  --ep-neutral-white-white-80: rgba(255, 255, 255, 0.8);
+  --ep-neutral-white-white-70: rgba(255, 255, 255, 0.7);
+  --ep-neutral-white-white-60: rgba(255, 255, 255, 0.6);
+  --ep-neutral-white-white-50: rgba(255, 255, 255, 0.5);
+  --ep-neutral-white-white-40: rgba(255, 255, 255, 0.4);
+  --ep-neutral-white-white-30: rgba(255, 255, 255, 0.3);
+  --ep-neutral-white-white-20: rgba(255, 255, 255, 0.2);
+  --ep-neutral-white-white-10: rgba(255, 255, 255, 0.1);
+
+  /* 黑色透明度系列 */
+  --ep-neutral-black-black-100: rgb(0, 0, 0);
+  --ep-neutral-black-black-90: rgba(0, 0, 0, 0.9);
+  --ep-neutral-black-black-80: rgba(0, 0, 0, 0.8);
+  --ep-neutral-black-black-70: rgba(0, 0, 0, 0.7);
+  --ep-neutral-black-black-60: rgba(0, 0, 0, 0.6);
+  --ep-neutral-black-black-50: rgba(0, 0, 0, 0.5);
+  --ep-neutral-black-black-40: rgba(0, 0, 0, 0.4);
+  --ep-neutral-black-black-30: rgba(0, 0, 0, 0.3);
+  --ep-neutral-black-black-20: rgba(0, 0, 0, 0.2);
+  --ep-neutral-black-black-10: rgba(0, 0, 0, 0.1);
+
+  --ep-neutral-transparent: rgba(255, 255, 255, 0); /* #FFFFFF · 0% */
+
+  /* 应用外壳：body 和两侧控制面板，不随主题变化，与 .page 内容区形成区分 */
+  --app-shell-background: rgb(240, 242, 245); /* #F0F2F5 */
+  --app-shell-surface: rgb(255, 255, 255); /* #FFFFFF */
+  --app-shell-border: rgba(0, 0, 0, 0.08);
+  --app-shell-text: rgba(0, 0, 0, 0.85);
+  --app-shell-text-weak: rgba(0, 0, 0, 0.45);
+}

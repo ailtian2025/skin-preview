@@ -1,0 +1,190 @@
+/*
+ * 主题：深海蓝绿（默认主题）
+ *
+ * 结构：色板（基础值）→ 语义变量 → 组件变量。业务代码只使用语义变量和组件变量。
+ * 主题只作用于带 data-theme 属性的元素（App.vue 的 .page 内容区）。
+ * 新增主题时复制本文件，改名并把选择器换成 [data-theme='<主题名>']，
+ * 再在 src/styles/index.css 和 src/stores/theme.ts 的 THEMES 中登记。
+ */
+[data-theme='deep-sea-teal'] {
+  /* ===== 色板 ===== */
+
+  /* 重点色 */
+  --ep-accent-blue: rgb(92, 130, 245); /* #5C82F5 */
+  --ep-accent-red: rgb(230, 64, 33); /* #E64021 */
+  --ep-accent-orange: rgb(252, 151, 76); /* #FC974C */
+  --ep-accent-green: rgb(83, 193, 84); /* #53C154 */
+  --ep-accent-yellow: rgb(245, 200, 76); /* #F5C84C */
+
+  /* 主色系 - 深海蓝绿 */
+  --ep-primary-primary-900: rgb(0, 20, 20); /* #001414 */
+  --ep-primary-primary-800: rgb(1, 53, 52); /* #013534 */
+  --ep-primary-primary-700: rgb(2, 74, 73); /* #024A49 */
+  --ep-primary-primary-600: rgb(3, 97, 95); /* #03615F */
+  --ep-primary-primary-500: rgb(13, 176, 174); /* #0DB0AE */
+  --ep-primary-primary-400: rgb(17, 207, 205); /* #11CFCD */
+  --ep-primary-primary-300: rgb(22, 243, 240); /* #16F3F0 */
+  --ep-primary-primary-200: rgb(21, 244, 240); /* #15F4F0 */
+  --ep-primary-primary-100: rgb(175, 255, 253); /* #AFFFFD */
+  --ep-primary-primary-opacity: rgba(5, 122, 120, 0.4); /* #057A78 · 40% */
+
+  /* 副色系 - 黄色 */
+  --ep-secondary-secondary-900: rgb(47, 45, 14); /* #2F2D0E */
+  --ep-secondary-secondary-800: rgb(76, 73, 27); /* #4C491B */
+  --ep-secondary-secondary-700: rgb(106, 102, 41); /* #6A6629 */
+  --ep-secondary-secondary-600: rgb(136, 131, 55); /* #888337 */
+  --ep-secondary-secondary-500: rgb(166, 160, 68); /* #A6A044 */
+  --ep-secondary-secondary-400: rgb(194, 184, 81); /* #C2B851 */
+  --ep-secondary-secondary-300: rgb(221, 213, 93); /* #DDD55D */
+  --ep-secondary-secondary-200: rgb(243, 235, 103); /* #F3EB67 */
+  --ep-secondary-secondary-100: rgb(251, 242, 107); /* #FBF26B */
+  --ep-secondary-secondary-opacity: rgba(166, 160, 68, 0.4); /* #A6A044 · 40% */
+
+  /* 三级色系 - 蓝色 */
+  --ep-tertiary-tertiary-900: rgb(7, 71, 115); /* #074773 */
+  --ep-tertiary-tertiary-800: rgb(1, 86, 139); /* #01568B */
+  --ep-tertiary-tertiary-700: rgb(0, 100, 154); /* #00649A */
+  --ep-tertiary-tertiary-600: rgb(0, 127, 209); /* #007FD1 */
+  --ep-tertiary-tertiary-500: rgb(12, 168, 252); /* #0CA8FC */
+  --ep-tertiary-tertiary-400: rgb(46, 185, 255); /* #2EB9FF */
+  --ep-tertiary-tertiary-300: rgb(119, 208, 255); /* #77D0FF */
+  --ep-tertiary-tertiary-200: rgb(183, 228, 255); /* #B7E4FF */
+  --ep-tertiary-tertiary-100: rgb(222, 241, 255); /* #DEF1FF */
+  --ep-tertiary-tertiary-opacity: rgba(12, 168, 252, 0.4); /* #0CA8FC · 40% */
+
+  /* 反转色系 - 黄色/金色 */
+  --ep-inverse-inverse-900: rgb(47, 32, 14); /* #2F200E */
+  --ep-inverse-inverse-800: rgb(76, 73, 27); /* #4C491B */
+  --ep-inverse-inverse-700: rgb(106, 102, 41); /* #6A6629 */
+  --ep-inverse-inverse-600: rgb(136, 131, 55); /* #888337 */
+  --ep-inverse-inverse-500: rgb(165, 160, 69); /* #A5A045 */
+  --ep-inverse-inverse-400: rgb(194, 184, 82); /* #C2B852 */
+  --ep-inverse-inverse-300: rgb(220, 213, 94); /* #DCD55E */
+  --ep-inverse-inverse-200: rgb(250, 242, 108); /* #FAF26C */
+  --ep-inverse-inverse-100: rgb(242, 248, 104); /* #F2F868 */
+  --ep-inverse-inverse-opacity: rgba(165, 160, 69, 0.4); /* #A5A045 · 40% */
+
+  /* 中性灰色系 - 基于深海蓝绿色调 */
+  --ep-neutral-gray-gray-l01: rgb(0, 33, 33); /* #002121 */
+  --ep-neutral-gray-gray-l02: rgb(0, 53, 52); /* #003534 */
+  --ep-neutral-gray-gray-l03: rgb(2, 74, 73); /* #024A49 */
+  --ep-neutral-gray-gray-l04: rgb(0, 86, 85); /* #005655 */
+  --ep-neutral-gray-gray-l05: rgb(0, 97, 95); /* #00615F */
+  --ep-neutral-gray-gray-l06: rgb(0, 108, 107); /* #006C6B */
+  --ep-neutral-gray-gray-l07: rgb(0, 177, 174); /* #00B1AE */
+  --ep-neutral-gray-gray-l08: rgb(0, 157, 205); /* #009DCD */
+  --ep-neutral-gray-gray-l09: rgb(0, 244, 240); /* #00F4F0 */
+  --ep-neutral-gray-gray-l10: rgb(174, 255, 253); /* #AEFFFD */
+
+  /* ===== 语义变量：背景 ===== */
+  --ep-color-background-neutral: rgba(9, 30, 66, 0.06);
+  --ep-color-background-fill-body-default: var(--ep-neutral-gray-gray-l02);
+  --ep-color-background-fill-surface-raised-l1: var(--ep-neutral-gray-gray-l03);
+  --ep-color-background-fill-surface-raised-l2: var(--ep-neutral-gray-gray-l04);
+  --ep-color-background-fill-surface-lowered: var(--ep-neutral-gray-gray-l01);
+  --ep-color-background-fill-top-nav-primary: var(--ep-neutral-gray-gray-l03);
+  --ep-color-background-fill-top-nav-secondary: var(--ep-neutral-gray-gray-l03);
+  --ep-color-background-fill-foot-bar: var(--ep-neutral-gray-gray-l02);
+  --ep-color-background-fill-active-primary: var(--ep-primary-primary-500);
+  --ep-color-background-fill-active-active: var(--ep-primary-primary-600);
+  --ep-color-background-fill-active-disabled: var(--ep-primary-primary-900);
+  --ep-color-background-fill-tips: var(--ep-primary-primary-500);
+  --ep-color-background-fill-glow-primary-opacity-40: var(--ep-primary-primary-opacity);
+  --ep-color-background-fill-glow-primary-opacity-100: var(--ep-primary-primary-500);
+  --ep-color-background-fill-glow-secondary-opacity-40: var(--ep-inverse-inverse-opacity);
+  --ep-color-background-fill-glow-secondary-opacity-100: var(--ep-inverse-inverse-500);
+  --ep-color-background-fill-gradients-primary-a: var(--ep-primary-primary-700);
+  --ep-color-background-fill-gradients-primary-b: var(--ep-primary-primary-500);
+  --ep-color-background-fill-gradients-secondary-a: var(--ep-neutral-gray-gray-l04);
+  --ep-color-background-fill-gradients-secondary-b: var(--ep-primary-primary-900);
+  --ep-color-background-fill-gradients-tertiary-a: var(--ep-primary-primary-600);
+  --ep-color-background-fill-gradients-tertiary-b: var(--ep-inverse-inverse-500);
+  --ep-color-background-fill-gradients-tertiary-weak-a: var(--ep-neutral-gray-gray-l02);
+  --ep-color-background-fill-gradients-tertiary-weak-b: var(--ep-neutral-gray-gray-l05);
+
+  /* ===== 语义变量：边框 ===== */
+  --ep-color-border-default: var(--ep-neutral-gray-gray-l05);
+  --ep-color-border-brand: var(--ep-primary-primary-500);
+  --ep-color-border-selected: var(--ep-primary-primary-500);
+  --ep-color-border-danger: var(--ep-accent-red);
+  --ep-color-border-warning: var(--ep-accent-orange);
+  --ep-color-border-success: var(--ep-accent-green);
+  --ep-color-border-highlight: var(--ep-accent-yellow);
+  --ep-color-border-highlight-white: var(--ep-neutral-white-white-100);
+
+  /* ===== 语义变量：文本 ===== */
+  --ep-color-text-brand-primary: var(--ep-primary-primary-500);
+  --ep-color-text-selected: var(--ep-primary-primary-500);
+  --ep-color-text-default: var(--ep-neutral-white-white-100);
+  --ep-color-text-weak: var(--ep-neutral-white-white-60);
+  --ep-color-text-weaker: var(--ep-neutral-white-white-40);
+  --ep-color-text-weakest: var(--ep-neutral-white-white-20);
+  --ep-color-text-inverse: var(--ep-neutral-white-white-100);
+  --ep-color-text-inverse-disabled: var(--ep-neutral-white-white-40);
+  --ep-color-text-danger: var(--ep-accent-red);
+  --ep-color-text-warning: var(--ep-accent-orange);
+  --ep-color-text-success: var(--ep-accent-green);
+  --ep-color-text-info: var(--ep-accent-blue);
+  --ep-color-text-highlight: var(--ep-accent-yellow);
+  --ep-color-text-highlight-white: var(--ep-neutral-white-white-100);
+  --ep-color-text-highlight-white-weak: var(--ep-neutral-white-white-60);
+  --ep-color-text-highlight-white-weaker: var(--ep-neutral-white-white-40);
+  --ep-color-text-highlight-white-weakest: var(--ep-neutral-white-white-20);
+  --ep-color-text-navigation-default: var(--ep-neutral-white-white-40);
+  --ep-color-text-navigation-selected: var(--ep-neutral-white-white-100);
+
+  /* ===== 语义变量：图标 ===== */
+  --ep-color-icon-brand-primary: var(--ep-primary-primary-500);
+  --ep-color-icon-brand-secondary: var(--ep-inverse-inverse-500);
+  --ep-color-icon-selected: var(--ep-primary-primary-500);
+  --ep-color-icon-default: var(--ep-neutral-white-white-100);
+  --ep-color-icon-weaker: var(--ep-neutral-white-white-40);
+  --ep-color-icon-inverse: var(--ep-neutral-white-white-100);
+  --ep-color-icon-inverse-disabled: var(--ep-neutral-white-white-40);
+  --ep-color-icon-tips: var(--ep-accent-red);
+  --ep-color-icon-danger: var(--ep-accent-red);
+  --ep-color-icon-warning: var(--ep-accent-orange);
+  --ep-color-icon-success: var(--ep-accent-green);
+  --ep-color-icon-info: var(--ep-accent-blue);
+  --ep-color-icon-highlight: var(--ep-accent-yellow);
+  --ep-color-icon-highlight-white: var(--ep-neutral-white-white-100);
+  --ep-color-icon-navigation-default: var(--ep-neutral-white-white-40);
+  --ep-color-icon-navigation-selected: var(--ep-primary-primary-500);
+
+  /* ===== 渐变 ===== */
+  --ep-dynamic-primary: linear-gradient(
+    90deg,
+    var(--ep-color-background-fill-gradients-primary-a) -18%,
+    var(--ep-color-background-fill-gradients-primary-b) 122%
+  );
+  --ep-dynamic-secondary: linear-gradient(
+    90deg,
+    var(--ep-color-background-fill-gradients-secondary-a) 0%,
+    var(--ep-color-background-fill-gradients-secondary-b) 124%
+  );
+  --ep-dynamic-tertiary: linear-gradient(
+    90deg,
+    var(--ep-color-background-fill-gradients-tertiary-a) -18%,
+    var(--ep-color-background-fill-gradients-tertiary-b) 122%
+  );
+  --ep-dynamic-tertiary-weak: linear-gradient(
+    90deg,
+    var(--ep-color-background-fill-gradients-tertiary-weak-a) 0%,
+    var(--ep-color-background-fill-gradients-tertiary-weak-b) 124%
+  );
+
+  /* ===== 组件变量：按钮 ===== */
+  /* level-1 / level-4 的 text 为透明，沿用设计稿原值，待设计确认 */
+  --ep-color-btn-level-1-bg: var(--ep-neutral-transparent);
+  --ep-color-btn-level-1-text: var(--ep-neutral-transparent);
+  --ep-color-btn-level-1-border: var(--ep-neutral-transparent);
+  --ep-color-btn-level-2-bg: var(--ep-dynamic-primary);
+  --ep-color-btn-level-2-text: var(--ep-color-text-inverse);
+  --ep-color-btn-level-2-border: var(--ep-neutral-transparent);
+  --ep-color-btn-level-3-bg: var(--ep-dynamic-tertiary);
+  --ep-color-btn-level-3-text: var(--ep-color-text-inverse);
+  --ep-color-btn-level-3-border: var(--ep-neutral-transparent);
+  --ep-color-btn-level-4-bg: var(--ep-neutral-transparent);
+  --ep-color-btn-level-4-text: var(--ep-neutral-transparent);
+  --ep-color-btn-level-4-border: var(--ep-neutral-transparent);
+}

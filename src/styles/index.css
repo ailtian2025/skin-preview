@@ -1,0 +1,6 @@
+/* 与主题无关的变量 */
+@import './tokens.css';
+
+/* 主题：每个主题一个文件，同时在 src/stores/theme.ts 的 THEMES 中登记 */
+@import './themes/deep-sea-teal.css';
+@import './themes/supreme-green.css';
