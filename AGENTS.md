@@ -26,6 +26,23 @@ views  →  features  →  widgets  →  components
 - 新增文件前先判断它属于哪一层；拿不准时，按"有没有逻辑 → views；是不是某个业务专用 → features；是不是多个组件的组合 → widgets；否则 → components"来判断。
 - 不要为了绕过限制而把逻辑塞进 composable 再在下层调用；需要的数据由 views 准备好往下传。
 
+### views 目录约定
+
+- 一个页面一个目录，页面文件固定命名为 `index.vue`；目录名用小写短横线，不加 `View` 后缀，例如 `src/views/login/index.vue`。
+- 子页面放在父页面目录下，目录层级与路由嵌套一致。首页框架（带底部导航栏）是 `src/views/main/index.vue`，底部导航的每个子页放在 `src/views/main/tabs/<name>/index.vue`，`<name>` 与路由 name 一致。
+- 页面专属的非组件代码（如类型、常量）可以放在该页面目录下；页面内容组件仍放到 `features`。
+- 在路由中用 `@/views/...` 引入，引入名用 `XxxPage`（顶层页面）或 `XxxTab`（底部导航子页），例如 `import MainPage from '@/views/main/index.vue'`。
+
+```
+src/views/
+└── main/
+    ├── index.vue          # 首页框架：底部导航栏 + 子页出口
+    └── tabs/
+        ├── home/index.vue
+        ├── category/index.vue
+        └── ...
+```
+
 ## 屏幕自适应
 
 设计稿宽度 390px。字体、宽高、间距随屏幕宽度等比缩放，屏幕宽 440px 后停止放大（大屏手机铺满，平板和桌面保持 440px）。

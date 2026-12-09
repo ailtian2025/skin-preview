@@ -69,6 +69,14 @@ export default defineConfigWithVueTs(
   ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
 
   {
+    // 页面统一命名为 views/<page>/index.vue，只作为路由组件使用，不会与 HTML 标签冲突
+    name: 'app/views-index-name',
+    files: ['src/views/**/index.vue'],
+    rules: {
+      'vue/multi-word-component-names': 'off',
+    },
+  },
+  {
     name: 'app/layer-views',
     files: ['src/views/**/*.{vue,ts}'],
     rules: {
