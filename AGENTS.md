@@ -129,6 +129,7 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
 - **文案**：`props` 中的文案写成 `{ i18n: '<语言文件 key>' }`（也可以写在数组、对象里，如快捷入口的 `entries[].label`），由 features 翻译后再传给部件；不要在配置里写死文字。顶部区用 `home.header.*`，内容模块按模块分组（如 `home.notice.*`、`home.quickEntry.*`），占位模块用 `home.modules.*`。
 - **新增首页模块**：在 `home.header`、`home.modules` 或某个模块组的 `children` 中加一项即可，不需要改 features。
 - **运行时状态**：配置文件只是初始值，运行时由 `src/stores/page-layout.ts` 的 `usePageLayoutStore()` 维护。左侧面板 `features/shell/PageLayoutEditor.vue` 按分组列出模块，可以切换样式、组内上移下移、勾选是否显示，修改只能通过该 store 的方法（第一个参数是分组 `'header' | 'modules'`）。首页只渲染 `visibleHome.header` / `visibleHome.modules`（`enabled !== false` 的模块）。
+- **地址栏参数**：面板的修改保存在地址栏参数里（不存 `localStorage`），刷新或分享链接后还原，只记录与配置文件不同的部分，例如 `?tabBar=2&modules=promo.3,notice@4,games-hot(hot-more:off)`（`.N` 样式、`@N` 位置、`:off` / `:on` 显示、括号里是组内的改动）。参数的解析和生成在 `src/stores/page-layout.ts`（store 的 `query`、`LAYOUT_QUERY_KEYS`），写回地址栏在 `src/router/index.ts`：store 是唯一来源，每次跳转和每次修改后用 `router.replace` 同步，页面里的跳转不需要自己带这些参数。参数名 `tabBar`、`header`、`modules` 留给布局使用，其他功能不要占用。
 - **渲染**：页面（views）把 `layout.tabBar` / `visibleHome.header` / `visibleHome.modules` 传给 features；features 用 `resolveWidget(config)` 取得组件，再用 `<component :is>` 渲染（首页见 `features/main/tabs/home/index.vue`，顶部区和吸顶模块的吸顶都写在外层容器上）。类型从 `@/widgets/registry` 和 `@/widgets/<分组>/<部件>/types` 引入。
 
 ## 屏幕自适应

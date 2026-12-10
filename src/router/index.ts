@@ -1,4 +1,6 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { watch } from 'vue'
+import { createRouter, createWebHistory, stringifyQuery } from 'vue-router'
+import { LAYOUT_QUERY_KEYS, usePageLayoutStore } from '@/stores/page-layout'
 import MainPage from '@/views/main/index.vue'
 import HomeTab from '@/views/main/tabs/home/index.vue'
 
@@ -38,5 +40,29 @@ const router = createRouter({
     { path: '/:pathMatch(.*)*', redirect: { name: 'home' } },
   ],
 })
+
+/**
+ * 左侧面板的页面布局保存在地址栏参数里（参数的解析和生成见 stores/page-layout）。
+ * store 是唯一来源，地址栏只是它的镜像：面板改动后、每次跳转后，都把 store 的参数写回当前地址。
+ * 用 replace 更新，不新增浏览记录；页面里的跳转（如 router.push({ name })）不需要自己带上这些参数。
+ */
+function syncLayoutQuery() {
+  const layoutQuery = usePageLayoutStore().query
+  const route = router.currentRoute.value
+  const query = {
+    ...Object.fromEntries(
+      Object.entries(route.query).filter(([key]) => !LAYOUT_QUERY_KEYS.includes(key)),
+    ),
+    ...layoutQuery,
+  }
+  if (stringifyQuery(query) !== stringifyQuery(route.query)) {
+    void router.replace({ query, hash: route.hash })
+  }
+}
+
+router.afterEach((_to, _from, failure) => {
+  if (!failure) syncLayoutQuery()
+})
+void router.isReady().then(() => watch(() => usePageLayoutStore().query, syncLayoutQuery))
 
 export default router
