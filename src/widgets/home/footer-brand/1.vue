@@ -32,8 +32,9 @@ defineProps<FooterBrandProps>()
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 14px;
-  padding: 0 12px 49px;
+  /* 自带页脚底色；与上一块的间距 14 用内边距，排在一起时中间不露出页面底色 */
+  padding: 14px 12px 49px;
+  background: var(--ep-color-background-fill-surface-raised-l1);
 }
 
 /* 品牌 logo：图形 + 两行字标，130 × 50 */

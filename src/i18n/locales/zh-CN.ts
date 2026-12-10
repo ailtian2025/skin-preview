@@ -55,6 +55,8 @@ const messages = {
     },
     ranking: {
       title: '中奖排行',
+      /** 左侧面板中的组名 */
+      group: '排行榜',
       /** 领奖台上的名次标记 */
       mark: 'NO{rank}',
     },
@@ -97,7 +99,6 @@ const messages = {
       deposit: '充值',
     },
     footer: {
-      group: '页脚',
       contact: '联系我们',
       certifications: '官方认证',
       license:
@@ -222,8 +223,14 @@ const messages = {
           1: '默认',
         },
       },
-      ranking: {
-        name: '排行榜',
+      'ranking-podium': {
+        name: '排行榜前三名',
+        variants: {
+          1: '默认',
+        },
+      },
+      'ranking-list': {
+        name: '排行榜名次列表',
         variants: {
           1: '默认',
         },

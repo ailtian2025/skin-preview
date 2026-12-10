@@ -20,10 +20,12 @@ defineProps<FooterPartnersProps>()
 
 <style scoped>
 /* 尺寸按 Figma 设计稿书写，构建时换算为 rem 随屏幕缩放；边框保持 1px 细线 */
+/* 自带页脚底色；与上一块的间距用内边距，排在一起时中间不露出页面底色 */
 .footer-partners {
   display: flex;
   justify-content: center;
-  margin-top: 13px;
+  padding-top: 13px;
+  background: var(--ep-color-background-fill-surface-raised-l1);
 }
 
 .box {

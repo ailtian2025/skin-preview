@@ -4,17 +4,17 @@ import panel from './assets/panel.webp'
 import ribbon from './assets/ribbon.svg'
 import titleIcon from './assets/title-icon.svg'
 import plinth from './assets/plinth.svg'
-import rowBar from './assets/row-bar.svg'
 import frame1 from './assets/frame-1.webp'
 import frame2 from './assets/frame-2.webp'
 import frame3 from './assets/frame-3.webp'
-import type { RankingProps } from './types'
+import type { RankingPodiumProps } from './types'
 
 /**
- * 排行榜 · 样式 1（Figma：首页「排行榜」，390 × 473）。
- * 上方领奖台：第 2、1、3 名从左到右排列，带金银铜头像框；下方列表显示第 4 名起的 4 条。只负责显示。
+ * 排行榜前三名 · 样式 1（Figma：首页「排行榜」的上半部分，390 × 298）。
+ * 标题 + 领奖台：第 2、1、3 名从左到右排列，带金银铜头像框。只负责显示。
+ * 背景渐变按整个排行榜（高 400）绘制，下半截由名次列表 home/ranking-list 接着画，两者上下相接时连成一块。
  */
-const props = defineProps<RankingProps>()
+const props = defineProps<RankingPodiumProps>()
 
 /** 领奖台从左到右是第 2、1、3 名；place 决定位置和头像框 */
 const PODIUM = [
@@ -29,12 +29,10 @@ const podium = computed(() =>
     return entry ? [{ entry, place, frame }] : []
   }),
 )
-
-const rows = computed(() => props.entries.slice(3, 7))
 </script>
 
 <template>
-  <section class="ranking">
+  <section class="ranking-podium">
     <div class="panel">
       <img class="panel-image" :src="panel" alt="" />
       <img class="ribbon" :src="ribbon" alt="" />
@@ -61,29 +59,20 @@ const rows = computed(() => props.entries.slice(3, 7))
         </span>
       </li>
     </ol>
-
-    <ol class="rows">
-      <li v-for="entry in rows" :key="entry.id" class="row">
-        <span class="row-glow" aria-hidden="true" />
-        <img class="row-bar" :src="rowBar" alt="" />
-        <span class="row-rank">{{ entry.rank }}</span>
-        <img class="row-avatar" :src="entry.avatar" alt="" />
-        <span class="row-name">{{ entry.name }}</span>
-        <span class="row-amount">{{ entry.amount }}</span>
-      </li>
-    </ol>
   </section>
 </template>
 
 <style scoped>
 /* 尺寸按 Figma 设计稿书写，构建时换算为 rem 随屏幕缩放 */
-.ranking {
+/* 高度到名次列表开始处（设计稿 298）；超出的背景由 overflow 裁掉，下半截由 home/ranking-list 画 */
+.ranking-podium {
   position: relative;
-  height: 473px;
+  height: 298px;
   margin-top: 10px;
+  overflow: hidden;
 }
 
-.ranking img {
+.ranking-podium img {
   position: absolute;
   pointer-events: none;
 }
@@ -95,6 +84,7 @@ ol {
 }
 
 /* ===== 背景与标题 ===== */
+/* 渐变按整个排行榜的高度 400 绘制，与 home/ranking-list 的背景接得上 */
 .panel {
   position: absolute;
   top: 0;
@@ -139,7 +129,7 @@ ol {
   transform: translateX(calc(-50% - 6.5px));
 }
 
-.ranking .title-icon {
+.ranking-podium .title-icon {
   position: static;
   flex: none;
   width: 17px;
@@ -281,83 +271,5 @@ ol {
 .podium-name {
   color: var(--ep-color-text-default);
   font-weight: var(--ep-font-weight-regular);
-}
-
-/* ===== 第 4 名起的列表 ===== */
-.rows {
-  position: absolute;
-  top: 298px;
-  left: 31px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  width: 343px;
-}
-
-.row {
-  position: relative;
-  height: 40px;
-  font-size: var(--ep-font-size-s);
-  line-height: 1.5;
-}
-
-.row > span {
-  position: absolute;
-}
-
-/* 名次后方向左渐隐的高亮 */
-.row-glow {
-  top: 6px;
-  left: 0;
-  width: 83px;
-  height: 30px;
-  background: linear-gradient(
-    270deg,
-    var(--ep-color-ranking-row-highlight) 25%,
-    transparent
-  );
-}
-
-.row-bar {
-  top: 6px;
-  left: 68px;
-  width: 270.937px;
-  height: 30px;
-}
-
-.row-rank {
-  top: 12px;
-  left: 29px;
-  color: var(--ep-color-text-highlight);
-  font-weight: var(--ep-font-weight-medium);
-}
-
-.row-avatar {
-  top: 0;
-  left: 52px;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--ep-border-radius-surface-small);
-  object-fit: cover;
-}
-
-.row-name {
-  top: 12px;
-  left: 108px;
-  max-width: 150px;
-  overflow: hidden;
-  color: var(--ep-color-text-weak);
-  font-weight: var(--ep-font-weight-regular);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* 金额右对齐到设计稿上 232.00 的右端（308） */
-.row-amount {
-  top: 12px;
-  right: 35px;
-  color: var(--ep-color-text-success);
-  font-weight: var(--ep-font-weight-medium);
-  white-space: nowrap;
 }
 </style>

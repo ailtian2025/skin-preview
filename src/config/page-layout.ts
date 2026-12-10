@@ -246,10 +246,20 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
         ],
       },
       {
+        // 排行榜：标题和前三名领奖台、第 4 名起的名次列表组成一组，背景渐变上下相接
         id: 'ranking',
-        widget: 'home/ranking',
-        variant: 1,
-        props: { title: { i18n: 'home.ranking.title' } },
+        title: { i18n: 'home.ranking.group' },
+        // 外框样式 1 为「无外框」，与设计稿一致；可切换为卡片、描边
+        frame: { widget: 'common/module-frame', variant: 1 },
+        children: [
+          {
+            id: 'ranking-podium',
+            widget: 'home/ranking-podium',
+            variant: 1,
+            props: { title: { i18n: 'home.ranking.title' } },
+          },
+          { id: 'ranking-list', widget: 'home/ranking-list', variant: 1 },
+        ],
       },
       {
         id: 'video',
@@ -278,42 +288,35 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
         widget: 'home/payment-methods',
         variant: 1,
       },
+      // 页脚：联系方式、合作徽章、牌照说明、品牌与版权各自是独立模块，部件自带页脚底色，连在一起时是一整块
       {
-        // 页脚：联系方式、合作徽章、牌照说明、品牌与版权组成一组，整块铺底色（外框样式 4「通栏底色」）
-        id: 'footer',
-        title: { i18n: 'home.footer.group' },
-        frame: { widget: 'common/module-frame', variant: 4 },
-        children: [
-          {
-            // 社交账号、认证标志由页面提供
-            id: 'footer-contact',
-            widget: 'home/footer-contact',
-            variant: 1,
-            props: {
-              contactTitle: { i18n: 'home.footer.contact' },
-              certificationTitle: { i18n: 'home.footer.certifications' },
-            },
-          },
-          // 合作徽章由页面提供
-          { id: 'footer-partners', widget: 'home/footer-partners', variant: 1 },
-          {
-            id: 'footer-license',
-            widget: 'home/footer-license',
-            variant: 1,
-            props: { text: { i18n: 'home.footer.license' } },
-          },
-          {
-            // 版权年份和版本号由页面提供
-            id: 'footer-brand',
-            widget: 'home/footer-brand',
-            variant: 1,
-            props: {
-              brandMark,
-              brandName: { i18n: 'brand.name' },
-              brandTagline: { i18n: 'brand.tagline' },
-            },
-          },
-        ],
+        // 社交账号、认证标志由页面提供
+        id: 'footer-contact',
+        widget: 'home/footer-contact',
+        variant: 1,
+        props: {
+          contactTitle: { i18n: 'home.footer.contact' },
+          certificationTitle: { i18n: 'home.footer.certifications' },
+        },
+      },
+      // 合作徽章由页面提供
+      { id: 'footer-partners', widget: 'home/footer-partners', variant: 1 },
+      {
+        id: 'footer-license',
+        widget: 'home/footer-license',
+        variant: 1,
+        props: { text: { i18n: 'home.footer.license' } },
+      },
+      {
+        // 版权年份和版本号由页面提供
+        id: 'footer-brand',
+        widget: 'home/footer-brand',
+        variant: 1,
+        props: {
+          brandMark,
+          brandName: { i18n: 'brand.name' },
+          brandTagline: { i18n: 'brand.tagline' },
+        },
       },
     ],
   },

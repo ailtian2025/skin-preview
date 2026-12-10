@@ -54,6 +54,8 @@ const messages: MessageSchema = {
     },
     ranking: {
       title: 'Ranking de prêmios',
+      /** Group name in the layout panel */
+      group: 'Ranking',
       /** Rank mark on the podium */
       mark: 'NO{rank}',
     },
@@ -96,7 +98,6 @@ const messages: MessageSchema = {
       deposit: 'Depósito',
     },
     footer: {
-      group: 'Rodapé',
       contact: 'Fale conosco',
       certifications: 'Nota oficial',
       license:
@@ -221,8 +222,14 @@ const messages: MessageSchema = {
           1: 'Padrão',
         },
       },
-      ranking: {
-        name: 'Ranking',
+      'ranking-podium': {
+        name: 'Ranking: top 3',
+        variants: {
+          1: 'Padrão',
+        },
+      },
+      'ranking-list': {
+        name: 'Ranking: lista',
         variants: {
           1: 'Padrão',
         },

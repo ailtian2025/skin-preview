@@ -16,7 +16,8 @@ import type { ProviderGridEmits, ProviderGridProps } from '@/widgets/home/provid
 import type { GameGridNavEmits, GameGridNavProps } from '@/widgets/home/game-grid-nav/types'
 import type { GameGridMoreProps } from '@/widgets/home/game-grid-more/types'
 import type { JackpotProps } from '@/widgets/home/jackpot/types'
-import type { RankingProps } from '@/widgets/home/ranking/types'
+import type { RankingPodiumProps } from '@/widgets/home/ranking-podium/types'
+import type { RankingListProps } from '@/widgets/home/ranking-list/types'
 import type { VideoEmits, VideoProps } from '@/widgets/home/video/types'
 import type { DownloadBarEmits, DownloadPlatform } from '@/widgets/home/download-bar/types'
 import type { PaymentMethodsProps } from '@/widgets/home/payment-methods/types'
@@ -235,24 +236,28 @@ const jackpot = computed<Pick<JackpotProps, 'currency' | 'amount'>>(() => ({
   ),
 }))
 
-/** 排行榜：名次补零为两位，金额保留两位小数（设计稿不带货币符号） */
-const ranking = computed<Pick<RankingProps, 'entries'>>(() => {
+/** 排行榜：前三名在 home/ranking-podium，其余在 home/ranking-list；名次补零为两位，金额保留两位小数（设计稿不带货币符号） */
+const rankingEntries = computed(() => {
   const amountFormat = new Intl.NumberFormat(locale.value, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })
   const rankFormat = new Intl.NumberFormat(locale.value, { minimumIntegerDigits: 2 })
-  return {
-    entries: props.ranking.map((entry, index) => ({
-      id: entry.id,
-      rank: rankFormat.format(index + 1),
-      mark: t('home.ranking.mark', { rank: index + 1 }),
-      name: entry.user,
-      amount: amountFormat.format(entry.amount),
-      avatar: entry.avatar,
-    })),
-  }
+  return props.ranking.map((entry, index) => ({
+    id: entry.id,
+    rank: rankFormat.format(index + 1),
+    mark: t('home.ranking.mark', { rank: index + 1 }),
+    name: entry.user,
+    amount: amountFormat.format(entry.amount),
+    avatar: entry.avatar,
+  }))
 })
+const rankingPodium = computed<Pick<RankingPodiumProps, 'entries'>>(() => ({
+  entries: rankingEntries.value.slice(0, 3),
+}))
+const rankingList = computed<RankingListProps>(() => ({
+  entries: rankingEntries.value.slice(3),
+}))
 
 const video = computed<Pick<VideoProps, 'poster' | 'src'> & Listeners<VideoEmits>>(() => ({
   poster: props.video.poster,
@@ -402,8 +407,10 @@ function runtimeBindings(item: WidgetInstance) {
       return quickEntry.value
     case 'home/jackpot':
       return jackpot.value
-    case 'home/ranking':
-      return ranking.value
+    case 'home/ranking-podium':
+      return rankingPodium.value
+    case 'home/ranking-list':
+      return rankingList.value
     case 'home/video':
       return video.value
     case 'home/provider-grid':

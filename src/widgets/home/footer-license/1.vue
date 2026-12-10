@@ -15,10 +15,11 @@ defineProps<FooterLicenseProps>()
 
 <style scoped>
 /* 尺寸按 Figma 设计稿书写，构建时换算为 rem 随屏幕缩放 */
-/* 文字左边与上方「联系我们」对齐（26），宽 318；高度随文字，上下各留 17 */
+/* 文字左边与上方「联系我们」对齐（26），宽 318；高度随文字，上下各留 17，另加与上一块的间距 3 */
+/* 自带页脚底色；间距用内边距，排在一起时中间不露出页面底色 */
 .footer-license {
-  margin-top: 3px;
-  padding: 17px 46px 17px 26px;
+  padding: 20px 46px 17px 26px;
+  background: var(--ep-color-background-fill-surface-raised-l1);
 }
 
 .text {

@@ -40,10 +40,12 @@ const emit = defineEmits<FooterContactEmits>()
 <style scoped>
 /* 尺寸按 Figma 设计稿书写，构建时换算为 rem 随屏幕缩放 */
 /* 两栏左对齐到 26 和 255，与下方牌照说明的左边对齐 */
+/* 页脚各部件自带页脚底色，上下排在一起时连成一整块 */
 .footer-contact {
   display: flex;
   gap: 95.2px;
   padding: 13px 0 0 26px;
+  background: var(--ep-color-background-fill-surface-raised-l1);
 }
 
 .column {

@@ -54,6 +54,8 @@ const messages: MessageSchema = {
     },
     ranking: {
       title: 'Prize ranking',
+      /** Group name in the layout panel */
+      group: 'Ranking',
       /** Rank mark on the podium */
       mark: 'NO{rank}',
     },
@@ -96,7 +98,6 @@ const messages: MessageSchema = {
       deposit: 'Deposit',
     },
     footer: {
-      group: 'Footer',
       contact: 'Contact us',
       certifications: 'Certifications',
       license:
@@ -221,8 +222,14 @@ const messages: MessageSchema = {
           1: 'Default',
         },
       },
-      ranking: {
-        name: 'Ranking',
+      'ranking-podium': {
+        name: 'Ranking top 3',
+        variants: {
+          1: 'Default',
+        },
+      },
+      'ranking-list': {
+        name: 'Ranking list',
         variants: {
           1: 'Default',
         },

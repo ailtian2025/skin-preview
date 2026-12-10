@@ -3,7 +3,7 @@ import type { ModuleFrameSlots } from './types'
 
 /**
  * 模块外框 · 样式 4「通栏底色」：铺满整行的凸起背景色，没有边距、圆角和边框，紧接上一个模块。
- * 用于页脚这类整块换底色的区域；组内部件之间的间距由部件自己决定。
+ * 用于整块换底色的区域；组内部件之间的间距由部件自己决定。
  */
 defineSlots<ModuleFrameSlots>()
 </script>
