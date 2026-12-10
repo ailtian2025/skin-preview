@@ -3,9 +3,11 @@ import { defineAsyncComponent, type Component } from 'vue'
 /**
  * 组合部件注册表：按目录约定自动收集，不需要手动登记。
  *
- *   src/widgets/<部件>/<样式编号>.vue
- *   例：src/widgets/tab-bar/1.vue → 部件 "tab-bar" 的样式 1
+ *   src/widgets/<分组>/<部件>/<样式编号>.vue
+ *   例：src/widgets/home/top-nav/1.vue → 部件 "home/top-nav" 的样式 1
  *
+ * 部件按使用范围分组：home/ 是首页专用的部件，common/ 是多个页面共用的部件。
+ * 部件名带分组前缀（"<分组>/<部件>"），不同分组下可以有同名部件。
  * 只收集部件目录第一层、以编号命名的 .vue 文件；样式内部用到的子组件放在部件目录的子目录中（如 parts/）。
  * 同一部件的所有样式接收相同的 props、发出相同的事件（定义在该目录的 types.ts 中），可以直接互换。
  * 每个样式单独打包，第一次渲染到它时才加载。
@@ -13,7 +15,7 @@ import { defineAsyncComponent, type Component } from 'vue'
 
 /** 部件 + 样式：决定渲染哪个组件。 */
 export interface WidgetConfig {
-  /** 部件名，即 src/widgets/ 下的目录名 */
+  /** 部件名：分组/部件目录名，即 src/widgets/<分组>/<部件>/，例如 'home/top-nav' */
   widget: string
   /** 样式编号，即部件目录中的 <编号>.vue */
   variant: number
@@ -33,8 +35,42 @@ export interface WidgetInstance extends WidgetConfig {
   id: string
   /** 是否在页面中显示，默认 true；不显示时保留在列表中，可以在左侧面板重新勾选 */
   enabled?: boolean
+  /** 吸顶，默认 false：滚动到吸顶区下方后停住（只对首页内容模块有效，如分类导航） */
+  sticky?: boolean
+  /**
+   * 运行时数据的来源 key（如游戏分类 'hot'），不传给部件：features 按它从页面提供的数据中取对应的一份，
+   * 用来让同一部件的多个实例（如热门、PG 两个游戏列表）各自显示自己的数据
+   */
+  source?: string
   /** 传给部件组件的 props；文案写成 I18nText */
   props?: Readonly<Record<string, unknown>>
+}
+
+/**
+ * 模块组：几个部件实例组成一个整体（如热门游戏区的标题栏、自定义卡片、厂商卡片、游戏列表），
+ * 在页面中包在同一个容器里渲染，在左侧面板中整体移动、显示或隐藏；组内的部件仍可各自切换样式、调整顺序、勾选是否显示。
+ */
+export interface WidgetGroup {
+  /** 在页面中唯一，与部件实例的 id 共用同一个命名空间 */
+  id: string
+  /** 组名，只在左侧面板中显示 */
+  title: I18nText
+  /**
+   * 组的外框：决定整组的内外边距、背景、圆角、边框，一般用 common/module-frame；
+   * 不写时组内的部件直接排列，没有外框。外框的样式可以在左侧面板中切换
+   */
+  frame?: WidgetConfig
+  /** 是否在页面中显示，默认 true */
+  enabled?: boolean
+  /** 组内的部件，按数组顺序从上到下渲染；组内的部件不支持 sticky */
+  children: WidgetInstance[]
+}
+
+/** 页面中的一项：单个部件实例，或一个模块组 */
+export type LayoutItem = WidgetInstance | WidgetGroup
+
+export function isWidgetGroup(item: LayoutItem): item is WidgetGroup {
+  return 'children' in item
 }
 
 export function isI18nText(value: unknown): value is I18nText {
@@ -45,14 +81,14 @@ export function isI18nText(value: unknown): value is I18nText {
   )
 }
 
-const loaders = import.meta.glob<{ default: Component }>('./*/*.vue')
+const loaders = import.meta.glob<{ default: Component }>('./*/*/*.vue')
 
 /** 部件名 → 样式编号 → 组件 */
 const registry = new Map<string, Map<number, Component>>()
 
 for (const [file, loader] of Object.entries(loaders)) {
   // 不符合命名约定的文件不注册（lint 规则 app/widget-structure 会报错）
-  const match = /^\.\/([a-z0-9-]+)\/([1-9]\d*)\.vue$/.exec(file)
+  const match = /^\.\/([a-z0-9-]+\/[a-z0-9-]+)\/([1-9]\d*)\.vue$/.exec(file)
   if (!match) continue
   const [, widget = '', variant = ''] = match
   if (!registry.has(widget)) registry.set(widget, new Map())

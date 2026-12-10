@@ -81,6 +81,7 @@
   --ep-color-background-fill-surface-raised-l1: var(--ep-neutral-gray-gray-l03);
   --ep-color-background-fill-surface-raised-l2: var(--ep-neutral-gray-gray-l04);
   --ep-color-background-fill-surface-lowered: var(--ep-neutral-gray-gray-l01);
+  --ep-color-background-fill-app-icon: var(--ep-neutral-white-white-100);
   --ep-color-background-fill-top-nav-primary: var(--ep-neutral-gray-gray-l03);
   --ep-color-background-fill-top-nav-secondary: var(--ep-neutral-gray-gray-l03);
   --ep-color-background-fill-foot-bar: var(--ep-neutral-gray-gray-l01);
@@ -110,9 +111,11 @@
   --ep-color-border-success: var(--ep-accent-green);
   --ep-color-border-highlight: var(--ep-accent-yellow);
   --ep-color-border-highlight-white: var(--ep-neutral-white-white-100);
+  --ep-color-border-brand-light: var(--ep-primary-primary-300);
 
   /* ===== 语义变量：文本 ===== */
   --ep-color-text-brand-primary: var(--ep-primary-primary-500);
+  --ep-color-text-logo: rgb(25, 204, 16); /* #19CC10 · 品牌字标，各主题相同 */
   --ep-color-text-selected: var(--ep-primary-primary-500);
   --ep-color-text-default: var(--ep-neutral-white-white-100);
   --ep-color-text-weak: var(--ep-neutral-white-white-60);
@@ -190,4 +193,73 @@
   --ep-color-btn-level-4-bg: var(--ep-neutral-transparent);
   --ep-color-btn-level-4-text: var(--ep-neutral-transparent);
   --ep-color-btn-level-4-border: var(--ep-neutral-transparent);
+
+  /* ===== 组件变量：奖励角标（顶部导航注册按钮） ===== */
+  /* 角标底图为固定配色，文字渐变与之配套，各主题相同 */
+  --ep-color-badge-bonus-text-start: rgb(255, 252, 177); /* #FFFCB1 */
+  --ep-color-badge-bonus-text-end: rgb(248, 145, 56); /* #F89138 */
+
+  /* ===== 组件变量：快捷入口（首页「快捷充值」） ===== */
+  /* 卡片的光效、插图为固定配色的切图，底色与之配套，各主题相同 */
+  --ep-color-quick-entry-card-1-start: rgb(18, 28, 19); /* #121C13 */
+  --ep-color-quick-entry-card-1-end: rgb(51, 88, 55); /* #335837 */
+  --ep-color-quick-entry-card-2-start: rgb(18, 28, 19); /* #121C13 */
+  --ep-color-quick-entry-card-2-end: rgb(33, 54, 35); /* #213623 */
+  --ep-color-quick-entry-card-3-start: rgb(24, 78, 64); /* #184E40 */
+  --ep-color-quick-entry-card-3-end: rgb(0, 4, 5); /* #000405 */
+  --ep-color-quick-entry-card-4-start: rgb(20, 70, 58); /* #14463A */
+  --ep-color-quick-entry-card-4-end: rgb(0, 5, 2); /* #000502 */
+  --ep-color-quick-entry-band-start: rgba(76, 163, 112, 0); /* #4CA370 0% */
+  --ep-color-quick-entry-band-end: rgba(86, 172, 116, 0.4); /* #56AC74 40% */
+  --ep-color-quick-entry-band-strong-end: rgba(86, 172, 116, 0.6); /* #56AC74 60% */
+  --ep-color-quick-entry-image-shadow: rgba(0, 0, 0, 0.25);
+
+  /* ===== 组件变量：奖池 ===== */
+  /* 卡片底图为固定配色的切图，币种标记的文字颜色与之配套，各主题相同 */
+  --ep-color-jackpot-currency-text: rgb(32, 51, 33); /* #203321 */
+
+  /* ===== 组件变量：排行榜 ===== */
+  /* 头像框、底座、行底为固定配色的切图，背景和行高亮与之配套，各主题相同 */
+  --ep-color-ranking-bg-start: rgb(0, 54, 48); /* #003630 */
+  --ep-color-ranking-bg-end: rgb(0, 4, 3); /* #000403 */
+  --ep-color-ranking-row-highlight: rgb(0, 159, 103); /* #009F67 */
+
+  /* ===== 组件变量：视频 ===== */
+  /* 封面压暗层与描边，取自橄榄绿设计稿，各主题相同 */
+  --ep-color-video-overlay: rgba(0, 0, 0, 0.6);
+  --ep-color-video-border: rgb(152, 202, 138); /* #98CA8A */
+
+  /* ===== 组件变量：厂商列表（首页底部） ===== */
+  /* 取自橄榄绿设计稿，各主题相同 */
+  --ep-color-provider-grid-bg-start: rgb(18, 28, 19); /* #121C13 */
+  --ep-color-provider-grid-bg-end: rgb(33, 54, 35); /* #213623 */
+  --ep-color-provider-grid-border: rgb(152, 202, 138); /* #98CA8A */
+
+  /* ===== 组件变量：下载栏（首页底部） ===== */
+  /* 装饰图形和吉祥物为固定配色的切图，面板和光带与之配套，各主题相同 */
+  --ep-color-download-bar-panel-start: rgb(26, 126, 91); /* #1A7E5B */
+  --ep-color-download-bar-panel-end: rgba(48, 228, 166, 0); /* #30E4A6 0% */
+  --ep-color-download-bar-ribbon-start: rgb(0, 255, 147); /* #00FF93 */
+  --ep-color-download-bar-ribbon-end: rgba(0, 153, 88, 0); /* #009958 0% */
+
+  /* ===== 组件变量：支付方式（首页底部） ===== */
+  /* 与下载栏面板衔接的光晕，各主题相同 */
+  --ep-color-payment-methods-glow: rgba(26, 126, 91, 0.3); /* #1A7E5B 30% */
+  --ep-color-payment-methods-item-bg: rgba(0, 0, 0, 0.2);
+
+  /* ===== 组件变量：页脚合作徽章 ===== */
+  /* 徽章为固定配色的切图，虚线框与之配套，各主题相同 */
+  --ep-color-footer-partners-border: rgb(32, 176, 56); /* #20B038 */
+
+  /* ===== 组件变量：自定义卡片（首页热门区「大卡 + 小卡」） ===== */
+  /* 插图和光圈为固定配色的切图，卡片底色与之配套，各主题相同 */
+  --ep-color-custom-cards-primary-start: rgb(31, 190, 108); /* #1FBE6C */
+  --ep-color-custom-cards-primary-end: rgb(41, 91, 45); /* #295B2D */
+  --ep-color-custom-cards-chip-bg: rgb(255, 255, 255); /* #FFFFFF */
+  --ep-color-custom-cards-chip-text: rgb(34, 123, 66); /* #227B42 */
+  --ep-color-custom-cards-item-bg: rgb(33, 54, 35); /* #213623 */
+
+  /* ===== 组件变量：厂商卡片 ===== */
+  /* 数量角标压在卡片图片上，各主题相同 */
+  --ep-color-provider-cards-badge-bg: rgba(0, 0, 0, 0.5);
 }

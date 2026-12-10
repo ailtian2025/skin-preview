@@ -80,9 +80,9 @@ export default defineConfigWithVueTs(
 
   {
     // 页面 views/<page>/index.vue 与视图入口 features/<page>/index.vue 统一命名为 index.vue，
-    // 组合部件的样式 widgets/<部件>/<编号>.vue 用编号命名；它们只按路径引入或由 registry 动态加载，不会与 HTML 标签冲突
+    // 组合部件的样式 widgets/<分组>/<部件>/<编号>.vue 用编号命名；它们只按路径引入或由 registry 动态加载，不会与 HTML 标签冲突
     name: 'app/index-file-name',
-    files: ['src/views/**/index.vue', 'src/features/**/index.vue', 'src/widgets/*/[0-9]*.vue'],
+    files: ['src/views/**/index.vue', 'src/features/**/index.vue', 'src/widgets/*/*/[0-9]*.vue'],
     rules: {
       'vue/multi-word-component-names': 'off',
     },
@@ -97,7 +97,7 @@ export default defineConfigWithVueTs(
     },
   },
   {
-    // 组合部件一个目录，样式用编号命名，外部只能通过 registry 和 types 引入（规则实现见 eslint/rules/widget-structure.ts）
+    // 组合部件按分组放在 widgets/<分组>/<部件>/，样式用编号命名，外部只能通过 registry 和 types 引入（规则实现见 eslint/rules/widget-structure.ts）
     name: 'app/widget-structure',
     files: ['src/**/*.{vue,ts}'],
     plugins: { app: appPlugin },

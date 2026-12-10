@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 /**
  * 页面布局面板：切换公共部件（如底部导航）的样式；首页模块可勾选是否显示、切换样式、调整顺序。
  * 公共部件折叠显示，展开后平铺样式选项；首页模块勾选后展开样式选项，取消勾选则折叠并且不在首页显示。
+ * 首页模块按分组（如顶部区、内容模块）显示，只能在组内调整顺序。
+ * 模块组（如热门游戏）显示为一行，可整体勾选、移动、切换外框样式；组内的模块缩进列在它下面，只在组内移动，取消勾选整组时收起。
  * 位于应用外壳（.page 之外），面板本身使用 --app-shell-* 变量。所有修改都通过事件交给上层。
  */
 interface LayoutRow {
@@ -16,22 +19,65 @@ interface LayoutRow {
   enabled?: boolean
 }
 
-defineProps<{
+/** 模块组：组内的模块作为子项；有外框时 variant / variants 是外框的样式 */
+interface GroupRow {
+  id: string
+  title: string
+  enabled: boolean
+  variant?: number
+  variants?: LayoutRow['variants']
+  children: readonly LayoutRow[]
+}
+
+type HomeRow = LayoutRow | GroupRow
+
+interface HomeGroup {
+  /** 分组标识，原样随事件抛出（如 header、modules） */
+  id: string
+  title: string
+  rows: readonly HomeRow[]
+}
+
+/** 面板中的一行：首页模块或模块组按显示顺序展开成平铺的列表，组内的模块标记为 nested */
+interface HomeEntry {
+  row: HomeRow
+  /** 在所在列表（分组或模块组）中的位置，用于编号和判断能否上移下移 */
+  index: number
+  count: number
+  nested: boolean
+}
+
+const props = defineProps<{
   layout: readonly LayoutRow[]
-  home: readonly LayoutRow[]
+  home: readonly HomeGroup[]
 }>()
 
 const emit = defineEmits<{
   'layout-variant': [slot: string, variant: number]
-  'home-variant': [id: string, variant: number]
-  move: [id: string, offset: number]
-  toggle: [id: string, enabled: boolean]
+  'home-variant': [group: string, id: string, variant: number]
+  move: [group: string, id: string, offset: number]
+  toggle: [group: string, id: string, enabled: boolean]
 }>()
+
+const isGroupRow = (row: HomeRow): row is GroupRow => 'children' in row
+
+const toEntries = (rows: readonly HomeRow[], nested = false): HomeEntry[] =>
+  rows.flatMap((row, index) => [
+    { row, index, count: rows.length, nested },
+    // 取消勾选的模块组收起组内的模块
+    ...(isGroupRow(row) && row.enabled ? toEntries(row.children, true) : []),
+  ])
+
+const homeGroups = computed(() =>
+  props.home
+    .filter((group) => group.rows.length)
+    .map((group) => ({ ...group, entries: toEntries(group.rows) })),
+)
 
 const { t } = useI18n()
 
-const currentLabel = (row: LayoutRow) =>
-  row.variants.find((variant) => variant.value === row.variant)?.label ?? ''
+const currentLabel = (row: Pick<GroupRow, 'variant' | 'variants'>) =>
+  row.variants?.find((variant) => variant.value === row.variant)?.label ?? ''
 </script>
 
 <template>
@@ -70,69 +116,81 @@ const currentLabel = (row: LayoutRow) =>
     </ul>
 
     <h3 class="section-title">{{ t('shell.homeSection') }}</h3>
-    <ol v-if="home.length" class="rows">
-      <li
-        v-for="(row, index) in home"
-        :key="row.id"
-        class="collapse"
-        :class="{ 'is-off': !row.enabled }"
-      >
-        <div class="collapse-header">
-          <label class="check">
-            <input
-              class="checkbox"
-              type="checkbox"
-              :checked="row.enabled"
-              @change="emit('toggle', row.id, ($event.target as HTMLInputElement).checked)"
-            />
-            <span class="index">{{ index + 1 }}</span>
-            <span class="name row-title">{{ row.title }}</span>
-          </label>
-          <span v-if="row.enabled" class="collapse-value">{{ currentLabel(row) }}</span>
-          <div class="actions">
-            <button
-              type="button"
-              class="icon-button"
-              :title="t('shell.moveUp')"
-              :aria-label="t('shell.moveUp')"
-              :disabled="index === 0"
-              @click="emit('move', row.id, -1)"
-            >
-              ↑
-            </button>
-            <button
-              type="button"
-              class="icon-button"
-              :title="t('shell.moveDown')"
-              :aria-label="t('shell.moveDown')"
-              :disabled="index === home.length - 1"
-              @click="emit('move', row.id, 1)"
-            >
-              ↓
-            </button>
+    <template v-for="group in homeGroups" :key="group.id">
+      <h4 class="group-title">{{ group.title }}</h4>
+      <ol class="rows">
+        <li
+          v-for="{ row, index, count, nested } in group.entries"
+          :key="row.id"
+          class="collapse"
+          :class="{ 'is-off': !row.enabled, 'is-group': isGroupRow(row), 'is-nested': nested }"
+        >
+          <div class="collapse-header">
+            <label class="check">
+              <input
+                class="checkbox"
+                type="checkbox"
+                :checked="row.enabled"
+                @change="
+                  emit('toggle', group.id, row.id, ($event.target as HTMLInputElement).checked)
+                "
+              />
+              <span class="index">{{ index + 1 }}</span>
+              <span class="name row-title">{{ row.title }}</span>
+            </label>
+            <span v-if="row.enabled && row.variants?.length" class="collapse-value">
+              {{ currentLabel(row) }}
+            </span>
+            <div class="actions">
+              <button
+                type="button"
+                class="icon-button"
+                :title="t('shell.moveUp')"
+                :aria-label="t('shell.moveUp')"
+                :disabled="index === 0"
+                @click="emit('move', group.id, row.id, -1)"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                class="icon-button"
+                :title="t('shell.moveDown')"
+                :aria-label="t('shell.moveDown')"
+                :disabled="index === count - 1"
+                @click="emit('move', group.id, row.id, 1)"
+              >
+                ↓
+              </button>
+            </div>
           </div>
-        </div>
-        <div v-if="row.enabled" class="tiles" role="radiogroup" :aria-label="row.title">
-          <label
-            v-for="variant in row.variants"
-            :key="variant.value"
-            class="tile"
-            :class="{ 'is-selected': row.variant === variant.value }"
+          <div
+            v-if="row.enabled && row.variants?.length"
+            class="tiles"
+            role="radiogroup"
+            :aria-label="row.title"
           >
-            <input
-              class="tile-radio"
-              type="radio"
-              :name="`home-${row.id}`"
-              :value="variant.value"
-              :checked="row.variant === variant.value"
-              @change="emit('home-variant', row.id, variant.value)"
-            />
-            <span class="tile-label">{{ variant.label }}</span>
-          </label>
-        </div>
-      </li>
-    </ol>
-    <p v-else class="empty">{{ t('shell.homeEmpty') }}</p>
+            <label
+              v-for="variant in row.variants"
+              :key="variant.value"
+              class="tile"
+              :class="{ 'is-selected': row.variant === variant.value }"
+            >
+              <input
+                class="tile-radio"
+                type="radio"
+                :name="`home-${group.id}-${row.id}`"
+                :value="variant.value"
+                :checked="row.variant === variant.value"
+                @change="emit('home-variant', group.id, row.id, variant.value)"
+              />
+              <span class="tile-label">{{ variant.label }}</span>
+            </label>
+          </div>
+        </li>
+      </ol>
+    </template>
+    <p v-if="!homeGroups.length" class="empty">{{ t('shell.homeEmpty') }}</p>
   </section>
 </template>
 
@@ -160,6 +218,13 @@ const currentLabel = (row: LayoutRow) =>
   margin: 4px 0 0;
   font-size: 13px;
   font-weight: 600;
+}
+
+.group-title {
+  margin: 2px 0 -4px;
+  font-size: 12px;
+  font-weight: normal;
+  color: var(--app-shell-text-weak);
 }
 
 .rows {
@@ -301,6 +366,16 @@ summary.collapse-header {
   flex: none;
   margin: 0;
   accent-color: var(--app-shell-text);
+}
+
+/* 模块组：组名加粗；组内的模块缩进，左侧竖线表示归属 */
+.collapse.is-group .row-title {
+  font-weight: 600;
+}
+
+.collapse.is-nested {
+  margin-left: 14px;
+  border-left-width: 3px;
 }
 
 /* 未勾选：整项变暗；悬停或聚焦时稍微提亮，提示仍可操作 */

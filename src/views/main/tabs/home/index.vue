@@ -1,10 +1,191 @@
 <script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { usePageLayoutStore } from '@/stores/page-layout'
+import { useSessionStore } from '@/stores/session'
+import { useLocaleStore } from '@/stores/locale'
+import { LOCALES } from '@/i18n'
 import HomeFeature from '@/features/main/tabs/home/index.vue'
+import demoBanner from '@/assets/demo/banner-1.webp'
+// 中奖播报、未读公告数、奖池金额、中奖排行、视频待接入接口；公告弹窗、搜索页、厂商页、游戏页完成后再处理 open-notices / search / open-category /
+// view-all-games / open-game / open-showcase / open-provider 事件；游戏列表的「加载更多」暂不处理，只显示第一页；
+// 视频有地址时由部件原位播放，play-video 留给以后统计播放或打开视频页；页脚社交账号接入跳转地址后再处理 open-social
+import {
+  DEMO_APP_VERSION,
+  DEMO_CATEGORIES,
+  DEMO_CERTIFICATIONS,
+  DEMO_GAME_LISTS,
+  DEMO_JACKPOT,
+  DEMO_PARTNERS,
+  DEMO_PAYMENT_METHODS,
+  DEMO_PROMOS,
+  DEMO_PROVIDER_LOGOS,
+  DEMO_PROVIDERS,
+  DEMO_RANKING,
+  DEMO_SHOWCASE,
+  DEMO_SOCIALS,
+  DEMO_UNREAD_NOTICES,
+  DEMO_VIDEO,
+  DEMO_WINNERS,
+} from './demo'
 
+const { t } = useI18n()
+const router = useRouter()
 const pageLayout = usePageLayoutStore()
+const session = useSessionStore()
+const localeStore = useLocaleStore()
+
+/** 注册奖励：待接入活动接口，先用设计稿上的金额 */
+const registerBonus = { amount: 999, currency: 'BRL' }
+
+/** 主轮播：待接入运营配置接口，先用设计稿上的图片 */
+const banners = computed(() => [
+  { id: 'welcome-bonus', image: demoBanner, alt: t('home.banners.welcomeBonus') },
+])
+
+/**
+ * 营销图：待接入运营配置接口（接口会连同样式一起返回）。
+ * 演示阶段按当前选中的样式取对应的一组图，左侧面板切换样式时图片跟着换。
+ */
+const promos = computed(() => {
+  const promo = pageLayout.home.modules.find(
+    (item) => 'widget' in item && item.widget === 'home/promo-grid',
+  )
+  return (promo && 'variant' in promo && DEMO_PROMOS[promo.variant]) || []
+})
+
+/** 分类导航：待接入游戏分类接口 */
+const categories = computed(() =>
+  DEMO_CATEGORIES.map(({ key, icon, label }) => ({
+    key,
+    icon,
+    label: typeof label === 'string' ? label : t(label.i18n),
+  })),
+)
+
+// ===== 热门游戏 =====
+
+/** 热门区的自定义卡片：名称按当前语言翻译 */
+const showcase = computed(() => ({
+  primary: { ...DEMO_SHOWCASE.primary, label: t(DEMO_SHOWCASE.primary.label) },
+  items: DEMO_SHOWCASE.items.map((item) => ({ ...item, label: t(item.label) })),
+}))
+
+/** 各游戏分类的列表（热门、PG、TaDa）：只显示第一页；演示时循环同一组封面，id 加上序号保证唯一 */
+const gameLists = Object.fromEntries(
+  Object.entries(DEMO_GAME_LISTS).map(([source, { total, pageSize, covers }]) => [
+    source,
+    {
+      total,
+      games: Array.from({ length: pageSize }, (_, index) => {
+        const cover = covers[index % covers.length]!
+        return { ...cover, id: `${cover.id}-${index}` }
+      }),
+    },
+  ]),
+)
+
+/** 点击轮播图或营销图：活动详情页完成前先跳到优惠页 */
+function onOpenPromotion() {
+  router.push({ name: 'bonuses' })
+}
+
+// ===== PWA 下载条 =====
+
+/** 浏览器的安装提示事件（只有 Chromium 系浏览器支持，lib.dom 中没有它的类型） */
+interface BeforeInstallPromptEvent extends Event {
+  prompt(): Promise<void>
+}
+
+/** 用户关闭下载条后，本次访问内不再显示 */
+const pwaClosed = ref(false)
+let installPrompt: BeforeInstallPromptEvent | null = null
+
+function onBeforeInstallPrompt(event: Event) {
+  // 阻止浏览器自带的安装提示，改为点击下载条时再弹出
+  event.preventDefault()
+  installPrompt = event as BeforeInstallPromptEvent
+}
+
+onMounted(() => window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt))
+onBeforeUnmount(() => window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt))
+
+/**
+ * 顶部下载条和底部下载栏都走这里：弹出 PWA 安装提示。
+ * 浏览器不支持安装提示时（如 iOS Safari）暂不处理；有原生安装包后再按平台跳转下载地址
+ */
+async function onInstallApp() {
+  if (!installPrompt) return
+  await installPrompt.prompt()
+  installPrompt = null
+}
+
+const header = computed(() =>
+  pageLayout.visibleHome.header.filter(
+    (item) => !(pwaClosed.value && item.widget === 'home/pwa-banner'),
+  ),
+)
+
+// ===== 顶部导航栏 =====
+
+/** 语言选择页完成前，点击语言按钮依次切换到下一种语言 */
+function onChangeLanguage() {
+  const index = LOCALES.findIndex((item) => item.name === localeStore.locale)
+  const next = LOCALES[(index + 1) % LOCALES.length]
+  if (next) localeStore.setLocale(next.name)
+}
+
+function onDeposit() {
+  router.push({ name: 'deposit' })
+}
+
+// ===== 快捷入口 =====
+
+/** 快捷入口的 key 与页面路由的对应；VIP 和提现页面完成后再补上 */
+const QUICK_ENTRY_ROUTES: Record<string, string> = {
+  deposit: 'deposit',
+  bonus: 'bonuses',
+}
+
+function onOpenQuickEntry(key: string) {
+  const name = QUICK_ENTRY_ROUTES[key]
+  if (name) router.push({ name })
+}
 </script>
 
 <template>
-  <HomeFeature :modules="pageLayout.visibleHome" />
+  <HomeFeature
+    :header="header"
+    :modules="pageLayout.visibleHome.modules"
+    :account="session.account"
+    :register-bonus="registerBonus"
+    :banners="banners"
+    :promos="promos"
+    :winners="DEMO_WINNERS"
+    :unread-notices="DEMO_UNREAD_NOTICES"
+    :jackpot="DEMO_JACKPOT"
+    :ranking="DEMO_RANKING"
+    :video="DEMO_VIDEO"
+    :provider-logos="DEMO_PROVIDER_LOGOS"
+    :payment-methods="DEMO_PAYMENT_METHODS"
+    :socials="DEMO_SOCIALS"
+    :certifications="DEMO_CERTIFICATIONS"
+    :partners="DEMO_PARTNERS"
+    :app-version="DEMO_APP_VERSION"
+    :categories="categories"
+    :showcase="showcase"
+    :providers="DEMO_PROVIDERS"
+    :game-lists="gameLists"
+    @open-banner="onOpenPromotion"
+    @open-promo="onOpenPromotion"
+    @install-app="onInstallApp"
+    @download-app="onInstallApp"
+    @close-pwa="pwaClosed = true"
+    @login="session.signInDemo"
+    @register="session.signInDemo"
+    @deposit="onDeposit"
+    @change-language="onChangeLanguage"
+    @open-quick-entry="onOpenQuickEntry"
+  />
 </template>

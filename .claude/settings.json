@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Bash(npm run lint*)",
+      "Bash(npm run type-check*)",
+      "Bash(npm run build*)",
+      "Bash(npx eslint *)",
+      "Bash(npx prettier *)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(cwebp *)"
+    ],
+    "deny": [
+      "Bash(git push*)",
+      "Bash(rm -rf *)"
+    ]
+  }
+}

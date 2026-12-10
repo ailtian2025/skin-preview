@@ -1,0 +1,60 @@
+# 推送到 release 分支时构建并发布到 GitHub Pages
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [release]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只保留一次发布；进行中的发布不取消，避免站点停在半成品状态
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Type check
+        run: npm run type-check
+
+      # 项目页面部署在 /<仓库名>/ 下，base 取自 configure-pages（绑定自定义域名时为空）
+      - name: Build
+        run: npx vite build --base "${{ steps.pages.outputs.base_path }}/"
+
+      # 路由使用 history 模式，Pages 没有 SPA 回退；用 404.html 承接直接访问子路由的请求
+      - name: SPA fallback
+        run: cp dist/index.html dist/404.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

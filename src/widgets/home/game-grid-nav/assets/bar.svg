@@ -1,0 +1,19 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="390" height="40" viewBox="0 0 390 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Subtract">
+<path d="M380 0C385.523 0 390 4.47715 390 10V40H0V10C0 4.47715 4.47715 7.04657e-08 10 0H380Z" fill="url(#paint0_linear_0_273)"/>
+<mask id="stroke0_0_273" fill="white">
+<path d="M380 0C385.523 0 390 4.47715 390 10V40H0V10C0 4.47715 4.47715 7.04657e-08 10 0H380Z"/>
+</mask>
+<path d="M380 0C385.523 0 390 4.47715 390 10V40H0V10C0 4.47715 4.47715 7.04657e-08 10 0H380Z" stroke-width="1.2" stroke="url(#paint1_linear_0_273)" mask="url(#stroke0_0_273)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_273" x1="195" y1="0" x2="195" y2="40" gradientUnits="userSpaceOnUse">
+<stop stop-color="#1C2D1E"/>
+<stop offset="1" stop-color="#213623" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_273" x1="195" y1="0" x2="195" y2="40" gradientUnits="userSpaceOnUse">
+<stop stop-color="#98CA8A"/>
+<stop offset="1" stop-color="#86AA50" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>

@@ -2,6 +2,10 @@ import type { MessageSchema } from './zh-CN'
 
 /** English. Typed by zh-CN so that a missing or misspelled key fails type-check. */
 const messages: MessageSchema = {
+  brand: {
+    name: 'Penguin',
+    tagline: 'Games',
+  },
   nav: {
     home: 'Home',
     bonuses: 'Bonuses',
@@ -13,11 +17,18 @@ const messages: MessageSchema = {
     placeholderHint: 'Content coming soon',
   },
   shell: {
+    session: 'Login state',
+    loggedIn: 'Logged in',
+    loggedOut: 'Logged out',
     theme: 'Theme',
     language: 'Language',
     pageLayout: 'Page layout',
     layoutSection: 'Shared widgets',
     homeSection: 'Home modules',
+    homeGroups: {
+      header: 'Header (sticky)',
+      modules: 'Content modules',
+    },
     homeEmpty: 'No modules on the home page yet',
     variant: 'Style',
     variantN: 'Style {n}',
@@ -25,17 +36,73 @@ const messages: MessageSchema = {
     moveDown: 'Move down',
   },
   home: {
-    modules: {
-      promo: 'Promo carousel',
-      notice: 'Notice & search',
-      quickActions: 'Quick actions',
-      jackpot: 'Jackpot',
-      categoryNav: 'Category nav',
-      gamesHot: 'Hot games',
-      gamesPg: 'PG games',
-      gamesTada: 'TaDa games',
-      ranking: 'Ranking',
-      footer: 'Footer',
+    notice: {
+      label: 'Announcements',
+      search: 'Search',
+    },
+    quickEntry: {
+      deposit: 'Deposit',
+      bonus: 'Bonus',
+      vip: 'VIP',
+      withdraw: 'Withdraw',
+    },
+    jackpot: {
+      title: 'Jackpot',
+    },
+    categoryNav: {
+      popular: 'Popular',
+    },
+    ranking: {
+      title: 'Prize ranking',
+      /** Rank mark on the podium */
+      mark: 'NO{rank}',
+    },
+    video: {
+      play: 'Play video',
+    },
+    download: {
+      title: 'Download App',
+      description: '"Please install the app on your mobile device for a more convenient service and excellent experience."',
+      android: 'Application for Android',
+      ios: 'Application for iOS',
+    },
+    games: {
+      hot: 'Popular',
+      hotGroup: 'Popular games',
+      pg: 'PG',
+      pgGroup: 'PG Games',
+      tada: 'TaDa',
+      tadaGroup: 'TaDa Games',
+      viewAll: 'View all',
+      loadMore: 'Load more',
+    },
+    showcase: {
+      cards: 'Card Games',
+      fishing: 'Fishing',
+      sports: 'Sports',
+      live: 'Live',
+    },
+    banners: {
+      welcomeBonus: "Get R{'$'} 100 free, fast PIX withdrawals",
+    },
+    header: {
+      pwaMessage: 'Get our app and win super prizes!',
+      pwaAction: 'Get app',
+      close: 'Close',
+      menu: 'Menu',
+      language: 'Change language',
+      login: 'Log in',
+      register: 'Sign up',
+      deposit: 'Deposit',
+    },
+    footer: {
+      group: 'Footer',
+      contact: 'Contact us',
+      certifications: 'Certifications',
+      license:
+        'Penguin.Game is operated by Dubet N.V., company registration number 10692, with its registered address at Zuikertuintjeweg Z/N (Zuikertuin Tower), Curacao, and is licensed and authorized by the government of Curacao. 8UBET.COM operates under the Master License of Gaming Services Provider, N.V. License number: GLH-OCCHKTW0672852023',
+      copyright: '© {year} {brand} - All rights reserved.',
+      version: 'ver:{version}',
     },
   },
   theme: {
@@ -46,18 +113,167 @@ const messages: MessageSchema = {
     },
   },
   widgets: {
-    'module-placeholder': {
-      name: 'Placeholder',
-      variants: {
-        1: 'Dashed outline',
-        2: 'Solid card',
+    common: {
+      'module-frame': {
+        name: 'Module frame',
+        variants: {
+          1: 'None',
+          2: 'Card',
+          3: 'Outline',
+          4: 'Full-width fill',
+        },
+      },
+      'module-placeholder': {
+        name: 'Placeholder',
+        variants: {
+          1: 'Dashed outline',
+          2: 'Solid card',
+        },
+      },
+      'tab-bar': {
+        name: 'Tab bar',
+        variants: {
+          1: 'Raised center',
+          2: 'Flat',
+        },
       },
     },
-    'tab-bar': {
-      name: 'Tab bar',
-      variants: {
-        1: 'Raised center',
-        2: 'Flat',
+    home: {
+      'pwa-banner': {
+        name: 'PWA install bar',
+        variants: {
+          1: 'Default',
+        },
+      },
+      'top-nav': {
+        name: 'Top navigation bar',
+        variants: {
+          1: 'Default',
+        },
+      },
+      'banner-carousel': {
+        name: 'Main carousel',
+        variants: {
+          1: 'Default',
+        },
+      },
+      'promo-grid': {
+        name: 'Promo tiles',
+        variants: {
+          1: 'Grid 2×2',
+          2: 'Row of 2',
+          3: 'Row of 3',
+          4: '2 over 1',
+          5: '2 beside 1',
+        },
+      },
+      'notice-bar': {
+        name: 'Notice & search',
+        variants: {
+          1: 'Default',
+        },
+      },
+      'quick-entry': {
+        name: 'Quick entries',
+        variants: {
+          1: 'Default',
+        },
+      },
+      jackpot: {
+        name: 'Jackpot',
+        variants: {
+          1: 'Default',
+        },
+      },
+      'category-nav': {
+        name: 'Category tabs',
+        variants: {
+          1: 'Default',
+        },
+      },
+      'game-grid-nav': {
+        name: 'Title bar',
+        variants: {
+          1: 'Default',
+        },
+      },
+      'custom-cards': {
+        name: 'Custom cards',
+        variants: {
+          1: '1 large + 3 small',
+        },
+      },
+      'provider-cards': {
+        name: 'Provider cards',
+        variants: {
+          1: 'Default',
+        },
+      },
+      'game-grid': {
+        name: 'Game list',
+        variants: {
+          1: '4 columns',
+        },
+      },
+      'game-grid-more': {
+        name: 'Load more',
+        variants: {
+          1: 'Default',
+        },
+      },
+      ranking: {
+        name: 'Ranking',
+        variants: {
+          1: 'Default',
+        },
+      },
+      video: {
+        name: 'Video',
+        variants: {
+          1: 'Default',
+        },
+      },
+      'provider-grid': {
+        name: 'Provider list',
+        variants: {
+          1: '3 columns',
+        },
+      },
+      'download-bar': {
+        name: 'Download bar',
+        variants: {
+          1: 'Default',
+        },
+      },
+      'payment-methods': {
+        name: 'Payment methods',
+        variants: {
+          1: 'Default',
+        },
+      },
+      'footer-contact': {
+        name: 'Footer contacts',
+        variants: {
+          1: 'Default',
+        },
+      },
+      'footer-partners': {
+        name: 'Footer partners',
+        variants: {
+          1: 'Default',
+        },
+      },
+      'footer-license': {
+        name: 'Footer license',
+        variants: {
+          1: 'Default',
+        },
+      },
+      'footer-brand': {
+        name: 'Footer brand',
+        variants: {
+          1: 'Default',
+        },
       },
     },
   },

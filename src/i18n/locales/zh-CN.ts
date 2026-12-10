@@ -3,6 +3,10 @@
  * 这份文件的结构就是所有语言的类型（MessageSchema），新增文案先加在这里。
  */
 const messages = {
+  brand: {
+    name: 'Penguin',
+    tagline: 'Games',
+  },
   nav: {
     home: '首页',
     bonuses: '优惠',
@@ -14,11 +18,18 @@ const messages = {
     placeholderHint: '页面内容待设计',
   },
   shell: {
+    session: '登录状态',
+    loggedIn: '已登录',
+    loggedOut: '未登录',
     theme: '主题',
     language: '语言',
     pageLayout: '页面布局',
     layoutSection: '公共部件',
     homeSection: '首页模块',
+    homeGroups: {
+      header: '顶部区（吸顶）',
+      modules: '内容模块',
+    },
     homeEmpty: '首页还没有模块',
     variant: '样式',
     variantN: '样式 {n}',
@@ -26,17 +37,73 @@ const messages = {
     moveDown: '下移',
   },
   home: {
-    modules: {
-      promo: '轮播与营销图',
-      notice: '公告与搜索',
-      quickActions: '快捷入口',
-      jackpot: '奖池',
-      categoryNav: '分类导航',
-      gamesHot: '热门游戏',
-      gamesPg: 'PG 游戏',
-      gamesTada: 'TaDa 游戏',
-      ranking: '排行榜',
-      footer: '页脚',
+    notice: {
+      label: '公告',
+      search: '搜索',
+    },
+    quickEntry: {
+      deposit: '充值',
+      bonus: '优惠',
+      vip: 'VIP',
+      withdraw: '提现',
+    },
+    jackpot: {
+      title: '奖池',
+    },
+    categoryNav: {
+      popular: '热门',
+    },
+    ranking: {
+      title: '中奖排行',
+      /** 领奖台上的名次标记 */
+      mark: 'NO{rank}',
+    },
+    video: {
+      play: '播放视频',
+    },
+    download: {
+      title: '下载 App',
+      description: '“在手机上安装 App，享受更便捷的服务和更出色的体验。”',
+      android: '安卓应用',
+      ios: 'iOS 应用',
+    },
+    games: {
+      hot: '热门',
+      hotGroup: '热门游戏',
+      pg: 'PG',
+      pgGroup: 'PG 游戏',
+      tada: 'TaDa',
+      tadaGroup: 'TaDa 游戏',
+      viewAll: '查看全部',
+      loadMore: '加载更多',
+    },
+    showcase: {
+      cards: '棋牌',
+      fishing: '捕鱼',
+      sports: '体育',
+      live: '真人',
+    },
+    banners: {
+      welcomeBonus: "注册即送 R{'$'} 100，PIX 极速提现",
+    },
+    header: {
+      pwaMessage: '下载我们的 App，赢取超级大奖！',
+      pwaAction: '下载 App',
+      close: '关闭',
+      menu: '菜单',
+      language: '切换语言',
+      login: '登录',
+      register: '注册',
+      deposit: '充值',
+    },
+    footer: {
+      group: '页脚',
+      contact: '联系我们',
+      certifications: '官方认证',
+      license:
+        'Penguin.Game 由 Dubet N.V. 运营，公司注册号 10692，注册地址为库拉索 Zuikertuintjeweg Z/N（Zuikertuin Tower），并获得库拉索政府的许可与授权。8UBET.COM 依据 Gaming Services Provider, N.V. 的主牌照运营。牌照号：GLH-OCCHKTW0672852023',
+      copyright: '© {year} {brand} - 保留所有权利。',
+      version: '版本：{version}',
     },
   },
   theme: {
@@ -47,18 +114,167 @@ const messages = {
     },
   },
   widgets: {
-    'module-placeholder': {
-      name: '占位模块',
-      variants: {
-        1: '虚线框',
-        2: '实色卡片',
+    common: {
+      'module-frame': {
+        name: '模块外框',
+        variants: {
+          1: '无外框',
+          2: '卡片',
+          3: '描边',
+          4: '通栏底色',
+        },
+      },
+      'module-placeholder': {
+        name: '占位模块',
+        variants: {
+          1: '虚线框',
+          2: '实色卡片',
+        },
+      },
+      'tab-bar': {
+        name: '底部导航',
+        variants: {
+          1: '凸起式',
+          2: '平铺式',
+        },
       },
     },
-    'tab-bar': {
-      name: '底部导航',
-      variants: {
-        1: '凸起式',
-        2: '平铺式',
+    home: {
+      'pwa-banner': {
+        name: 'PWA 下载条',
+        variants: {
+          1: '默认',
+        },
+      },
+      'top-nav': {
+        name: '顶部导航栏',
+        variants: {
+          1: '默认',
+        },
+      },
+      'banner-carousel': {
+        name: '主轮播',
+        variants: {
+          1: '默认',
+        },
+      },
+      'promo-grid': {
+        name: '营销图',
+        variants: {
+          1: '平铺 2×2',
+          2: '平铺 1×2',
+          3: '平铺 1×3',
+          4: '上下 2+1',
+          5: '左右 2+1',
+        },
+      },
+      'notice-bar': {
+        name: '公告与搜索',
+        variants: {
+          1: '默认',
+        },
+      },
+      'quick-entry': {
+        name: '快捷入口',
+        variants: {
+          1: '默认',
+        },
+      },
+      jackpot: {
+        name: '奖池',
+        variants: {
+          1: '默认',
+        },
+      },
+      'category-nav': {
+        name: '分类导航',
+        variants: {
+          1: '默认',
+        },
+      },
+      'game-grid-nav': {
+        name: '标题栏',
+        variants: {
+          1: '默认',
+        },
+      },
+      'custom-cards': {
+        name: '自定义卡片',
+        variants: {
+          1: '大卡 + 3 小卡',
+        },
+      },
+      'provider-cards': {
+        name: '厂商卡片',
+        variants: {
+          1: '默认',
+        },
+      },
+      'game-grid': {
+        name: '游戏列表',
+        variants: {
+          1: '4 列',
+        },
+      },
+      'game-grid-more': {
+        name: '加载更多',
+        variants: {
+          1: '默认',
+        },
+      },
+      ranking: {
+        name: '排行榜',
+        variants: {
+          1: '默认',
+        },
+      },
+      video: {
+        name: '视频',
+        variants: {
+          1: '默认',
+        },
+      },
+      'provider-grid': {
+        name: '厂商列表',
+        variants: {
+          1: '3 列',
+        },
+      },
+      'download-bar': {
+        name: '下载栏',
+        variants: {
+          1: '默认',
+        },
+      },
+      'payment-methods': {
+        name: '支付方式',
+        variants: {
+          1: '默认',
+        },
+      },
+      'footer-contact': {
+        name: '页脚联系方式',
+        variants: {
+          1: '默认',
+        },
+      },
+      'footer-partners': {
+        name: '页脚合作徽章',
+        variants: {
+          1: '默认',
+        },
+      },
+      'footer-license': {
+        name: '页脚牌照说明',
+        variants: {
+          1: '默认',
+        },
+      },
+      'footer-brand': {
+        name: '页脚品牌与版权',
+        variants: {
+          1: '默认',
+        },
       },
     },
   },

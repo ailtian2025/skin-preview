@@ -6,8 +6,18 @@ import { useI18n } from 'vue-i18n'
 import { THEMES, useThemeStore } from '@/stores/theme'
 import { useLocaleStore } from '@/stores/locale'
 import { usePageLayoutStore } from '@/stores/page-layout'
-import { WIDGETS, isI18nText, type WidgetConfig } from '@/widgets/registry'
+import { useSessionStore } from '@/stores/session'
+import type { HomeSection } from '@/config/page-layout'
+import {
+  WIDGETS,
+  isI18nText,
+  isWidgetGroup,
+  type LayoutItem,
+  type WidgetConfig,
+  type WidgetInstance,
+} from '@/widgets/registry'
 import { LOCALES } from '@/i18n'
+import SessionSwitcher from '@/features/shell/SessionSwitcher.vue'
 import ThemeSwitcher from '@/features/shell/ThemeSwitcher.vue'
 import LocaleSwitcher from '@/features/shell/LocaleSwitcher.vue'
 import PageLayoutEditor from '@/features/shell/PageLayoutEditor.vue'
@@ -23,11 +33,13 @@ const pageLayout = usePageLayoutStore()
 
 // 部件和样式按目录自动收集；文案缺失时直接显示部件名 / 「样式 N」，新增样式后忘记补文案也不会显示成 key
 const label = (key: string, fallback: string) => (te(key) ? t(key) : fallback)
-const widgetLabel = (widget: string) => label(`widgets.${widget}.name`, widget)
+// 部件名 "<分组>/<部件>" 对应语言文件中的 widgets.<分组>.<部件>
+const widgetKey = (widget: string) => `widgets.${widget.replace('/', '.')}`
+const widgetLabel = (widget: string) => label(`${widgetKey(widget)}.name`, widget)
 const variantOptions = (widget: string) =>
   (WIDGETS.find((entry) => entry.name === widget)?.variants ?? []).map((value) => ({
     value,
-    label: label(`widgets.${widget}.variants.${value}`, t('shell.variantN', { n: value })),
+    label: label(`${widgetKey(widget)}.variants.${value}`, t('shell.variantN', { n: value })),
   }))
 const toRow = (id: string, config: WidgetConfig, title = widgetLabel(config.widget)) => ({
   id,
@@ -39,12 +51,37 @@ const toRow = (id: string, config: WidgetConfig, title = widgetLabel(config.widg
 const layoutRows = computed(() =>
   Object.entries(pageLayout.layout).map(([slot, config]) => toRow(slot, config)),
 )
-const homeRows = computed(() =>
-  pageLayout.home.map((item) => {
-    const title = item.props?.title
-    const row = isI18nText(title) ? toRow(item.id, item, t(title.i18n)) : toRow(item.id, item)
-    return { ...row, enabled: item.enabled !== false }
-  }),
+/** 模块的名称：默认用 props 里的标题（如占位模块的「PG 游戏」）区分同一部件的多个实例；useWidgetName 时直接用部件名 */
+const toWidgetRow = (item: WidgetInstance, useWidgetName = false) => {
+  const title = item.props?.title
+  const row =
+    !useWidgetName && isI18nText(title)
+      ? toRow(item.id, item, t(title.i18n))
+      : toRow(item.id, item)
+  return { ...row, enabled: item.enabled !== false }
+}
+// 模块组：组名来自配置，样式选项是外框的样式，组内的部件作为子项；
+// 组名已说明是哪个区块，组内的模块显示部件名（如「标题栏」）
+const toHomeRow = (item: LayoutItem) =>
+  isWidgetGroup(item)
+    ? {
+        id: item.id,
+        title: t(item.title.i18n),
+        enabled: item.enabled !== false,
+        ...(item.frame && {
+          variant: item.frame.variant,
+          variants: variantOptions(item.frame.widget),
+        }),
+        children: item.children.map((child) => toWidgetRow(child, true)),
+      }
+    : toWidgetRow(item)
+const HOME_SECTIONS: readonly HomeSection[] = ['header', 'modules']
+const homeGroups = computed(() =>
+  HOME_SECTIONS.map((section) => ({
+    id: section,
+    title: t(`shell.homeGroups.${section}`),
+    rows: pageLayout.home[section].map(toHomeRow),
+  })),
 )
 
 function onLayoutVariant(slot: string, variant: number) {
@@ -53,8 +90,28 @@ function onLayoutVariant(slot: string, variant: number) {
   }
 }
 
+const isHomeSection = (group: string): group is HomeSection =>
+  (HOME_SECTIONS as readonly string[]).includes(group)
+
+function onHomeVariant(group: string, id: string, variant: number) {
+  if (isHomeSection(group)) pageLayout.setHomeVariant(group, id, variant)
+}
+function onHomeMove(group: string, id: string, offset: number) {
+  if (isHomeSection(group)) pageLayout.moveHomeItem(group, id, offset)
+}
+function onHomeToggle(group: string, id: string, enabled: boolean) {
+  if (isHomeSection(group)) pageLayout.setHomeEnabled(group, id, enabled)
+}
+
 const localeStore = useLocaleStore()
 const { locale } = storeToRefs(localeStore)
+
+// 登录开关：预览部件在已登录 / 未登录下的视图，用演示账户模拟登录
+const session = useSessionStore()
+const loggedIn = computed({
+  get: () => session.loggedIn,
+  set: (value: boolean) => (value ? session.signInDemo() : session.signOut()),
+})
 </script>
 
 <template>
@@ -63,11 +120,11 @@ const { locale } = storeToRefs(localeStore)
       <div class="side-inner">
         <PageLayoutEditor
           :layout="layoutRows"
-          :home="homeRows"
+          :home="homeGroups"
           @layout-variant="onLayoutVariant"
-          @home-variant="pageLayout.setHomeVariant"
-          @move="pageLayout.moveHomeItem"
-          @toggle="pageLayout.setHomeEnabled"
+          @home-variant="onHomeVariant"
+          @move="onHomeMove"
+          @toggle="onHomeToggle"
         />
       </div>
     </aside>
@@ -76,6 +133,7 @@ const { locale } = storeToRefs(localeStore)
     </div>
     <aside class="side side-right">
       <div class="side-inner">
+        <SessionSwitcher v-model="loggedIn" />
         <ThemeSwitcher v-model="theme" :themes="themeOptions" />
         <LocaleSwitcher
           :model-value="locale"

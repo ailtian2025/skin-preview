@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { resolveWidget, type WidgetConfig } from '@/widgets/registry'
-import type { TabBarCenterItem, TabBarItem } from '@/widgets/tab-bar/types'
+import type { TabBarCenterItem, TabBarItem } from '@/widgets/common/tab-bar/types'
 import IconHome from '@/components/icons/IconHome.vue'
 import IconHomeFilled from '@/components/icons/IconHomeFilled.vue'
 import IconGift from '@/components/icons/IconGift.vue'
