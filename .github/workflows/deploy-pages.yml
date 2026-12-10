@@ -20,7 +20,16 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # 仓库使用 SHA-256 对象格式，actions/checkout 会建成 SHA-1 仓库而拉取失败，这里手动检出
+      - name: Checkout
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic ${auth}" fetch --depth=1 origin "$GITHUB_REF"
+          git checkout --detach FETCH_HEAD
 
       - uses: actions/setup-node@v4
         with:
