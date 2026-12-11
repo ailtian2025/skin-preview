@@ -51,7 +51,7 @@ const titleId = useId()
 
 .title {
   margin-bottom: 4px;
-  font-size: 12px;
+  font-size: 11px;
   color: var(--app-shell-text-weak);
 }
 
@@ -63,7 +63,7 @@ const titleId = useId()
   padding: 8px 10px;
   border: 1px solid var(--app-shell-border);
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 13px;
   cursor: pointer;
   transition: border-color 0.2s;
 }

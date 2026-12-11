@@ -138,25 +138,29 @@ const providerCategories = computed({
       <RouterView />
     </div>
     <aside class="side side-right">
-      <div class="side-inner">
-        <ToggleSwitcher
-          v-model="loggedIn"
-          :title="t('shell.session')"
-          :on-label="t('shell.loggedIn')"
-          :off-label="t('shell.loggedOut')"
-        />
-        <ToggleSwitcher
-          v-model="providerCategories"
-          :title="t('shell.categoryNav')"
-          :on-label="t('shell.providerCategories')"
-          :off-label="t('shell.gameCategories')"
-        />
-        <ThemeSwitcher v-model="theme" :themes="themeOptions" />
-        <LocaleSwitcher
-          :model-value="locale"
-          :locales="LOCALES"
-          @update:model-value="localeStore.setLocale"
-        />
+      <div class="side-inner side-columns">
+        <div class="side-column">
+          <ToggleSwitcher
+            v-model="loggedIn"
+            :title="t('shell.session')"
+            :on-label="t('shell.loggedIn')"
+            :off-label="t('shell.loggedOut')"
+          />
+          <ToggleSwitcher
+            v-model="providerCategories"
+            :title="t('shell.categoryNav')"
+            :on-label="t('shell.providerCategories')"
+            :off-label="t('shell.gameCategories')"
+          />
+          <LocaleSwitcher
+            :model-value="locale"
+            :locales="LOCALES"
+            @update:model-value="localeStore.setLocale"
+          />
+        </div>
+        <div class="side-column">
+          <ThemeSwitcher v-model="theme" :themes="themeOptions" />
+        </div>
       </div>
     </aside>
   </div>
@@ -165,6 +169,7 @@ const providerCategories = computed({
 <style scoped>
 .layout {
   display: flex;
+  gap: 24px;
   /* 两侧面板有最大宽度，宽屏上多出的空间留在面板与内容区之间，面板贴住屏幕两侧 */
   justify-content: space-between;
   width: 100%;
@@ -177,9 +182,12 @@ const providerCategories = computed({
   position: sticky;
   top: 0;
   min-width: 0;
+}
+
+.side-left .side-inner {
   /* 控制面板不随屏幕缩放，保持固定的最大宽度 */
   /* prettier-ignore */
-  max-width: 440PX;
+  max-width: 600PX;
   max-height: 100vh;
   overflow: hidden auto;
 }
@@ -188,8 +196,25 @@ const providerCategories = computed({
 .side-inner {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 24px;
+  gap: 12px;
+}
+
+/* 右侧面板分左右两栏：左栏放开关和语言，右栏放主题；两栏各自从上往下排列，高度互不影响 */
+.side-columns {
+  display: grid;
+  /* 每栏最宽 240，同样不随屏幕缩放 */
+  /* prettier-ignore */
+  grid-template-columns: repeat(2, minmax(0, 240PX));
+  /* 两栏贴住屏幕右侧，宽屏上多出的空间留在左边 */
+  justify-content: end;
+  align-items: start;
+}
+
+.side-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
 }
 
 /* 主题只作用于内容区 */

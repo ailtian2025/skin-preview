@@ -49,7 +49,7 @@ const { t } = useI18n()
   width: 100%;
   margin-bottom: 4px;
   padding: 0;
-  font-size: 12px;
+  font-size: 11px;
   color: var(--app-shell-text-weak);
 }
 
@@ -60,7 +60,7 @@ const { t } = useI18n()
   padding: 8px 10px;
   border: 1px solid var(--app-shell-border);
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 13px;
   cursor: pointer;
   transition: border-color 0.2s;
 }

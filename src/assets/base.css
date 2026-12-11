@@ -17,6 +17,15 @@ html {
   font-weight: normal;
 }
 
+/* 整个应用（页面、两侧面板、内容区内的滚动容器）都隐藏滚动条，仍可用滚轮、触控板、触摸滚动 */
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
 body {
   min-height: 100vh;
   color: var(--app-shell-text);

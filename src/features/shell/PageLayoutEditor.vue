@@ -209,20 +209,20 @@ const currentLabel = (row: Pick<GroupRow, 'variant' | 'variants'>) =>
 
 .title {
   margin: 0 0 2px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: normal;
   color: var(--app-shell-text-weak);
 }
 
 .section-title {
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
 }
 
 .group-title {
   margin: 2px 0 -4px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: normal;
   color: var(--app-shell-text-weak);
 }
@@ -275,7 +275,7 @@ summary.collapse-header {
   flex: none;
   max-width: 50%;
   overflow: hidden;
-  font-size: 11px;
+  font-size: 10px;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--app-shell-text-weak);
@@ -313,7 +313,7 @@ summary.collapse-header {
   padding: 3px 6px;
   border: 1px solid var(--app-shell-border);
   border-radius: 5px;
-  font-size: 12px;
+  font-size: 11px;
   text-align: center;
   cursor: pointer;
   transition:
@@ -393,7 +393,7 @@ summary.collapse-header {
 .index {
   flex: none;
   width: 14px;
-  font-size: 11px;
+  font-size: 10px;
   text-align: center;
   color: var(--app-shell-text-weak);
 }
@@ -405,7 +405,7 @@ summary.collapse-header {
 
 .row-title {
   overflow: hidden;
-  font-size: 13px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -425,7 +425,7 @@ summary.collapse-header {
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 11px;
+  font-size: 10px;
   line-height: 1;
   cursor: pointer;
   transition: border-color 0.2s;
@@ -442,7 +442,7 @@ summary.collapse-header {
 
 .empty {
   margin: 0;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--app-shell-text-weak);
 }
 </style>
