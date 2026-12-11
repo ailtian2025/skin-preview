@@ -208,6 +208,12 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
             variant: 1,
           },
           {
+            // 热门厂商卡片：厂商列表由页面提供，点击发出 open-provider
+            id: 'hot-providers',
+            widget: 'home/provider-cards',
+            variant: 1,
+          },
+          {
             // 游戏列表按 source 由页面提供
             id: 'hot-games',
             widget: 'home/game-grid',

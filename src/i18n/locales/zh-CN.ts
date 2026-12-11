@@ -35,6 +35,7 @@ const messages = {
     },
     homeEmpty: '首页还没有模块',
     variant: '样式',
+    widgetLayout: '布局',
     variantN: '样式 {n}',
     moveUp: '上移',
     moveDown: '下移',
@@ -109,6 +110,7 @@ const messages = {
       fishing: '捕鱼',
       sports: '体育',
       live: '真人',
+      slot: '老虎机',
     },
     header: {
       pwaMessage: '下载我们的 App，赢取超级大奖！',
@@ -237,7 +239,22 @@ const messages = {
       'custom-cards': {
         name: '自定义卡片',
         variants: {
-          1: '大卡 + 3 小卡',
+          1: '默认',
+        },
+        layouts: {
+          '1-3': '1 大 + 3 小',
+          '1-4': '1 横幅 + 4 小',
+          '2-3': '2 中 + 3 小',
+        },
+      },
+      'provider-cards': {
+        name: '热门厂商',
+        variants: {
+          1: '默认',
+        },
+        layouts: {
+          scroll: '滑动',
+          tile: '平铺',
         },
       },
       'category-cards': {

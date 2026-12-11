@@ -90,6 +90,7 @@ src/widgets/
 - **分组之间的依赖**：`common/` 的部件只能引用 `common/`；页面分组（如 `home/`）的部件只能引用本分组和 `common/`，不能引用别的页面分组。需要跨页面复用时，移到 `common/`。
 - **样式文件**：部件目录第一层的 `.vue` 都是样式，用编号命名：`1.vue`、`2.vue`……编号就是配置里的 `variant`。
 - **样式可互换**：同一部件的所有样式接收相同的 props、发出相同的事件（定义在 `types.ts`），切换样式时不需要改任何传参。
+- **布局**：部件可以有多种布局（如热门厂商 `home/provider-cards` 的滑动 / 平铺），与样式是两个维度：每个样式都要支持全部布局。在 `types.ts` 中导出 `LAYOUTS`（布局名数组，第一项是默认布局），样式通过 `layout` prop 接收；`registry` 自动收集，左侧面板在样式选项下面列出布局选项，显示名称写在每种语言的 `widgets.<分组>.<部件>.layouts.<布局名>`（缺少时显示布局名）。只在部件需要由配置或面板选择布局时导出 `LAYOUTS`；由数据决定形状的（如分类卡片按分类类型切换 `layout`）不要导出。
 - **按需加载**：每个样式单独打包，第一次渲染到时才下载。因此样式组件的 CSS 会晚于使用方插入，**不要在 features 里给 `<component :is>` 的根元素写定位、尺寸等样式**（会被样式组件自己的根样式覆盖），需要时包一层容器，把样式写在容器上。
 - **新增样式**：在部件目录添加下一个编号的 `.vue` 文件，然后在每种语言的 `widgets.<分组>.<部件>.variants.<编号>` 中添加显示名称（缺少名称时面板显示「样式 N」）。
 - **新增组合部件**：新建 `src/widgets/<分组>/<部件>/`，放入 `types.ts` 和至少一个样式文件 `1.vue`，在每种语言的 `widgets.<分组>.<部件>.name` 中添加部件名称。
@@ -122,14 +123,14 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
 }
 ```
 
-- **配置项**：`widget` 是带分组的部件名（如 `'home/top-nav'`），`variant` 是样式编号，`id` 在整个首页（两组合计）中唯一，`enabled: false` 表示默认不显示（仍出现在面板中，可勾选），`sticky: true` 表示吸顶（只对内容模块有效，滚动到顶部区下方后停住，如分类导航），`source` 是运行时数据的来源 key（如游戏分类 `'hot'`，features 按它从页面提供的数据中取对应的一份，让同一部件的多个实例各显示各的数据；不传给部件），`props` 原样传给部件。
+- **配置项**：`widget` 是带分组的部件名（如 `'home/top-nav'`），`variant` 是样式编号，`id` 在整个首页（两组合计）中唯一，`enabled: false` 表示默认不显示（仍出现在面板中，可勾选），`sticky: true` 表示吸顶（只对内容模块有效，滚动到顶部区下方后停住，如分类导航），`source` 是运行时数据的来源 key（如游戏分类 `'hot'`，features 按它从页面提供的数据中取对应的一份，让同一部件的多个实例各显示各的数据；不传给部件），`layout` 是布局名（只对导出了 `LAYOUTS` 的部件有效，不写时用默认布局，由 features 作为 `layout` prop 传给部件），`props` 原样传给部件。
 - **分组**：`home.header` 是顶部区（PWA 下载条、顶部导航栏等），`home.modules` 是内容模块。模块只能在所在分组内调整顺序。
 - **模块组**：内容模块中几个总是一起出现的部件可以组成模块组 `{ id, title: { i18n }, frame, children: [...] }`，如热门游戏区（标题栏、自定义卡片、游戏列表）。组在页面中包在同一个容器里渲染（`data-module-id` 为组的 id，分类导航跳到整组），在面板中整体移动、勾选；组内的部件可以各自切换样式、勾选，但只能在组内调整顺序，不支持 `sticky`。组和部件的 `id` 共用同一个命名空间。类型 `WidgetGroup` / `LayoutItem` 和判断函数 `isWidgetGroup()` 在 `@/widgets/registry` 中。
 - **模块组的外框**：整组的内外边距、背景、圆角、边框由 `frame` 指定的外框部件决定，一般用 `{ widget: 'common/module-frame', variant: N }`（1 无外框、2 卡片、3 描边、4 通栏底色、5 纹理底色），面板中组的那一行可以切换外框样式；不写 `frame` 时组内的部件直接排列。外框部件只负责外观，组内的部件通过默认插槽放进去。需要新的外观时给 `common/module-frame` 加样式，不要在 features 或配置里写边距、颜色等样式。组内的部件大多自带左右 12 的内边距，外框不要再加左右内边距，以免挤压内容。
 - **文案**：`props` 中的文案写成 `{ i18n: '<语言文件 key>' }`（也可以写在数组、对象里，如快捷入口的 `entries[].label`），由 features 翻译后再传给部件；不要在配置里写死文字。顶部区用 `home.header.*`，内容模块按模块分组（如 `home.notice.*`、`home.quickEntry.*`），占位模块用 `home.modules.*`。
 - **新增首页模块**：在 `home.header`、`home.modules` 或某个模块组的 `children` 中加一项即可，不需要改 features。
 - **运行时状态**：配置文件只是初始值，运行时由 `src/stores/page-layout.ts` 的 `usePageLayoutStore()` 维护。左侧面板 `features/shell/PageLayoutEditor.vue` 按分组列出模块，可以切换样式、组内上移下移、勾选是否显示，修改只能通过该 store 的方法（第一个参数是分组 `'header' | 'modules'`）。首页只渲染 `visibleHome.header` / `visibleHome.modules`（`enabled !== false` 的模块）。
-- **地址栏参数**：面板的修改保存在地址栏参数里（不存 `localStorage`），刷新或分享链接后还原，只记录与配置文件不同的部分，例如 `?tabBar=2&modules=promo.3,notice@4,games-hot(hot-more:off)`（`.N` 样式、`@N` 位置、`:off` / `:on` 显示、括号里是组内的改动）。参数的解析和生成在 `src/stores/page-layout.ts`（store 的 `query`、`LAYOUT_QUERY_KEYS`），写回地址栏在 `src/router/index.ts`：store 是唯一来源，每次跳转和每次修改后用 `router.replace` 同步，页面里的跳转不需要自己带这些参数。参数名 `tabBar`、`header`、`modules` 留给布局使用，其他功能不要占用。
+- **地址栏参数**：面板的修改保存在地址栏参数里（不存 `localStorage`），刷新或分享链接后还原，只记录与配置文件不同的部分，例如 `?tabBar=2&modules=promo.3,notice@4,games-hot(hot-providers~tile,hot-more:off)`（`.N` 样式、`~name` 布局、`@N` 位置、`:off` / `:on` 显示、括号里是组内的改动）。参数的解析和生成在 `src/stores/page-layout.ts`（store 的 `query`、`LAYOUT_QUERY_KEYS`），写回地址栏在 `src/router/index.ts`：store 是唯一来源，每次跳转和每次修改后用 `router.replace` 同步，页面里的跳转不需要自己带这些参数。参数名 `tabBar`、`header`、`modules` 留给布局使用，其他功能不要占用。
 - **渲染**：页面（views）把 `layout.tabBar` / `visibleHome.header` / `visibleHome.modules` 传给 features；features 用 `resolveWidget(config)` 取得组件，再用 `<component :is>` 渲染（首页见 `features/main/tabs/home/index.vue`，顶部区和吸顶模块的吸顶都写在外层容器上）。类型从 `@/widgets/registry` 和 `@/widgets/<分组>/<部件>/types` 引入。
 
 ## 屏幕自适应

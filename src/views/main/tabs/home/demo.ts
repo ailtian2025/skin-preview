@@ -81,12 +81,24 @@ import cardsGameImage from '@/assets/demo/showcase/cards-game.webp'
 import fishingIcon from '@/assets/demo/showcase/fishing.webp'
 import sportsIcon from '@/assets/demo/showcase/sports.webp'
 import liveIcon from '@/assets/demo/showcase/live.webp'
+import slotIcon from '@/assets/demo/showcase/slot.webp'
+import slotImage from '@/assets/demo/showcase/slot-art.webp'
 import stripPg from '@/assets/demo/providers/strip-pg.webp'
 import stripPgLogo from '@/assets/demo/providers/strip-pg-logo.svg'
 import stripTada from '@/assets/demo/providers/strip-tada.webp'
 import stripTadaLogo from '@/assets/demo/providers/strip-tada-logo.svg'
 import stripJdb from '@/assets/demo/providers/strip-jdb.webp'
 import stripJdbLogo from '@/assets/demo/providers/strip-jdb-logo.svg'
+import pgCard from '@/assets/demo/providers/pg.webp'
+import pgLogo from '@/assets/demo/providers/pg-logo.svg'
+import inoutCard from '@/assets/demo/providers/inout.webp'
+import inoutLogo from '@/assets/demo/providers/inout-logo.svg'
+import cpCard from '@/assets/demo/providers/cp.webp'
+import cpLogo from '@/assets/demo/providers/cp-logo.svg'
+import jdbCard from '@/assets/demo/providers/jdb.webp'
+import jdbLogo from '@/assets/demo/providers/jdb-logo.svg'
+import pgTile from '@/assets/demo/providers/tile-pg.webp'
+import inoutTile from '@/assets/demo/providers/tile-inout.webp'
 import stripPopular from '@/assets/demo/categories/strip-popular.webp'
 
 export interface DemoPromo {
@@ -294,6 +306,7 @@ export const DEMO_CATEGORIES: Readonly<
 
 /**
  * 热门区的自定义卡片：待接入运营配置接口。名称用语言文件的 key，金额为奖金。
+ * 小卡按顺序：1-3 布局显示前 3 个，1-4 显示前 4 个，2-3 前 3 个是下排小卡、第 4 个是上排中卡。
  */
 export const DEMO_SHOWCASE = {
   primary: {
@@ -306,8 +319,29 @@ export const DEMO_SHOWCASE = {
     { key: 'fishing', label: 'home.showcase.fishing', icon: fishingIcon },
     { key: 'sports', label: 'home.showcase.sports', icon: sportsIcon },
     { key: 'live', label: 'home.showcase.live', icon: liveIcon },
+    // 1-4 布局的第 4 张小卡、2-3 布局的中卡（中卡右侧用 image）
+    { key: 'slot', label: 'home.showcase.slot', icon: slotIcon, image: slotImage },
   ],
 } as const
+
+/**
+ * 热门区的热门厂商卡片：待接入厂商接口。名称是专有名词，原样显示；games 为厂商的游戏数。
+ * 卡片背景图按布局各一张（image 为滑动布局的竖图，tileImage 为平铺布局的横图），底色和渐变已合在图里；
+ * 背景图和标志取自橄榄绿设计稿「_热门厂商卡片展示」。平铺布局只显示前两个厂商，所以只有 PG、INout 有横图。
+ */
+export const DEMO_PROVIDERS = [
+  { key: 'pg', name: 'PG Games', image: pgCard, tileImage: pgTile, logo: pgLogo, games: 120 },
+  {
+    key: 'inout',
+    name: 'INout Games',
+    image: inoutCard,
+    tileImage: inoutTile,
+    logo: inoutLogo,
+    games: 120,
+  },
+  { key: 'cp', name: 'CP Games', image: cpCard, logo: cpLogo, games: 120 },
+  { key: 'jdb', name: 'JDB Games', image: jdbCard, logo: jdbLogo, games: 120 },
+] as const
 
 /** 游戏封面：设计稿中热门、PG、TaDa 三个列表用的是同一组封面 */
 const DEMO_COVERS = [

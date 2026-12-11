@@ -277,4 +277,5 @@
   --ep-color-custom-cards-chip-bg: rgb(255, 255, 255); /* #FFFFFF */
   --ep-color-custom-cards-chip-text: rgb(34, 123, 66); /* #227B42 */
   --ep-color-custom-cards-item-bg: rgb(33, 54, 35); /* #213623 */
+  --ep-color-provider-cards-badge-bg: rgba(0, 0, 0, 0.5);
 }

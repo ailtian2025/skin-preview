@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import {
   isI18nText,
   isWidgetGroup,
+  layoutOf,
   resolveWidget,
   type LayoutItem,
   type WidgetInstance,
@@ -25,6 +26,7 @@ import type {
   CategoryCardsProps,
 } from '@/widgets/home/category-cards/types'
 import type { ProviderGridEmits, ProviderGridProps } from '@/widgets/home/provider-grid/types'
+import type { ProviderCard, ProviderCardsEmits, ProviderCardsProps } from '@/widgets/home/provider-cards/types'
 import type { GameGridNavEmits, GameGridNavProps } from '@/widgets/home/game-grid-nav/types'
 import type { GameGridMoreProps } from '@/widgets/home/game-grid-more/types'
 import type { JackpotProps } from '@/widgets/home/jackpot/types'
@@ -127,6 +129,8 @@ const props = defineProps<{
     primary: { key: string; label: string; amount?: Money; image: string }
     items: readonly CustomCardsItem[]
   }
+  /** 热门厂商卡片：games 为厂商的游戏数，显示为「120+」；点击发出 open-provider */
+  providers: readonly (Omit<ProviderCard, 'count'> & { games: number })[]
   /** 分类卡片显示的分类（与分类导航相反的一种），名称已翻译；key 与首页某个模块的 id 相同时，点击后滚动到该模块 */
   cardCategories: readonly CategoryCard[]
   /** 各游戏分类的列表，按配置项的 source 取用 */
@@ -425,6 +429,14 @@ const customCards = computed<CustomCardsProps & Listeners<CustomCardsEmits>>(() 
   }
 })
 
+const providerCards = computed<ProviderCardsProps & Listeners<ProviderCardsEmits>>(() => ({
+  items: props.providers.map(({ games, ...provider }) => ({
+    ...provider,
+    count: `${formatCount(games)}+`,
+  })),
+  onSelect: (key) => emit('open-provider', key),
+}))
+
 /** 标题栏：数量取配置项 source 对应的游戏总数 */
 function gameGridNav(source = ''): Pick<GameGridNavProps, 'count'> & Listeners<GameGridNavEmits> {
   const list = props.gameLists[source]
@@ -491,6 +503,8 @@ function runtimeBindings(item: WidgetInstance) {
       return gameGridNav(item.source)
     case 'home/custom-cards':
       return customCards.value
+    case 'home/provider-cards':
+      return providerCards.value
     case 'home/category-cards':
       return categoryCards.value
     case 'home/game-grid':
@@ -505,8 +519,15 @@ function runtimeBindings(item: WidgetInstance) {
 /** 没有配置外框的模块组：组内的部件直接排列在容器里 */
 const NoFrame: FunctionalComponent = (_, { slots }) => slots.default?.()
 
+/** 部件有多种布局时，把配置项的布局（没写时为默认布局）作为 layout prop 传入 */
+const layoutBinding = (item: WidgetInstance) => {
+  const layout = layoutOf(item)
+  return layout ? { layout } : {}
+}
+
 const bindings = (item: WidgetInstance) => ({
   ...translateProps(item.props),
+  ...layoutBinding(item),
   ...runtimeBindings(item),
 })
 </script>

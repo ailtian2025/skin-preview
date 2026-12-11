@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
  * 页面布局面板：切换公共部件（如底部导航）的样式；首页模块可勾选是否显示、切换样式、调整顺序。
  * 公共部件折叠显示，展开后平铺样式选项；首页模块勾选后展开样式选项，取消勾选则折叠并且不在首页显示。
  * 首页模块按分组（如顶部区、内容模块）显示，只能在组内调整顺序。
+ * 部件有多种布局（如热门厂商的滑动 / 平铺）时，样式选项下面再列出布局选项。
  * 模块组（如热门游戏）显示为一行，可整体勾选、移动、切换外框样式；组内的模块缩进列在它下面，只在组内移动，取消勾选整组时收起。
  * 位于应用外壳（.page 之外），面板本身使用 --app-shell-* 变量。所有修改都通过事件交给上层。
  */
@@ -17,6 +18,10 @@ interface LayoutRow {
   variants: ReadonlyArray<{ value: number; label: string }>
   /** 首页模块是否显示 */
   enabled?: boolean
+  /** 当前布局；部件只有一种布局时不传 */
+  layout?: string
+  /** 布局选项；部件只有一种布局时为空 */
+  layouts?: ReadonlyArray<{ value: string; label: string }>
 }
 
 /** 模块组：组内的模块作为子项；有外框时 variant / variants 是外框的样式 */
@@ -55,6 +60,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   'layout-variant': [slot: string, variant: number]
   'home-variant': [group: string, id: string, variant: number]
+  'home-layout': [group: string, id: string, layout: string]
   move: [group: string, id: string, offset: number]
   toggle: [group: string, id: string, enabled: boolean]
 }>()
@@ -78,6 +84,18 @@ const { t } = useI18n()
 
 const currentLabel = (row: Pick<GroupRow, 'variant' | 'variants'>) =>
   row.variants?.find((variant) => variant.value === row.variant)?.label ?? ''
+
+const layoutsOf = (row: HomeRow) => (isGroupRow(row) ? [] : (row.layouts ?? []))
+const layoutOf = (row: HomeRow) => (isGroupRow(row) ? undefined : row.layout)
+
+/** 行右侧的摘要：当前样式，有多种布局时再加上当前布局 */
+const summaryLabel = (row: HomeRow) =>
+  [currentLabel(row), layoutsOf(row).find((layout) => layout.value === layoutOf(row))?.label]
+    .filter(Boolean)
+    .join(' · ')
+
+const showOptions = (row: HomeRow) =>
+  row.enabled && (!!row.variants?.length || layoutsOf(row).length > 0)
 </script>
 
 <template>
@@ -138,8 +156,8 @@ const currentLabel = (row: Pick<GroupRow, 'variant' | 'variants'>) =>
               <span class="index">{{ index + 1 }}</span>
               <span class="name row-title">{{ row.title }}</span>
             </label>
-            <span v-if="row.enabled && row.variants?.length" class="collapse-value">
-              {{ currentLabel(row) }}
+            <span v-if="showOptions(row)" class="collapse-value">
+              {{ summaryLabel(row) }}
             </span>
             <div class="actions">
               <button
@@ -164,29 +182,58 @@ const currentLabel = (row: Pick<GroupRow, 'variant' | 'variants'>) =>
               </button>
             </div>
           </div>
-          <div
-            v-if="row.enabled && row.variants?.length"
-            class="tiles"
-            role="radiogroup"
-            :aria-label="row.title"
-          >
-            <label
-              v-for="variant in row.variants"
-              :key="variant.value"
-              class="tile"
-              :class="{ 'is-selected': row.variant === variant.value }"
+          <template v-if="row.enabled">
+            <div
+              v-if="row.variants?.length"
+              class="tiles"
+              role="radiogroup"
+              :aria-label="`${row.title} · ${t('shell.variant')}`"
             >
-              <input
-                class="tile-radio"
-                type="radio"
-                :name="`home-${group.id}-${row.id}`"
-                :value="variant.value"
-                :checked="row.variant === variant.value"
-                @change="emit('home-variant', group.id, row.id, variant.value)"
-              />
-              <span class="tile-label">{{ variant.label }}</span>
-            </label>
-          </div>
+              <span v-if="layoutsOf(row).length" class="tiles-caption">
+                {{ t('shell.variant') }}
+              </span>
+              <label
+                v-for="variant in row.variants"
+                :key="variant.value"
+                class="tile"
+                :class="{ 'is-selected': row.variant === variant.value }"
+              >
+                <input
+                  class="tile-radio"
+                  type="radio"
+                  :name="`home-${group.id}-${row.id}`"
+                  :value="variant.value"
+                  :checked="row.variant === variant.value"
+                  @change="emit('home-variant', group.id, row.id, variant.value)"
+                />
+                <span class="tile-label">{{ variant.label }}</span>
+              </label>
+            </div>
+            <div
+              v-if="layoutsOf(row).length"
+              class="tiles"
+              role="radiogroup"
+              :aria-label="`${row.title} · ${t('shell.widgetLayout')}`"
+            >
+              <span class="tiles-caption">{{ t('shell.widgetLayout') }}</span>
+              <label
+                v-for="layout in layoutsOf(row)"
+                :key="layout.value"
+                class="tile"
+                :class="{ 'is-selected': layoutOf(row) === layout.value }"
+              >
+                <input
+                  class="tile-radio"
+                  type="radio"
+                  :name="`home-${group.id}-${row.id}-layout`"
+                  :value="layout.value"
+                  :checked="layoutOf(row) === layout.value"
+                  @change="emit('home-layout', group.id, row.id, layout.value)"
+                />
+                <span class="tile-label">{{ layout.label }}</span>
+              </label>
+            </div>
+          </template>
         </li>
       </ol>
     </template>
@@ -302,6 +349,13 @@ summary.collapse-header {
   grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
   gap: 4px;
   padding: 0 8px 6px;
+}
+
+/* 部件有多种布局时，样式和布局两组选项各占一行，行首标注是哪一组 */
+.tiles-caption {
+  grid-column: 1 / -1;
+  font-size: 10px;
+  color: var(--app-shell-text-weak);
 }
 
 .tile {

@@ -34,6 +34,7 @@ const messages: MessageSchema = {
     },
     homeEmpty: 'No modules on the home page yet',
     variant: 'Style',
+    widgetLayout: 'Layout',
     variantN: 'Style {n}',
     moveUp: 'Move up',
     moveDown: 'Move down',
@@ -109,6 +110,7 @@ const messages: MessageSchema = {
       fishing: 'Fishing',
       sports: 'Sports',
       live: 'Live',
+      slot: 'Slots',
     },
     header: {
       pwaMessage: 'Get our app and win super prizes!',
@@ -237,7 +239,22 @@ const messages: MessageSchema = {
       'custom-cards': {
         name: 'Custom cards',
         variants: {
-          1: '1 large + 3 small',
+          1: 'Default',
+        },
+        layouts: {
+          '1-3': '1 large + 3 small',
+          '1-4': '1 banner + 4 small',
+          '2-3': '2 medium + 3 small',
+        },
+      },
+      'provider-cards': {
+        name: 'Hot providers',
+        variants: {
+          1: 'Default',
+        },
+        layouts: {
+          scroll: 'Scroll',
+          tile: 'Tile',
         },
       },
       'category-cards': {

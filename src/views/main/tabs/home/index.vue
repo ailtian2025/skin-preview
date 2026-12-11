@@ -22,6 +22,7 @@ import {
   DEMO_PAYMENT_METHODS,
   DEMO_PROMOS,
   DEMO_PROVIDER_LOGOS,
+  DEMO_PROVIDERS,
   DEMO_RANKING,
   DEMO_SHOWCASE,
   DEMO_SOCIALS,
@@ -191,6 +192,7 @@ function onOpenQuickEntry(key: string) {
     :categories="categories"
     :category-kind="categoryNav.kind"
     :showcase="showcase"
+    :providers="DEMO_PROVIDERS"
     :card-categories="cardCategories"
     :game-lists="gameLists"
     @open-banner="onOpenPromotion"

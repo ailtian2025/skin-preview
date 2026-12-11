@@ -13,6 +13,7 @@ import {
   WIDGETS,
   isI18nText,
   isWidgetGroup,
+  layoutOf,
   type LayoutItem,
   type WidgetConfig,
   type WidgetInstance,
@@ -42,6 +43,12 @@ const variantOptions = (widget: string) =>
     value,
     label: label(`${widgetKey(widget)}.variants.${value}`, t('shell.variantN', { n: value })),
   }))
+// 布局名对应语言文件中的 widgets.<分组>.<部件>.layouts.<布局>，缺少文案时直接显示布局名
+const layoutOptions = (widget: string) =>
+  (WIDGETS.find((entry) => entry.name === widget)?.layouts ?? []).map((value) => ({
+    value,
+    label: label(`${widgetKey(widget)}.layouts.${value}`, value),
+  }))
 const toRow = (id: string, config: WidgetConfig, title = widgetLabel(config.widget)) => ({
   id,
   title,
@@ -57,7 +64,12 @@ const toWidgetRow = (item: WidgetInstance, useWidgetName = false) => {
   const title = item.props?.title
   const row =
     !useWidgetName && isI18nText(title) ? toRow(item.id, item, t(title.i18n)) : toRow(item.id, item)
-  return { ...row, enabled: item.enabled !== false }
+  return {
+    ...row,
+    enabled: item.enabled !== false,
+    layout: layoutOf(item),
+    layouts: layoutOptions(item.widget),
+  }
 }
 // 模块组：组名来自配置，样式选项是外框的样式，组内的部件作为子项；
 // 组名已说明是哪个区块，组内的模块显示部件名（如「标题栏」）
@@ -95,6 +107,9 @@ const isHomeSection = (group: string): group is HomeSection =>
 function onHomeVariant(group: string, id: string, variant: number) {
   if (isHomeSection(group)) pageLayout.setHomeVariant(group, id, variant)
 }
+function onHomeLayout(group: string, id: string, layout: string) {
+  if (isHomeSection(group)) pageLayout.setHomeLayout(group, id, layout)
+}
 function onHomeMove(group: string, id: string, offset: number) {
   if (isHomeSection(group)) pageLayout.moveHomeItem(group, id, offset)
 }
@@ -129,6 +144,7 @@ const providerCategories = computed({
           :home="homeGroups"
           @layout-variant="onLayoutVariant"
           @home-variant="onHomeVariant"
+          @home-layout="onHomeLayout"
           @move="onHomeMove"
           @toggle="onHomeToggle"
         />

@@ -34,6 +34,7 @@ const messages: MessageSchema = {
     },
     homeEmpty: 'A página inicial ainda não tem módulos',
     variant: 'Estilo',
+    widgetLayout: 'Layout',
     variantN: 'Estilo {n}',
     moveUp: 'Mover para cima',
     moveDown: 'Mover para baixo',
@@ -109,6 +110,7 @@ const messages: MessageSchema = {
       fishing: 'Pescaria',
       sports: 'Esportes',
       live: 'Ao Vivo',
+      slot: 'Slots',
     },
     header: {
       pwaMessage: 'Baixe Nosso APP, Ganhe Super Prêmios!',
@@ -237,7 +239,22 @@ const messages: MessageSchema = {
       'custom-cards': {
         name: 'Cartões personalizados',
         variants: {
-          1: '1 grande + 3 pequenos',
+          1: 'Padrão',
+        },
+        layouts: {
+          '1-3': '1 grande + 3 pequenos',
+          '1-4': '1 faixa + 4 pequenos',
+          '2-3': '2 médios + 3 pequenos',
+        },
+      },
+      'provider-cards': {
+        name: 'Provedores em alta',
+        variants: {
+          1: 'Padrão',
+        },
+        layouts: {
+          scroll: 'Rolagem',
+          tile: 'Lado a lado',
         },
       },
       'category-cards': {

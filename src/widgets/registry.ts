@@ -11,6 +11,9 @@ import { defineAsyncComponent, type Component } from 'vue'
  * 只收集部件目录第一层、以编号命名的 .vue 文件；样式内部用到的子组件放在部件目录的子目录中（如 parts/）。
  * 同一部件的所有样式接收相同的 props、发出相同的事件（定义在该目录的 types.ts 中），可以直接互换。
  * 每个样式单独打包，第一次渲染到它时才加载。
+ *
+ * 部件可以有多种布局（如热门厂商的「滑动 / 平铺」）：在 types.ts 中导出 LAYOUTS（布局名数组，第一项是默认布局），
+ * 部件的每个样式都要支持全部布局，通过 layout prop 接收。配置项的 layout 原样传给部件，左侧布局面板可以切换。
  */
 
 /** 部件 + 样式：决定渲染哪个组件。 */
@@ -42,6 +45,10 @@ export interface WidgetInstance extends WidgetConfig {
    * 用来让同一部件的多个实例（如热门、PG 两个游戏列表）各自显示自己的数据
    */
   source?: string
+  /**
+   * 布局：部件在 types.ts 中导出 LAYOUTS 时可选，作为 layout prop 传给部件；不写时由部件使用默认布局（LAYOUTS 的第一项）
+   */
+  layout?: string
   /** 传给部件组件的 props；文案写成 I18nText */
   props?: Readonly<Record<string, unknown>>
 }
@@ -95,19 +102,42 @@ for (const [file, loader] of Object.entries(loaders)) {
   registry.get(widget)?.set(Number(variant), defineAsyncComponent(loader))
 }
 
-/** 全部组合部件及其样式编号：部件按名称排序，样式按编号排序。 */
-export const WIDGETS: ReadonlyArray<{ name: string; variants: readonly number[] }> = [
-  ...registry.keys(),
-]
-  .sort()
-  .map((name) => ({
-    name,
-    variants: [...(registry.get(name)?.keys() ?? [])].sort((a, b) => a - b),
-  }))
+/** 部件名 → 布局名（来自部件 types.ts 导出的 LAYOUTS；没有导出的部件只有一种布局，不在这里） */
+const layouts = new Map<string, readonly string[]>()
+
+// 取整个模块再读 LAYOUTS：用 import: 'LAYOUTS' 会生成具名导入，没有导出 LAYOUTS 的 types.ts 会加载失败
+for (const [file, types] of Object.entries(
+  import.meta.glob<{ LAYOUTS?: readonly string[] }>('./*/*/types.ts', { eager: true }),
+)) {
+  const match = /^\.\/([a-z0-9-]+\/[a-z0-9-]+)\/types\.ts$/.exec(file)
+  if (match?.[1] && types.LAYOUTS?.length) layouts.set(match[1], types.LAYOUTS)
+}
+
+/** 全部组合部件及其样式编号、布局：部件按名称排序，样式按编号排序，布局按 LAYOUTS 的顺序（只有一种布局时为空）。 */
+export const WIDGETS: ReadonlyArray<{
+  name: string
+  variants: readonly number[]
+  layouts: readonly string[]
+}> = [...registry.keys()].sort().map((name) => ({
+  name,
+  variants: [...(registry.get(name)?.keys() ?? [])].sort((a, b) => a - b),
+  layouts: layouts.get(name) ?? [],
+}))
 
 /** 部件是否有这个样式。 */
 export function hasVariant(widget: string, variant: number) {
   return registry.get(widget)?.has(variant) ?? false
+}
+
+/** 部件是否有这个布局。 */
+export function hasLayout(widget: string, layout: string) {
+  return layouts.get(widget)?.includes(layout) ?? false
+}
+
+/** 部件实例当前的布局：配置里没写时为默认布局（LAYOUTS 的第一项）；部件只有一种布局时为 undefined */
+export function layoutOf({ widget, layout }: Pick<WidgetInstance, 'widget' | 'layout'>) {
+  const list = layouts.get(widget)
+  return list && (layout && list.includes(layout) ? layout : list[0])
 }
 
 /** 取得部件指定样式的组件；样式不存在时退回该部件编号最小的样式。 */

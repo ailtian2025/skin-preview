@@ -6,7 +6,14 @@ import {
   type HomeSection,
   type PageLayoutConfig,
 } from '@/config/page-layout'
-import { hasVariant, isWidgetGroup, type LayoutItem, type WidgetConfig } from '@/widgets/registry'
+import {
+  hasLayout,
+  hasVariant,
+  isWidgetGroup,
+  layoutOf,
+  type LayoutItem,
+  type WidgetConfig,
+} from '@/widgets/registry'
 
 /** 在列表中（含模块组内）找到 id 对应的项，并返回它所在的列表 */
 function locate(list: LayoutItem[], id: string): { list: LayoutItem[]; item: LayoutItem } | null {
@@ -38,15 +45,15 @@ function variantTarget(item: LayoutItem): WidgetConfig | undefined {
 /* ------------------------------------------------------------------------------------------------
  * 地址栏参数：左侧面板的修改保存在地址栏里，刷新或分享链接后还原；只记录与配置文件不同的部分。
  *
- *   ?tabBar=2&header=top-nav.2&modules=notice:off,ranking@5,games-hot.3(hot-more:off)
+ *   ?tabBar=2&header=top-nav.2&modules=notice:off,ranking@5,games-hot.3(hot-providers~tile,hot-more:off)
  *
  * - 固定部件（PAGE_LAYOUT.layout）：参数名是槽位名，值是样式编号，如 tabBar=2
  * - 首页两组：参数名是分组名（header、modules），值是改动过的项，用逗号分隔，每项写成
- *     <id>[.<样式>][@<位置>][:on|:off][(<组内改动的项>)]
- *   .<样式>：样式编号，模块组是外框的样式；@<位置>：在所在列表中的位置，从 1 开始；
+ *     <id>[.<样式>][~<布局>][@<位置>][:on|:off][(<组内改动的项>)]
+ *   .<样式>：样式编号，模块组是外框的样式；~<布局>：布局名（部件有多种布局时）；@<位置>：在所在列表中的位置，从 1 开始；
  *   :off / :on：隐藏 / 显示；括号里是模块组内改动的部件，写法相同，位置按组内计算
  * - 顺序只记录"移动过"的项：与默认顺序的最长公共子序列之外的项。还原时先把它们取出，再按位置从小到大插回
- * - 配置文件改过之后，旧链接里不存在的 id、不存在的样式编号会被忽略，没提到的模块按配置文件显示
+ * - 配置文件改过之后，旧链接里不存在的 id、不存在的样式编号或布局会被忽略，没提到的模块按配置文件显示
  * ---------------------------------------------------------------------------------------------- */
 
 type LayoutSlot = keyof PageLayoutConfig['layout']
@@ -94,6 +101,10 @@ function encodeItems(current: readonly LayoutItem[], initial: readonly LayoutIte
     let token = ''
     const variant = variantTarget(item)?.variant
     if (variant !== variantTarget(base)?.variant) token += `.${variant}`
+    if (!isWidgetGroup(item) && !isWidgetGroup(base)) {
+      const layout = layoutOf(item)
+      if (layout !== layoutOf(base)) token += `~${layout}`
+    }
     if (moved.has(item.id)) token += `@${index + 1}`
     const enabled = item.enabled !== false
     if (enabled !== (base.enabled !== false)) token += enabled ? ':on' : ':off'
@@ -108,12 +119,13 @@ function encodeItems(current: readonly LayoutItem[], initial: readonly LayoutIte
 interface ItemChange {
   id: string
   variant?: number
+  layout?: string
   position?: number
   enabled?: boolean
   children: ItemChange[]
 }
 
-const TOKEN_RE = /^([\w-]+)(?:\.(\d+))?(?:@(\d+))?(?::(on|off))?(?:\((.*)\))?$/
+const TOKEN_RE = /^([\w-]+)(?:\.(\d+))?(?:~([\w-]+))?(?:@(\d+))?(?::(on|off))?(?:\((.*)\))?$/
 
 /** 按顶层的逗号拆分（括号里的逗号属于组内的项） */
 function splitTokens(text: string): string[] {
@@ -138,11 +150,12 @@ function decodeItems(text: string): ItemChange[] {
   return splitTokens(text).flatMap((token): ItemChange[] => {
     const match = TOKEN_RE.exec(token)
     if (!match) return []
-    const [, id = '', variant, position, enabled, children] = match
+    const [, id = '', variant, layout, position, enabled, children] = match
     return [
       {
         id,
         variant: variant ? Number(variant) : undefined,
+        layout,
         position: position ? Number(position) : undefined,
         enabled: enabled ? enabled === 'on' : undefined,
         children: children ? decodeItems(children) : [],
@@ -161,6 +174,9 @@ function applyItems(list: LayoutItem[], changes: readonly ItemChange[]) {
     const target = variantTarget(item)
     if (target && change.variant !== undefined && hasVariant(target.widget, change.variant)) {
       target.variant = change.variant
+    }
+    if (!isWidgetGroup(item) && change.layout && hasLayout(item.widget, change.layout)) {
+      item.layout = change.layout
     }
     if (change.enabled !== undefined) item.enabled = change.enabled
     if (isWidgetGroup(item)) applyItems(item.children, change.children)
@@ -226,6 +242,12 @@ export const usePageLayoutStore = defineStore('page-layout', () => {
     if (target && hasVariant(target.widget, variant)) target.variant = variant
   }
 
+  /** 切换部件的布局（部件在 types.ts 中导出 LAYOUTS 时才有多种布局） */
+  function setHomeLayout(section: HomeSection, id: string, layout: string) {
+    const item = locate(home[section], id)?.item
+    if (item && !isWidgetGroup(item) && hasLayout(item.widget, layout)) item.layout = layout
+  }
+
   /** 在所在列表内上移（offset = -1）或下移（offset = 1）一位：模块组整体移动，组内的部件只在组内移动 */
   function moveHomeItem(section: HomeSection, id: string, offset: number) {
     const found = locate(home[section], id)
@@ -251,6 +273,7 @@ export const usePageLayoutStore = defineStore('page-layout', () => {
     query,
     setLayoutVariant,
     setHomeVariant,
+    setHomeLayout,
     moveHomeItem,
     setHomeEnabled,
   }
