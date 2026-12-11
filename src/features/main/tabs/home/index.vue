@@ -8,10 +8,22 @@ import {
   type LayoutItem,
   type WidgetInstance,
 } from '@/widgets/registry'
-import type { CategoryNavEmits, CategoryNavItem } from '@/widgets/home/category-nav/types'
-import type { CustomCardsEmits, CustomCardsItem, CustomCardsProps } from '@/widgets/home/custom-cards/types'
+import type {
+  CategoryNavEmits,
+  CategoryNavItem,
+  CategoryNavProps,
+} from '@/widgets/home/category-nav/types'
+import type {
+  CustomCardsEmits,
+  CustomCardsItem,
+  CustomCardsProps,
+} from '@/widgets/home/custom-cards/types'
 import type { GameCover, GameGridEmits, GameGridProps } from '@/widgets/home/game-grid/types'
-import type { ProviderCardsEmits, ProviderCardsProps } from '@/widgets/home/provider-cards/types'
+import type {
+  CategoryCard,
+  CategoryCardsEmits,
+  CategoryCardsProps,
+} from '@/widgets/home/category-cards/types'
 import type { ProviderGridEmits, ProviderGridProps } from '@/widgets/home/provider-grid/types'
 import type { GameGridNavEmits, GameGridNavProps } from '@/widgets/home/game-grid-nav/types'
 import type { GameGridMoreProps } from '@/widgets/home/game-grid-more/types'
@@ -29,6 +41,7 @@ import type { NoticeBarEmits, NoticeBarProps } from '@/widgets/home/notice-bar/t
 import type { PromoGridEmits, PromoGridProps } from '@/widgets/home/promo-grid/types'
 import type { PwaBannerEmits } from '@/widgets/home/pwa-banner/types'
 import type { QuickEntryEmits } from '@/widgets/home/quick-entry/types'
+import type { AccountInfoEmits, AccountInfoProps } from '@/widgets/home/account-info/types'
 import type { TopNavEmits, TopNavProps } from '@/widgets/home/top-nav/types'
 import PagePlaceholder from '@/features/common/PagePlaceholder.vue'
 
@@ -67,7 +80,13 @@ const props = defineProps<{
   header: readonly WidgetInstance[]
   modules: readonly LayoutItem[]
   /** 已登录用户的账户；未登录为 null */
-  account: { balance: number; currency: string } | null
+  account: {
+    username: string
+    id: string
+    avatar?: string
+    balance: number
+    currency: string
+  } | null
   /** 注册奖励，显示在注册按钮的角标上 */
   registerBonus?: Money
   /** 主轮播图片 */
@@ -98,13 +117,18 @@ const props = defineProps<{
   appVersion?: string
   /** 分类导航；key 与首页某个模块的 id 相同时，点击后滚动到该模块 */
   categories: readonly CategoryNavItem[]
+  /**
+   * 分类导航显示的分类：game 为游戏分类，provider 为厂商分类。
+   * 分类卡片显示另一种分类，决定分类卡片标题栏的标题
+   */
+  categoryKind: 'game' | 'provider'
   /** 自定义卡片：主卡片和小卡片，名称已翻译 */
   showcase: {
     primary: { key: string; label: string; amount?: Money; image: string }
     items: readonly CustomCardsItem[]
   }
-  /** 厂商卡片；games 为该厂商的游戏数 */
-  providers: readonly { key: string; name: string; image: string; logo: string; games: number }[]
+  /** 分类卡片显示的分类（与分类导航相反的一种），名称已翻译；key 与首页某个模块的 id 相同时，点击后滚动到该模块 */
+  cardCategories: readonly CategoryCard[]
   /** 各游戏分类的列表，按配置项的 source 取用 */
   gameLists: Readonly<Record<string, { total: number; games: readonly GameCover[] }>>
 }>()
@@ -122,7 +146,9 @@ const emit = defineEmits<{
   'open-notices': []
   search: []
   'open-quick-entry': [key: string]
-  /** 点击的分类在首页没有对应模块（如还没有游戏区块的厂商） */
+  /** 账户信息的头像或账号 */
+  'open-profile': []
+  /** 分类导航或分类卡片点击的分类在首页没有对应模块（如还没有游戏区块的分类） */
   'open-category': [key: string]
   /** 标题栏的「查看全部」，参数为游戏分类（配置项的 source） */
   'view-all-games': [source: string]
@@ -156,7 +182,11 @@ const formatMoney = (amount: number, currency: string) =>
 
 /** 货币符号，如 BRL → R$ */
 const currencySymbol = (currency: string) =>
-  new Intl.NumberFormat(locale.value, { style: 'currency', currency, currencyDisplay: 'narrowSymbol' })
+  new Intl.NumberFormat(locale.value, {
+    style: 'currency',
+    currency,
+    currencyDisplay: 'narrowSymbol',
+  })
     .formatToParts(0)
     .find((part) => part.type === 'currency')?.value ?? currency
 
@@ -172,12 +202,12 @@ type Listeners<E> = {
   ) => void
 }
 
-const bannerCarousel = computed<Pick<BannerCarouselProps, 'slides'> & Listeners<BannerCarouselEmits>>(
-  () => ({
-    slides: props.banners,
-    onSelect: (id) => emit('open-banner', id),
-  }),
-)
+const bannerCarousel = computed<
+  Pick<BannerCarouselProps, 'slides'> & Listeners<BannerCarouselEmits>
+>(() => ({
+  slides: props.banners,
+  onSelect: (id) => emit('open-banner', id),
+}))
 
 const promoGrid = computed<PromoGridProps & Listeners<PromoGridEmits>>(() => ({
   items: props.promos,
@@ -207,27 +237,44 @@ const topNav = computed<Pick<TopNavProps, 'balance' | 'registerBadge'> & Listene
   },
 )
 
-const noticeBar = computed<
-  Pick<NoticeBarProps, 'messages' | 'count'> & Listeners<NoticeBarEmits>
->(() => ({
-  // 用户名与金额之间留 3 个空格（设计稿如此）
-  messages: props.winners.map((winner) => ({
-    id: winner.id,
-    text: `${winner.user}   ${formatMoney(winner.amount, winner.currency)}`,
-  })),
-  count:
-    props.unreadNotices > 99
-      ? '99+'
-      : props.unreadNotices > 0
-        ? new Intl.NumberFormat(locale.value).format(props.unreadNotices)
-        : undefined,
-  onOpen: () => emit('open-notices'),
-  onSearch: () => emit('search'),
-}))
+const noticeBar = computed<Pick<NoticeBarProps, 'messages' | 'count'> & Listeners<NoticeBarEmits>>(
+  () => ({
+    // 用户名与金额之间留 3 个空格（设计稿如此）
+    messages: props.winners.map((winner) => ({
+      id: winner.id,
+      text: `${winner.user}   ${formatMoney(winner.amount, winner.currency)}`,
+    })),
+    count:
+      props.unreadNotices > 99
+        ? '99+'
+        : props.unreadNotices > 0
+          ? new Intl.NumberFormat(locale.value).format(props.unreadNotices)
+          : undefined,
+    onOpen: () => emit('open-notices'),
+    onSearch: () => emit('search'),
+  }),
+)
 
 const quickEntry = computed<Listeners<QuickEntryEmits>>(() => ({
   onSelect: (key) => emit('open-quick-entry', key),
 }))
+
+/** 账户信息：已登录时提供账号、ID、头像和余额；未登录时都不传，部件显示登录、注册按钮 */
+const accountInfo = computed<
+  Pick<AccountInfoProps, 'account' | 'avatar' | 'userId' | 'balance'> & Listeners<AccountInfoEmits>
+>(() => {
+  const { account } = props
+  return {
+    account: account?.username,
+    avatar: account?.avatar,
+    userId: account ? t('home.account.userId', { id: account.id }) : undefined,
+    balance: account ? formatMoney(account.balance, account.currency) : undefined,
+    onProfile: () => emit('open-profile'),
+    onDeposit: () => emit('deposit'),
+    onLogin: () => emit('login'),
+    onRegister: () => emit('register'),
+  }
+})
 
 const jackpot = computed<Pick<JackpotProps, 'currency' | 'amount'>>(() => ({
   currency: currencySymbol(props.jackpot.currency),
@@ -321,12 +368,13 @@ onBeforeUnmount(() => headerObserver?.disconnect())
  */
 function scrollToModule(moduleId: string) {
   const container = modulesRef.value
-  const target = container?.querySelector<HTMLElement>(
-    `[data-module-id="${CSS.escape(moduleId)}"]`,
-  )
+  const target = container?.querySelector<HTMLElement>(`[data-module-id="${CSS.escape(moduleId)}"]`)
   if (!container || !target) return false
   const stickyAbove = [...container.querySelectorAll<HTMLElement>('.home-module.sticky')]
-    .filter((el) => el !== target && el.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING)
+    .filter(
+      (el) =>
+        el !== target && el.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING,
+    )
     .reduce((sum, el) => sum + el.getBoundingClientRect().height, 0)
   target.style.scrollMarginTop = `${headerHeight.value + stickyAbove}px`
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -334,14 +382,34 @@ function scrollToModule(moduleId: string) {
   return true
 }
 
-const categoryNav = computed<{ items: readonly CategoryNavItem[] } & Listeners<CategoryNavEmits>>(
-  () => ({
-    items: props.categories,
-    onSelect: (key) => {
-      if (!scrollToModule(key)) emit('open-category', key)
-    },
-  }),
-)
+/** 分类导航和分类卡片的点击：跳到 id 与分类 key 相同的模块，首页没有时发出 open-category */
+function selectCategory(key: string) {
+  if (!scrollToModule(key)) emit('open-category', key)
+}
+
+/** 分类导航：横条式的卡片形状随分类类型变化（游戏分类用斜切标签，厂商分类用直角卡片） */
+const categoryNav = computed<CategoryNavProps & Listeners<CategoryNavEmits>>(() => ({
+  items: props.categories,
+  layout: props.categoryKind === 'game' ? 'tab' : 'tile',
+  onSelect: selectCategory,
+}))
+
+/**
+ * 分类卡片：卡片的分类类型与分类导航相反，标题、标题图标和卡片形状随之变化
+ * （厂商分类用摇杆图标和直角卡片，游戏分类用手柄图标和斜切标签）
+ */
+const categoryCards = computed<
+  Pick<CategoryCardsProps, 'items' | 'title' | 'layout' | 'icon'> & Listeners<CategoryCardsEmits>
+>(() => {
+  const providers = props.categoryKind === 'game'
+  return {
+    items: props.cardCategories,
+    title: providers ? t('home.categoryNav.providerTitle') : t('home.categoryNav.gameTitle'),
+    layout: providers ? 'tile' : 'tab',
+    icon: providers ? 'joystick' : 'gamepad',
+    onSelect: selectCategory,
+  }
+})
 
 const formatCount = (count: number) => new Intl.NumberFormat(locale.value).format(count)
 
@@ -357,18 +425,8 @@ const customCards = computed<CustomCardsProps & Listeners<CustomCardsEmits>>(() 
   }
 })
 
-const providerCards = computed<ProviderCardsProps & Listeners<ProviderCardsEmits>>(() => ({
-  items: props.providers.map(({ games, ...provider }) => ({
-    ...provider,
-    count: `${formatCount(games)}+`,
-  })),
-  onSelect: (key) => emit('open-provider', key),
-}))
-
 /** 标题栏：数量取配置项 source 对应的游戏总数 */
-function gameGridNav(
-  source = '',
-): Pick<GameGridNavProps, 'count'> & Listeners<GameGridNavEmits> {
+function gameGridNav(source = ''): Pick<GameGridNavProps, 'count'> & Listeners<GameGridNavEmits> {
   const list = props.gameLists[source]
   return {
     count: list && formatCount(list.total),
@@ -405,6 +463,8 @@ function runtimeBindings(item: WidgetInstance) {
       return noticeBar.value
     case 'home/quick-entry':
       return quickEntry.value
+    case 'home/account-info':
+      return accountInfo.value
     case 'home/jackpot':
       return jackpot.value
     case 'home/ranking-podium':
@@ -431,8 +491,8 @@ function runtimeBindings(item: WidgetInstance) {
       return gameGridNav(item.source)
     case 'home/custom-cards':
       return customCards.value
-    case 'home/provider-cards':
-      return providerCards.value
+    case 'home/category-cards':
+      return categoryCards.value
     case 'home/game-grid':
       return gameGrid(item.source)
     case 'home/game-grid-more':
@@ -459,7 +519,12 @@ const bindings = (item: WidgetInstance) => ({
   >
     <!-- 吸顶写在外层容器上：样式组件按需异步加载，直接给组件根元素设定位会被覆盖 -->
     <header v-if="header.length" ref="headerRef" class="home-header">
-      <component :is="resolveWidget(item)" v-for="item in header" :key="item.id" v-bind="bindings(item)" />
+      <component
+        :is="resolveWidget(item)"
+        v-for="item in header"
+        :key="item.id"
+        v-bind="bindings(item)"
+      />
     </header>
     <div v-if="modules.length" ref="modulesRef" class="home-modules">
       <!-- 每个模块包一层：吸顶和 data-module-id（供分类导航定位）都写在容器上；模块组整组一个容器 -->
@@ -470,7 +535,10 @@ const bindings = (item: WidgetInstance) => ({
         :class="{ sticky: !isWidgetGroup(item) && item.sticky, group: isWidgetGroup(item) }"
         :data-module-id="item.id"
       >
-        <component :is="item.frame ? resolveWidget(item.frame) : NoFrame" v-if="isWidgetGroup(item)">
+        <component
+          :is="item.frame ? resolveWidget(item.frame) : NoFrame"
+          v-if="isWidgetGroup(item)"
+        >
           <div v-for="child in item.children" :key="child.id" :data-module-id="child.id">
             <component :is="resolveWidget(child)" v-bind="bindings(child)" />
           </div>

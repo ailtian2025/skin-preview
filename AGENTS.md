@@ -73,7 +73,7 @@ src/widgets/
 │   ├── tab-bar/                # 部件 "common/tab-bar"
 │   │   ├── types.ts            # 各样式共用的 props / 事件类型
 │   │   ├── 1.vue               # 样式 1（凸起式，Figma 设计稿）
-│   │   └── 2.vue               # 样式 2（平铺式）
+│   │   └── 2.vue               # 样式 2（插画式，金辉绿设计稿）
 │   └── module-placeholder/     # 部件 "common/module-placeholder"：模块实现之前的占位块
 └── home/                       # 分组：首页专用的部件
     ├── top-nav/                # 部件 "home/top-nav"
@@ -124,8 +124,8 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
 
 - **配置项**：`widget` 是带分组的部件名（如 `'home/top-nav'`），`variant` 是样式编号，`id` 在整个首页（两组合计）中唯一，`enabled: false` 表示默认不显示（仍出现在面板中，可勾选），`sticky: true` 表示吸顶（只对内容模块有效，滚动到顶部区下方后停住，如分类导航），`source` 是运行时数据的来源 key（如游戏分类 `'hot'`，features 按它从页面提供的数据中取对应的一份，让同一部件的多个实例各显示各的数据；不传给部件），`props` 原样传给部件。
 - **分组**：`home.header` 是顶部区（PWA 下载条、顶部导航栏等），`home.modules` 是内容模块。模块只能在所在分组内调整顺序。
-- **模块组**：内容模块中几个总是一起出现的部件可以组成模块组 `{ id, title: { i18n }, frame, children: [...] }`，如热门游戏区（标题栏、自定义卡片、厂商卡片、游戏列表）。组在页面中包在同一个容器里渲染（`data-module-id` 为组的 id，分类导航跳到整组），在面板中整体移动、勾选；组内的部件可以各自切换样式、勾选，但只能在组内调整顺序，不支持 `sticky`。组和部件的 `id` 共用同一个命名空间。类型 `WidgetGroup` / `LayoutItem` 和判断函数 `isWidgetGroup()` 在 `@/widgets/registry` 中。
-- **模块组的外框**：整组的内外边距、背景、圆角、边框由 `frame` 指定的外框部件决定，一般用 `{ widget: 'common/module-frame', variant: N }`（1 无外框、2 卡片、3 描边、4 通栏底色），面板中组的那一行可以切换外框样式；不写 `frame` 时组内的部件直接排列。外框部件只负责外观，组内的部件通过默认插槽放进去。需要新的外观时给 `common/module-frame` 加样式，不要在 features 或配置里写边距、颜色等样式。组内的部件大多自带左右 12 的内边距，外框不要再加左右内边距，以免挤压内容。
+- **模块组**：内容模块中几个总是一起出现的部件可以组成模块组 `{ id, title: { i18n }, frame, children: [...] }`，如热门游戏区（标题栏、自定义卡片、游戏列表）。组在页面中包在同一个容器里渲染（`data-module-id` 为组的 id，分类导航跳到整组），在面板中整体移动、勾选；组内的部件可以各自切换样式、勾选，但只能在组内调整顺序，不支持 `sticky`。组和部件的 `id` 共用同一个命名空间。类型 `WidgetGroup` / `LayoutItem` 和判断函数 `isWidgetGroup()` 在 `@/widgets/registry` 中。
+- **模块组的外框**：整组的内外边距、背景、圆角、边框由 `frame` 指定的外框部件决定，一般用 `{ widget: 'common/module-frame', variant: N }`（1 无外框、2 卡片、3 描边、4 通栏底色、5 纹理底色），面板中组的那一行可以切换外框样式；不写 `frame` 时组内的部件直接排列。外框部件只负责外观，组内的部件通过默认插槽放进去。需要新的外观时给 `common/module-frame` 加样式，不要在 features 或配置里写边距、颜色等样式。组内的部件大多自带左右 12 的内边距，外框不要再加左右内边距，以免挤压内容。
 - **文案**：`props` 中的文案写成 `{ i18n: '<语言文件 key>' }`（也可以写在数组、对象里，如快捷入口的 `entries[].label`），由 features 翻译后再传给部件；不要在配置里写死文字。顶部区用 `home.header.*`，内容模块按模块分组（如 `home.notice.*`、`home.quickEntry.*`），占位模块用 `home.modules.*`。
 - **新增首页模块**：在 `home.header`、`home.modules` 或某个模块组的 `children` 中加一项即可，不需要改 features。
 - **运行时状态**：配置文件只是初始值，运行时由 `src/stores/page-layout.ts` 的 `usePageLayoutStore()` 维护。左侧面板 `features/shell/PageLayoutEditor.vue` 按分组列出模块，可以切换样式、组内上移下移、勾选是否显示，修改只能通过该 store 的方法（第一个参数是分组 `'header' | 'modules'`）。首页只渲染 `visibleHome.header` / `visibleHome.modules`（`enabled !== false` 的模块）。

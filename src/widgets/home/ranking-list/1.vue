@@ -87,11 +87,7 @@ const rows = computed(() => props.entries.slice(0, 4))
   left: 0;
   width: 83px;
   height: 30px;
-  background: linear-gradient(
-    270deg,
-    var(--ep-color-ranking-row-highlight) 25%,
-    transparent
-  );
+  background: linear-gradient(270deg, var(--ep-color-ranking-row-highlight) 25%, transparent);
 }
 
 .row-bar {

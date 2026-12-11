@@ -1,0 +1,293 @@
+/*
+ * 主题：金辉绿
+ *
+ * 来源：Figma「金辉绿（21）Goldshine Green」→ design token / _主题变量（色板），
+ * 语义变量按首页、内页、侧边栏、tab bar 中变量的实际取值对应回色板；设计稿未用到的项在行尾注明。
+ * 结构：色板（基础值）→ 语义变量 → 组件变量。业务代码只使用语义变量和组件变量。
+ * 主题只作用于带 data-theme 属性的元素（App.vue 的 .page 内容区）。
+ * 组件变量（奖励角标、快捷入口、排行榜等）与配套切图绑定，各主题相同，沿用深海蓝绿。
+ * 必须定义与 deep-sea-teal.css 相同的全部变量。
+ */
+[data-theme='goldshine-green'] {
+  /* ===== 色板 ===== */
+
+  /* 重点色 */
+  --ep-accent-blue: rgb(77, 153, 245); /* #4D99F5 */
+  --ep-accent-red: rgb(238, 81, 83); /* #EE5153 */
+  --ep-accent-orange: rgb(241, 143, 71); /* #F18F47 */
+  --ep-accent-green: rgb(129, 237, 130); /* #81ED82 */
+  --ep-accent-yellow: rgb(245, 200, 76); /* #F5C84C */
+
+  /* 主色系 - 青绿 */
+  --ep-primary-primary-900: rgb(8, 92, 71); /* #085C47 */
+  --ep-primary-primary-800: rgb(11, 120, 92); /* #0B785C */
+  --ep-primary-primary-700: rgb(14, 155, 119); /* #0E9B77 */
+  --ep-primary-primary-600: rgb(18, 199, 153); /* #12C799 */
+  --ep-primary-primary-500: rgb(20, 219, 168); /* #14DBA8 */
+  --ep-primary-primary-400: rgb(98, 231, 197); /* #62E7C5 */
+  --ep-primary-primary-300: rgb(147, 238, 215); /* #93EED7 */
+  --ep-primary-primary-200: rgb(182, 244, 228); /* #B6F4E4 */
+  --ep-primary-primary-100: rgb(232, 251, 246); /* #E8FBF6 */
+  --ep-primary-primary-opacity: rgba(20, 219, 168, 0.4); /* #14DBA8 · 40% */
+
+  /* 副色系 - 蓝色 */
+  --ep-secondary-secondary-900: rgb(0, 40, 96); /* #002860 */
+  --ep-secondary-secondary-800: rgb(1, 52, 126); /* #01347E */
+  --ep-secondary-secondary-700: rgb(1, 67, 163); /* #0143A3 */
+  --ep-secondary-secondary-600: rgb(1, 86, 208); /* #0156D0 */
+  --ep-secondary-secondary-500: rgb(1, 95, 229); /* #015FE5 */
+  --ep-secondary-secondary-400: rgb(85, 148, 238); /* #5594EE */
+  --ep-secondary-secondary-300: rgb(138, 181, 243); /* #8AB5F3 */
+  --ep-secondary-secondary-200: rgb(176, 205, 247); /* #B0CDF7 */
+  --ep-secondary-secondary-100: rgb(230, 239, 252); /* #E6EFFC */
+  --ep-secondary-secondary-opacity: rgba(1, 95, 229, 0.4); /* #015FE5 · 40% */
+
+  /* 三级色系 - 紫色 */
+  --ep-tertiary-tertiary-900: rgb(66, 45, 107); /* #422D6B */
+  --ep-tertiary-tertiary-800: rgb(86, 59, 140); /* #563B8C */
+  --ep-tertiary-tertiary-700: rgb(111, 76, 181); /* #6F4CB5 */
+  --ep-tertiary-tertiary-600: rgb(143, 97, 232); /* #8F61E8 */
+  --ep-tertiary-tertiary-500: rgb(157, 107, 255); /* #9D6BFF */
+  --ep-tertiary-tertiary-400: rgb(189, 156, 255); /* #BD9CFF */
+  --ep-tertiary-tertiary-300: rgb(210, 187, 255); /* #D2BBFF */
+  --ep-tertiary-tertiary-200: rgb(210, 187, 255); /* #D2BBFF 设计稿中与 tertiary-300 相同 */
+  --ep-tertiary-tertiary-100: rgb(245, 240, 255); /* #F5F0FF */
+  --ep-tertiary-tertiary-opacity: rgba(157, 107, 255, 0.4); /* #9D6BFF · 40% */
+
+  /* 反转色系 - 金色 */
+  --ep-inverse-inverse-900: rgb(105, 72, 7); /* #694807 */
+  --ep-inverse-inverse-800: rgb(137, 94, 9); /* #895E09 */
+  --ep-inverse-inverse-700: rgb(177, 122, 11); /* #B17A0B */
+  --ep-inverse-inverse-600: rgb(227, 156, 15); /* #E39C0F */
+  --ep-inverse-inverse-500: rgb(249, 171, 16); /* #F9AB10 */
+  --ep-inverse-inverse-400: rgb(251, 199, 95); /* #FBC75F */
+  --ep-inverse-inverse-300: rgb(252, 216, 145); /* #FCD891 */
+  --ep-inverse-inverse-200: rgb(253, 229, 181); /* #FDE5B5 */
+  --ep-inverse-inverse-100: rgb(254, 246, 231); /* #FEF6E7 */
+  --ep-inverse-inverse-opacity: rgba(249, 171, 16, 0.4); /* #F9AB10 · 40% */
+
+  /* 中性灰色系 - 蓝灰色调 */
+  --ep-neutral-gray-gray-l01: rgb(26, 39, 46); /* #1A272E */
+  --ep-neutral-gray-gray-l02: rgb(33, 51, 61); /* #21333D */
+  --ep-neutral-gray-gray-l03: rgb(49, 67, 77); /* #31434D */
+  --ep-neutral-gray-gray-l04: rgb(65, 86, 98); /* #415662 */
+  --ep-neutral-gray-gray-l05: rgb(71, 94, 107); /* #475E6B */
+  --ep-neutral-gray-gray-l06: rgb(72, 96, 134); /* #486086 */
+  --ep-neutral-gray-gray-l07: rgb(95, 121, 162); /* #5F79A2 */
+  --ep-neutral-gray-gray-l08: rgb(126, 146, 179); /* #7E92B3 */
+  --ep-neutral-gray-gray-l09: rgb(192, 201, 216); /* #C0C9D8 */
+  --ep-neutral-gray-gray-l10: rgb(223, 228, 236); /* #DFE4EC */
+
+  /* ===== 语义变量：背景 ===== */
+  --ep-color-background-neutral: rgba(9, 30, 66, 0.06);
+  --ep-color-background-fill-body-default: var(--ep-neutral-gray-gray-l02);
+  --ep-color-background-fill-surface-raised-l1: var(--ep-neutral-gray-gray-l03);
+  --ep-color-background-fill-surface-raised-l2: var(--ep-neutral-gray-gray-l04);
+  --ep-color-background-fill-surface-lowered: var(--ep-neutral-gray-gray-l01);
+  --ep-color-background-fill-app-icon: var(--ep-neutral-white-white-100);
+  --ep-color-background-fill-top-nav-primary: var(--ep-neutral-gray-gray-l03);
+  --ep-color-background-fill-top-nav-secondary: var(--ep-neutral-gray-gray-l03);
+  /* 设计稿 tab bar 的底色用 surface-raised-L2 */
+  --ep-color-background-fill-foot-bar: var(--ep-neutral-gray-gray-l04);
+  --ep-color-background-fill-active-primary: var(--ep-primary-primary-500);
+  --ep-color-background-fill-active-active: var(--ep-primary-primary-600);
+  --ep-color-background-fill-active-disabled: var(--ep-primary-primary-900);
+  --ep-color-background-fill-tips: var(--ep-primary-primary-500);
+  --ep-color-background-fill-glow-primary-opacity-40: var(--ep-primary-primary-opacity);
+  --ep-color-background-fill-glow-primary-opacity-100: var(--ep-primary-primary-500);
+  --ep-color-background-fill-glow-secondary-opacity-40: var(--ep-inverse-inverse-opacity);
+  --ep-color-background-fill-glow-secondary-opacity-100: var(--ep-inverse-inverse-500);
+  --ep-color-background-fill-gradients-primary-a: var(--ep-primary-primary-700);
+  --ep-color-background-fill-gradients-primary-b: var(--ep-inverse-inverse-300);
+  --ep-color-background-fill-gradients-secondary-a: var(--ep-neutral-gray-gray-l04);
+  --ep-color-background-fill-gradients-secondary-b: var(--ep-primary-primary-800);
+  --ep-color-background-fill-gradients-tertiary-a: var(--ep-tertiary-tertiary-800);
+  --ep-color-background-fill-gradients-tertiary-b: var(--ep-tertiary-tertiary-600);
+  /* 设计稿未使用，按深海蓝绿补齐 */
+  --ep-color-background-fill-gradients-tertiary-weak-a: var(--ep-neutral-gray-gray-l02);
+  /* 设计稿未使用，按深海蓝绿补齐 */
+  --ep-color-background-fill-gradients-tertiary-weak-b: var(--ep-neutral-gray-gray-l05);
+
+  /* ===== 语义变量：边框 ===== */
+  --ep-color-border-default: var(--ep-neutral-gray-gray-l05);
+  --ep-color-border-brand: var(--ep-primary-primary-500);
+  --ep-color-border-selected: var(--ep-primary-primary-500);
+  /* 内页里有一处 #E64021 来自外部组件库，以本稿的 accent/red 为准 */
+  --ep-color-border-danger: var(--ep-accent-red);
+  --ep-color-border-warning: var(--ep-accent-orange);
+  --ep-color-border-success: var(--ep-accent-green);
+  --ep-color-border-highlight: var(--ep-accent-yellow);
+  --ep-color-border-highlight-white: var(--ep-neutral-white-white-100);
+  /* 设计稿未使用，按其他主题补齐 */
+  --ep-color-border-brand-light: var(--ep-primary-primary-300);
+
+  /* ===== 语义变量：文本 ===== */
+  --ep-color-text-brand-primary: var(--ep-primary-primary-500);
+  --ep-color-text-logo: rgb(25, 204, 16); /* #19CC10 · 品牌字标，各主题相同 */
+  --ep-color-text-selected: var(--ep-primary-primary-500);
+  --ep-color-text-default: var(--ep-neutral-white-white-100);
+  --ep-color-text-weak: var(--ep-neutral-white-white-60);
+  --ep-color-text-weaker: var(--ep-neutral-white-white-40);
+  --ep-color-text-weakest: var(--ep-neutral-white-white-20);
+  --ep-color-text-inverse: var(--ep-neutral-white-white-100);
+  --ep-color-text-inverse-disabled: var(--ep-neutral-white-white-40);
+  --ep-color-text-danger: var(--ep-accent-red);
+  --ep-color-text-warning: var(--ep-accent-orange);
+  --ep-color-text-success: var(--ep-accent-green);
+  --ep-color-text-info: var(--ep-accent-blue);
+  --ep-color-text-highlight: var(--ep-accent-yellow);
+  --ep-color-text-highlight-white: var(--ep-neutral-white-white-100);
+  --ep-color-text-highlight-white-weak: var(--ep-neutral-white-white-60);
+  --ep-color-text-highlight-white-weaker: var(--ep-neutral-white-white-40);
+  --ep-color-text-highlight-white-weakest: var(--ep-neutral-white-white-20);
+  --ep-color-text-navigation-default: var(--ep-neutral-white-white-40);
+  --ep-color-text-navigation-selected: var(--ep-neutral-white-white-100);
+
+  /* ===== 语义变量：图标 ===== */
+  --ep-color-icon-brand-primary: var(--ep-primary-primary-500);
+  /* 内页里有一处 #66BA20 来自外部组件库，以首页和侧边栏为准 */
+  --ep-color-icon-brand-secondary: var(--ep-inverse-inverse-500);
+  --ep-color-icon-selected: var(--ep-primary-primary-500);
+  --ep-color-icon-default: var(--ep-neutral-white-white-100);
+  --ep-color-icon-weaker: var(--ep-neutral-white-white-40);
+  --ep-color-icon-inverse: var(--ep-neutral-white-white-100);
+  --ep-color-icon-inverse-disabled: var(--ep-neutral-white-white-40);
+  --ep-color-icon-tips: var(--ep-accent-red);
+  --ep-color-icon-danger: var(--ep-accent-red);
+  --ep-color-icon-warning: var(--ep-accent-orange);
+  --ep-color-icon-success: var(--ep-accent-green);
+  --ep-color-icon-info: var(--ep-accent-blue);
+  --ep-color-icon-highlight: var(--ep-accent-yellow);
+  --ep-color-icon-highlight-white: var(--ep-neutral-white-white-100);
+  /* 设计稿未使用，按其他主题补齐 */
+  --ep-color-icon-navigation-default: var(--ep-neutral-white-white-40);
+  /* 设计稿未使用，按其他主题补齐 */
+  --ep-color-icon-navigation-selected: var(--ep-primary-primary-500);
+
+  /* ===== 渐变 ===== */
+  /* 角度和断点取自设计稿「登录状态」的 Entrar 按钮（4061:28069） */
+  --ep-dynamic-primary: linear-gradient(
+    110.23deg,
+    var(--ep-color-background-fill-gradients-primary-a) 2.7%,
+    var(--ep-color-background-fill-gradients-primary-b) 147.87%
+  );
+  /* 断点取自设计稿「公告+搜索」的公告条（4036:26699） */
+  --ep-dynamic-secondary: linear-gradient(
+    90deg,
+    var(--ep-color-background-fill-gradients-secondary-a) 0%,
+    var(--ep-color-background-fill-gradients-secondary-b) 118.75%
+  );
+  /* 断点取自设计稿 PWA 下载按钮（4036:26729）和 Registro 按钮，两处一致 */
+  --ep-dynamic-tertiary: linear-gradient(
+    90deg,
+    var(--ep-color-background-fill-gradients-tertiary-a) 27.5%,
+    var(--ep-color-background-fill-gradients-tertiary-b) 127.5%
+  );
+  --ep-dynamic-tertiary-weak: linear-gradient(
+    90deg,
+    var(--ep-color-background-fill-gradients-tertiary-weak-a) 0%,
+    var(--ep-color-background-fill-gradients-tertiary-weak-b) 124%
+  );
+
+  /* ===== 组件变量：按钮 ===== */
+  /* level-1 / level-4 的 text 为透明，沿用设计稿原值，待设计确认 */
+  --ep-color-btn-level-1-bg: var(--ep-neutral-transparent);
+  --ep-color-btn-level-1-text: var(--ep-neutral-transparent);
+  --ep-color-btn-level-1-border: var(--ep-neutral-transparent);
+  --ep-color-btn-level-2-bg: var(--ep-dynamic-primary);
+  --ep-color-btn-level-2-text: var(--ep-color-text-inverse);
+  --ep-color-btn-level-2-border: var(--ep-neutral-transparent);
+  --ep-color-btn-level-3-bg: var(--ep-dynamic-tertiary);
+  --ep-color-btn-level-3-text: var(--ep-color-text-inverse);
+  --ep-color-btn-level-3-border: var(--ep-neutral-transparent);
+  --ep-color-btn-level-4-bg: var(--ep-neutral-transparent);
+  --ep-color-btn-level-4-text: var(--ep-neutral-transparent);
+  --ep-color-btn-level-4-border: var(--ep-neutral-transparent);
+
+  /* ===== 组件变量：奖励角标（顶部导航注册按钮） ===== */
+  /* 角标底图为固定配色，文字渐变与之配套，各主题相同 */
+  --ep-color-badge-bonus-text-start: rgb(255, 252, 177); /* #FFFCB1 */
+  --ep-color-badge-bonus-text-end: rgb(248, 145, 56); /* #F89138 */
+
+  /* ===== 组件变量：快捷入口（首页「快捷充值」） ===== */
+  /* 卡片的光效、插图为固定配色的切图，底色与之配套，各主题相同 */
+  --ep-color-quick-entry-card-1-start: rgb(18, 28, 19); /* #121C13 */
+  --ep-color-quick-entry-card-1-end: rgb(51, 88, 55); /* #335837 */
+  --ep-color-quick-entry-card-2-start: rgb(18, 28, 19); /* #121C13 */
+  --ep-color-quick-entry-card-2-end: rgb(33, 54, 35); /* #213623 */
+  --ep-color-quick-entry-card-3-start: rgb(24, 78, 64); /* #184E40 */
+  --ep-color-quick-entry-card-3-end: rgb(0, 4, 5); /* #000405 */
+  --ep-color-quick-entry-card-4-start: rgb(20, 70, 58); /* #14463A */
+  --ep-color-quick-entry-card-4-end: rgb(0, 5, 2); /* #000502 */
+  --ep-color-quick-entry-band-start: rgba(76, 163, 112, 0); /* #4CA370 0% */
+  --ep-color-quick-entry-band-end: rgba(86, 172, 116, 0.4); /* #56AC74 40% */
+  --ep-color-quick-entry-band-strong-end: rgba(86, 172, 116, 0.6); /* #56AC74 60% */
+  --ep-color-quick-entry-image-shadow: rgba(0, 0, 0, 0.25);
+
+  /* ===== 组件变量：奖池 ===== */
+  /* 卡片底图为固定配色的切图，币种标记的文字颜色与之配套，各主题相同 */
+  --ep-color-jackpot-currency-text: rgb(32, 51, 33); /* #203321 */
+
+  /* ===== 组件变量：排行榜 ===== */
+  /* 头像框、底座、行底为固定配色的切图，背景和行高亮与之配套，各主题相同 */
+  --ep-color-ranking-bg-start: rgb(0, 54, 48); /* #003630 */
+  --ep-color-ranking-bg-end: rgb(0, 4, 3); /* #000403 */
+  --ep-color-ranking-row-highlight: rgb(0, 159, 103); /* #009F67 */
+
+  /* ===== 组件变量：快捷入口（样式 2 方块式） ===== */
+  /* 方块的内阴影：底部暗边、顶部亮线 */
+  --ep-color-quick-entry-tile-shadow: rgba(0, 0, 0, 0.2);
+  --ep-color-quick-entry-tile-highlight: rgba(255, 255, 255, 0.13);
+
+  /* ===== 组件变量：顶部导航（样式 2 居中式） ===== */
+  --ep-color-top-nav-shadow: rgba(0, 0, 0, 0.1);
+
+  /* ===== 组件变量：PWA 下载条 ===== */
+  /* 设计稿的下载按钮用 Dynamic-tertiary（4036:26729） */
+  --ep-color-pwa-banner-action-bg: var(--ep-dynamic-tertiary);
+
+  /* ===== 组件变量：底部导航（样式 2 插画式） ===== */
+  /* 选中项方块的描边、底部光晕和阴影；光晕从主色渐变到设计稿的蓝灰透明色 */
+  --ep-color-tab-bar-active-border: var(--ep-primary-primary-600);
+  --ep-color-tab-bar-active-glow-start: var(--ep-primary-primary-500);
+  --ep-color-tab-bar-active-glow-end: rgba(28, 45, 90, 0); /* #1C2D5A · 0% */
+  --ep-color-tab-bar-active-shadow: rgba(0, 0, 0, 0.25);
+
+  /* ===== 组件变量：视频 ===== */
+  /* 封面压暗层与描边，取自橄榄绿设计稿，各主题相同 */
+  --ep-color-video-overlay: rgba(0, 0, 0, 0.6);
+  --ep-color-video-border: rgb(152, 202, 138); /* #98CA8A */
+
+  /* ===== 组件变量：厂商列表（首页底部） ===== */
+  /* 取自橄榄绿设计稿，各主题相同 */
+  --ep-color-provider-grid-bg-start: rgb(18, 28, 19); /* #121C13 */
+  --ep-color-provider-grid-bg-end: rgb(33, 54, 35); /* #213623 */
+  --ep-color-provider-grid-border: rgb(152, 202, 138); /* #98CA8A */
+
+  /* ===== 组件变量：下载栏（首页底部） ===== */
+  /* 装饰图形和吉祥物为固定配色的切图，面板和光带与之配套，各主题相同 */
+  --ep-color-download-bar-panel-start: rgb(26, 126, 91); /* #1A7E5B */
+  --ep-color-download-bar-panel-end: rgba(48, 228, 166, 0); /* #30E4A6 0% */
+  --ep-color-download-bar-ribbon-start: rgb(0, 255, 147); /* #00FF93 */
+  --ep-color-download-bar-ribbon-end: rgba(0, 153, 88, 0); /* #009958 0% */
+  --ep-color-download-bar-card-highlight: rgba(255, 255, 255, 0.2); /* 卡片上沿高光 #FFFFFF 20% */
+  --ep-color-download-bar-tag-bg: rgba(102, 186, 32, 0.3); /* #66BA20 30% */
+  --ep-color-download-bar-button-glow: rgb(20, 219, 168); /* 按钮底边光线 #14DBA8 */
+
+  /* ===== 组件变量：支付方式（首页底部） ===== */
+  /* 与下载栏面板衔接的光晕，各主题相同 */
+  --ep-color-payment-methods-glow: rgba(26, 126, 91, 0.3); /* #1A7E5B 30% */
+  --ep-color-payment-methods-item-bg: rgba(0, 0, 0, 0.2);
+
+  /* ===== 组件变量：页脚合作徽章 ===== */
+  /* 徽章为固定配色的切图，虚线框与之配套，各主题相同 */
+  --ep-color-footer-partners-border: rgb(32, 176, 56); /* #20B038 */
+
+  /* ===== 组件变量：自定义卡片（首页热门区「大卡 + 小卡」） ===== */
+  /* 插图和光圈为固定配色的切图，卡片底色与之配套，各主题相同 */
+  --ep-color-custom-cards-primary-start: rgb(31, 190, 108); /* #1FBE6C */
+  --ep-color-custom-cards-primary-end: rgb(41, 91, 45); /* #295B2D */
+  --ep-color-custom-cards-chip-bg: rgb(255, 255, 255); /* #FFFFFF */
+  --ep-color-custom-cards-chip-text: rgb(34, 123, 66); /* #227B42 */
+  --ep-color-custom-cards-item-bg: rgb(33, 54, 35); /* #213623 */
+}

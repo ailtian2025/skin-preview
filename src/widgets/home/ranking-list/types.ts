@@ -16,4 +16,6 @@ export interface RankingListEntry {
 export interface RankingListProps {
   /** 前三名之后的名次，按名次排列 */
   entries: readonly RankingListEntry[]
+  /** 表头文案，已翻译（样式 2 显示）；不传不显示表头 */
+  headers?: { rank: string; user: string; amount: string }
 }

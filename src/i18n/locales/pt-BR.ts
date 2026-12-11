@@ -20,6 +20,9 @@ const messages: MessageSchema = {
     session: 'Estado de login',
     loggedIn: 'Conectado',
     loggedOut: 'Desconectado',
+    categoryNav: 'Navegação por categorias',
+    providerCategories: 'Categorias de provedores',
+    gameCategories: 'Categorias de jogos',
     theme: 'Tema',
     language: 'Idioma',
     pageLayout: 'Layout da página',
@@ -46,11 +49,23 @@ const messages: MessageSchema = {
       vip: 'VIP',
       withdraw: 'Saque',
     },
+    account: {
+      group: 'Conta e atalhos',
+      userId: 'ID:{id}',
+      balance: 'Saldo da conta',
+    },
     jackpot: {
       title: 'Jackpot',
     },
     categoryNav: {
       popular: 'Popular',
+      gameTitle: 'Categorias',
+      providerTitle: 'Provedores',
+      prev: 'Anterior',
+      next: 'Próximo',
+      slots: 'Slots',
+      fishing: 'Pescaria',
+      live: 'Live Casino',
     },
     ranking: {
       title: 'Ranking de prêmios',
@@ -58,15 +73,26 @@ const messages: MessageSchema = {
       group: 'Ranking',
       /** Rank mark on the podium */
       mark: 'NO{rank}',
+      /** Header of the ranking list */
+      headers: {
+        rank: 'Rank',
+        user: 'Usuário',
+        amount: 'Comissão',
+      },
     },
     video: {
       play: 'Reproduzir vídeo',
     },
     download: {
       title: 'Baixar APP',
-      description: '"Instale o app no seu celular para ter um atendimento mais prático e uma experiência excelente."',
+      description:
+        '"Instale o app no seu celular para ter um atendimento mais prático e uma experiência excelente."',
       android: 'Aplicativo para Android',
       ios: 'Aplicativo para iOS',
+      tag: 'Recompensas todos os dias!',
+      caption: 'Aplicativo',
+      androidName: 'para Android',
+      iosName: 'para iOS',
     },
     games: {
       hot: 'Popular',
@@ -83,9 +109,6 @@ const messages: MessageSchema = {
       fishing: 'Pescaria',
       sports: 'Esportes',
       live: 'Ao Vivo',
-    },
-    banners: {
-      welcomeBonus: "Receba R{'$'} 100 de graça, saque rápido via PIX",
     },
     header: {
       pwaMessage: 'Baixe Nosso APP, Ganhe Super Prêmios!',
@@ -111,6 +134,7 @@ const messages: MessageSchema = {
       'olive-green': 'Verde Oliva',
       'deep-sea-teal': 'Verde-azulado Profundo',
       'supreme-green': 'Verde Supremo',
+      'goldshine-green': 'Verde Dourado',
     },
   },
   widgets: {
@@ -122,6 +146,7 @@ const messages: MessageSchema = {
           2: 'Cartão',
           3: 'Contorno',
           4: 'Faixa com fundo',
+          5: 'Fundo texturizado',
         },
       },
       'module-placeholder': {
@@ -135,7 +160,7 @@ const messages: MessageSchema = {
         name: 'Barra de navegação',
         variants: {
           1: 'Central elevada',
-          2: 'Plana',
+          2: 'Ilustrada',
         },
       },
     },
@@ -150,12 +175,14 @@ const messages: MessageSchema = {
         name: 'Barra de navegação superior',
         variants: {
           1: 'Padrão',
+          2: 'Centralizada',
         },
       },
       'banner-carousel': {
         name: 'Carrossel principal',
         variants: {
           1: 'Padrão',
+          2: 'Largura total',
         },
       },
       'promo-grid': {
@@ -172,12 +199,20 @@ const messages: MessageSchema = {
         name: 'Avisos e busca',
         variants: {
           1: 'Padrão',
+          2: 'Gradiente',
+        },
+      },
+      'account-info': {
+        name: 'Informações da conta',
+        variants: {
+          1: 'Padrão',
         },
       },
       'quick-entry': {
         name: 'Atalhos',
         variants: {
           1: 'Padrão',
+          2: 'Blocos',
         },
       },
       jackpot: {
@@ -190,6 +225,7 @@ const messages: MessageSchema = {
         name: 'Categorias',
         variants: {
           1: 'Padrão',
+          2: 'Faixa',
         },
       },
       'game-grid-nav': {
@@ -204,10 +240,10 @@ const messages: MessageSchema = {
           1: '1 grande + 3 pequenos',
         },
       },
-      'provider-cards': {
-        name: 'Cartões de provedores',
+      'category-cards': {
+        name: 'Cartões de categoria',
         variants: {
-          1: 'Padrão',
+          1: 'Com título',
         },
       },
       'game-grid': {
@@ -226,18 +262,21 @@ const messages: MessageSchema = {
         name: 'Ranking: top 3',
         variants: {
           1: 'Padrão',
+          2: 'Blocos',
         },
       },
       'ranking-list': {
         name: 'Ranking: lista',
         variants: {
           1: 'Padrão',
+          2: 'Tabela',
         },
       },
       video: {
         name: 'Vídeo',
         variants: {
           1: 'Padrão',
+          2: 'Com moldura',
         },
       },
       'provider-grid': {
@@ -250,12 +289,14 @@ const messages: MessageSchema = {
         name: 'Barra de download',
         variants: {
           1: 'Padrão',
+          2: 'Cartão',
         },
       },
       'payment-methods': {
         name: 'Formas de pagamento',
         variants: {
           1: 'Padrão',
+          2: 'Deslizante',
         },
       },
       'footer-contact': {

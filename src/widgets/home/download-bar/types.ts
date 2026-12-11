@@ -12,6 +12,14 @@ export interface DownloadBarProps {
   androidLabel: string
   /** iOS 下载按钮的文字，已翻译 */
   iosLabel: string
+  /** 标题上方的标签文字，已翻译，如「每天都有奖励！」；不传时不显示标签（样式 2 使用） */
+  tag?: string
+  /** 按钮上方的小字，已翻译，如「Application」；与 androidName / iosName 组成两行按钮文字（样式 2 使用） */
+  actionCaption?: string
+  /** 两行按钮文字中 Android 按钮的第二行，已翻译，如「for Android」；不传时用 androidLabel（样式 2 使用） */
+  androidName?: string
+  /** 两行按钮文字中 iOS 按钮的第二行，已翻译，如「for iOS」；不传时用 iosLabel（样式 2 使用） */
+  iosName?: string
 }
 
 export interface DownloadBarEmits {

@@ -1,8 +1,15 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
+import demoAvatar from '@/assets/demo/avatar.webp'
 
 /** 已登录用户的账户信息 */
 export interface Account {
+  /** 账号（手机号或用户名） */
+  username: string
+  /** 用户 ID */
+  id: string
+  /** 头像地址 */
+  avatar?: string
   /** 余额 */
   balance: number
   /** ISO 4217 货币代码，如 BRL */
@@ -19,7 +26,13 @@ export const useSessionStore = defineStore('session', () => {
   const loggedIn = computed(() => account.value !== null)
 
   function signInDemo() {
-    account.value = { balance: 3542.34, currency: 'BRL' }
+    account.value = {
+      username: '22139482341',
+      id: '2398347',
+      avatar: demoAvatar,
+      balance: 3542.34,
+      currency: 'BRL',
+    }
   }
 
   function signOut() {

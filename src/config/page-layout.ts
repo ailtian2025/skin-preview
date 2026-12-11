@@ -8,6 +8,10 @@ import depositImage from '@/assets/quick-entry/deposit.webp'
 import bonusImage from '@/assets/quick-entry/bonus.webp'
 import vipImage from '@/assets/quick-entry/vip.webp'
 import withdrawImage from '@/assets/quick-entry/withdraw.webp'
+import depositThumb from '@/assets/quick-entry/thumb-deposit.webp'
+import bonusThumb from '@/assets/quick-entry/thumb-bonus.webp'
+import vipThumb from '@/assets/quick-entry/thumb-vip.webp'
+import withdrawThumb from '@/assets/quick-entry/thumb-withdraw.webp'
 import popularIcon from '@/assets/category/popular.svg'
 import pgIcon from '@/assets/category/pg.svg'
 import tadaIcon from '@/assets/category/tada.webp'
@@ -106,18 +110,63 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
         },
       },
       {
-        // 入口按顺序填进格子：左侧竖卡、右上两张方卡、右下横卡；key 由页面处理点击
-        id: 'quick-entry',
-        widget: 'home/quick-entry',
-        variant: 1,
-        props: {
-          entries: [
-            { key: 'deposit', label: { i18n: 'home.quickEntry.deposit' }, icon: depositIcon, image: depositImage },
-            { key: 'bonus', label: { i18n: 'home.quickEntry.bonus' }, icon: bonusIcon, image: bonusImage },
-            { key: 'vip', label: { i18n: 'home.quickEntry.vip' }, icon: vipIcon, image: vipImage },
-            { key: 'withdraw', label: { i18n: 'home.quickEntry.withdraw' }, icon: withdrawIcon, image: withdrawImage },
-          ],
-        },
+        // 账户信息 + 快捷入口：金辉绿设计稿中放在同一块底板上（外框选「纹理底色」）；账户信息默认不显示
+        id: 'account',
+        title: { i18n: 'home.account.group' },
+        frame: { widget: 'common/module-frame', variant: 1 },
+        children: [
+          {
+            // 账号、ID、头像、余额由页面按登录状态提供
+            id: 'account-info',
+            widget: 'home/account-info',
+            variant: 1,
+            enabled: false,
+            props: {
+              balanceLabel: { i18n: 'home.account.balance' },
+              depositLabel: { i18n: 'home.header.deposit' },
+              loginLabel: { i18n: 'home.header.login' },
+              registerLabel: { i18n: 'home.header.register' },
+            },
+          },
+          {
+            // 入口按顺序填进格子：样式 1 为左侧竖卡、右上两张方卡、右下横卡，样式 2 为四个等宽方块；key 由页面处理点击
+            id: 'quick-entry',
+            widget: 'home/quick-entry',
+            variant: 1,
+            props: {
+              entries: [
+                {
+                  key: 'deposit',
+                  label: { i18n: 'home.quickEntry.deposit' },
+                  icon: depositIcon,
+                  image: depositImage,
+                  thumb: depositThumb,
+                },
+                {
+                  key: 'bonus',
+                  label: { i18n: 'home.quickEntry.bonus' },
+                  icon: bonusIcon,
+                  image: bonusImage,
+                  thumb: bonusThumb,
+                },
+                {
+                  key: 'vip',
+                  label: { i18n: 'home.quickEntry.vip' },
+                  icon: vipIcon,
+                  image: vipImage,
+                  thumb: vipThumb,
+                },
+                {
+                  key: 'withdraw',
+                  label: { i18n: 'home.quickEntry.withdraw' },
+                  icon: withdrawIcon,
+                  image: withdrawImage,
+                  thumb: withdrawThumb,
+                },
+              ],
+            },
+          },
+        ],
       },
       {
         // 奖池金额和币种由页面提供
@@ -134,7 +183,7 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
         sticky: true,
       },
       {
-        // 热门游戏：标题栏、自定义卡片、厂商卡片、游戏列表组成一组，整体移动、显示或隐藏；分类导航的「热门」跳到这里
+        // 热门游戏：标题栏、自定义卡片、游戏列表组成一组，整体移动、显示或隐藏；分类导航的「热门」跳到这里
         id: 'games-hot',
         title: { i18n: 'home.games.hotGroup' },
         // 外框样式 1 为「无外框」，与设计稿一致；可切换为卡片、描边
@@ -156,12 +205,6 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
             // 卡片内容（名称、金额、图片）由页面提供
             id: 'hot-showcase',
             widget: 'home/custom-cards',
-            variant: 1,
-          },
-          {
-            // 厂商列表由页面提供
-            id: 'hot-providers',
-            widget: 'home/provider-cards',
             variant: 1,
           },
           {
@@ -246,6 +289,18 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
         ],
       },
       {
+        // 分类卡片（金辉绿设计稿「Categorias」，排在 TaDa 游戏之后）：分类列表和标题由页面提供，与分类导航相反
+        // （导航是游戏分类时显示厂商分类）；点击后跳到 id 与分类 key 相同的模块；默认不显示
+        id: 'category-cards',
+        widget: 'home/category-cards',
+        variant: 1,
+        enabled: false,
+        props: {
+          prevLabel: { i18n: 'home.categoryNav.prev' },
+          nextLabel: { i18n: 'home.categoryNav.next' },
+        },
+      },
+      {
         // 排行榜：标题和前三名领奖台、第 4 名起的名次列表组成一组，背景渐变上下相接
         id: 'ranking',
         title: { i18n: 'home.ranking.group' },
@@ -258,7 +313,19 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
             variant: 1,
             props: { title: { i18n: 'home.ranking.title' } },
           },
-          { id: 'ranking-list', widget: 'home/ranking-list', variant: 1 },
+          {
+            // 表头只在样式 2 显示
+            id: 'ranking-list',
+            widget: 'home/ranking-list',
+            variant: 1,
+            props: {
+              headers: {
+                rank: { i18n: 'home.ranking.headers.rank' },
+                user: { i18n: 'home.ranking.headers.user' },
+                amount: { i18n: 'home.ranking.headers.amount' },
+              },
+            },
+          },
         ],
       },
       {
@@ -281,6 +348,10 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
           description: { i18n: 'home.download.description' },
           androidLabel: { i18n: 'home.download.android' },
           iosLabel: { i18n: 'home.download.ios' },
+          tag: { i18n: 'home.download.tag' },
+          actionCaption: { i18n: 'home.download.caption' },
+          androidName: { i18n: 'home.download.androidName' },
+          iosName: { i18n: 'home.download.iosName' },
         },
       },
       {

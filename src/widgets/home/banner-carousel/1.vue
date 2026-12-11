@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useCarousel } from './parts/use-carousel'
 import type { BannerCarouselEmits, BannerCarouselProps } from './types'
 
 /**
@@ -11,38 +11,7 @@ const props = withDefaults(defineProps<BannerCarouselProps>(), { interval: 4000 
 
 const emit = defineEmits<BannerCarouselEmits>()
 
-const track = ref<HTMLElement>()
-const active = ref(0)
-const paused = ref(false)
-let timer: number | undefined
-
-function goTo(index: number) {
-  const el = track.value
-  if (el) el.scrollTo({ left: index * el.clientWidth, behavior: 'smooth' })
-}
-
-function onScroll() {
-  const el = track.value
-  if (el && el.clientWidth) active.value = Math.round(el.scrollLeft / el.clientWidth)
-}
-
-function stop() {
-  window.clearInterval(timer)
-  timer = undefined
-}
-
-function start() {
-  stop()
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (props.slides.length < 2 || props.interval <= 0 || reduceMotion) return
-  timer = window.setInterval(() => {
-    if (!paused.value && !document.hidden) goTo((active.value + 1) % props.slides.length)
-  }, props.interval)
-}
-
-onMounted(start)
-onBeforeUnmount(stop)
-watch(() => [props.slides.length, props.interval], start)
+const { track, active, paused, onScroll } = useCarousel(props)
 </script>
 
 <template>

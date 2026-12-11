@@ -9,13 +9,20 @@ export interface TabBarItem {
   icon: Component
   /** 选中图标（实心） */
   activeIcon: Component
+  /** 未选中的插画图标（图片地址）；样式 2（插画式）优先使用，没有时退回 icon，样式 1 不使用 */
+  image?: string
+  /** 选中的插画图标（图片地址）；没有时退回 image */
+  activeImage?: string
 }
 
 export interface TabBarCenterItem {
   key: string
-  /** 样式 1（凸起式）中不显示文字，label 用作无障碍名称；样式 2（平铺式）中作为普通导航项显示 */
+  /** 样式 1（凸起式）中不显示文字，label 用作无障碍名称；样式 2（插画式）中作为普通导航项显示 */
   label: string
   icon: Component
+  /** 样式 2（插画式）中的插画图标，同 TabBarItem */
+  image?: string
+  activeImage?: string
 }
 
 export interface TabBarProps {

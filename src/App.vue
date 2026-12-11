@@ -7,6 +7,7 @@ import { THEMES, useThemeStore } from '@/stores/theme'
 import { useLocaleStore } from '@/stores/locale'
 import { usePageLayoutStore } from '@/stores/page-layout'
 import { useSessionStore } from '@/stores/session'
+import { useCategoryNavStore } from '@/stores/category-nav'
 import type { HomeSection } from '@/config/page-layout'
 import {
   WIDGETS,
@@ -17,7 +18,7 @@ import {
   type WidgetInstance,
 } from '@/widgets/registry'
 import { LOCALES } from '@/i18n'
-import SessionSwitcher from '@/features/shell/SessionSwitcher.vue'
+import ToggleSwitcher from '@/features/shell/ToggleSwitcher.vue'
 import ThemeSwitcher from '@/features/shell/ThemeSwitcher.vue'
 import LocaleSwitcher from '@/features/shell/LocaleSwitcher.vue'
 import PageLayoutEditor from '@/features/shell/PageLayoutEditor.vue'
@@ -55,9 +56,7 @@ const layoutRows = computed(() =>
 const toWidgetRow = (item: WidgetInstance, useWidgetName = false) => {
   const title = item.props?.title
   const row =
-    !useWidgetName && isI18nText(title)
-      ? toRow(item.id, item, t(title.i18n))
-      : toRow(item.id, item)
+    !useWidgetName && isI18nText(title) ? toRow(item.id, item, t(title.i18n)) : toRow(item.id, item)
   return { ...row, enabled: item.enabled !== false }
 }
 // 模块组：组名来自配置，样式选项是外框的样式，组内的部件作为子项；
@@ -112,6 +111,13 @@ const loggedIn = computed({
   get: () => session.loggedIn,
   set: (value: boolean) => (value ? session.signInDemo() : session.signOut()),
 })
+
+// 分类导航开关：预览分类导航在游戏分类 / 厂商分类下的视图
+const categoryNav = useCategoryNavStore()
+const providerCategories = computed({
+  get: () => categoryNav.kind === 'provider',
+  set: (value: boolean) => categoryNav.setKind(value ? 'provider' : 'game'),
+})
 </script>
 
 <template>
@@ -133,7 +139,18 @@ const loggedIn = computed({
     </div>
     <aside class="side side-right">
       <div class="side-inner">
-        <SessionSwitcher v-model="loggedIn" />
+        <ToggleSwitcher
+          v-model="loggedIn"
+          :title="t('shell.session')"
+          :on-label="t('shell.loggedIn')"
+          :off-label="t('shell.loggedOut')"
+        />
+        <ToggleSwitcher
+          v-model="providerCategories"
+          :title="t('shell.categoryNav')"
+          :on-label="t('shell.providerCategories')"
+          :off-label="t('shell.gameCategories')"
+        />
         <ThemeSwitcher v-model="theme" :themes="themeOptions" />
         <LocaleSwitcher
           :model-value="locale"

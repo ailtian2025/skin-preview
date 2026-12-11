@@ -222,6 +222,24 @@
   --ep-color-ranking-bg-end: rgb(0, 4, 3); /* #000403 */
   --ep-color-ranking-row-highlight: rgb(0, 159, 103); /* #009F67 */
 
+  /* ===== 组件变量：快捷入口（样式 2 方块式） ===== */
+  /* 方块的内阴影：底部暗边、顶部亮线 */
+  --ep-color-quick-entry-tile-shadow: rgba(0, 0, 0, 0.2);
+  --ep-color-quick-entry-tile-highlight: rgba(255, 255, 255, 0.13);
+
+  /* ===== 组件变量：顶部导航（样式 2 居中式） ===== */
+  --ep-color-top-nav-shadow: rgba(0, 0, 0, 0.1);
+
+  /* ===== 组件变量：PWA 下载条 ===== */
+  --ep-color-pwa-banner-action-bg: var(--ep-dynamic-primary);
+
+  /* ===== 组件变量：底部导航（样式 2 插画式） ===== */
+  /* 选中项方块的描边、底部光晕和阴影；光晕从主色渐变到透明，按金辉绿设计稿补齐 */
+  --ep-color-tab-bar-active-border: var(--ep-primary-primary-600);
+  --ep-color-tab-bar-active-glow-start: var(--ep-primary-primary-500);
+  --ep-color-tab-bar-active-glow-end: transparent;
+  --ep-color-tab-bar-active-shadow: rgba(0, 0, 0, 0.25);
+
   /* ===== 组件变量：视频 ===== */
   /* 封面压暗层与描边，取自橄榄绿设计稿，各主题相同 */
   --ep-color-video-overlay: rgba(0, 0, 0, 0.6);
@@ -239,6 +257,9 @@
   --ep-color-download-bar-panel-end: rgba(48, 228, 166, 0); /* #30E4A6 0% */
   --ep-color-download-bar-ribbon-start: rgb(0, 255, 147); /* #00FF93 */
   --ep-color-download-bar-ribbon-end: rgba(0, 153, 88, 0); /* #009958 0% */
+  --ep-color-download-bar-card-highlight: rgba(255, 255, 255, 0.2); /* 卡片上沿高光 #FFFFFF 20% */
+  --ep-color-download-bar-tag-bg: rgba(102, 186, 32, 0.3); /* #66BA20 30% */
+  --ep-color-download-bar-button-glow: rgb(20, 219, 168); /* 按钮底边光线 #14DBA8 */
 
   /* ===== 组件变量：支付方式（首页底部） ===== */
   /* 与下载栏面板衔接的光晕，各主题相同 */
@@ -256,8 +277,4 @@
   --ep-color-custom-cards-chip-bg: rgb(255, 255, 255); /* #FFFFFF */
   --ep-color-custom-cards-chip-text: rgb(34, 123, 66); /* #227B42 */
   --ep-color-custom-cards-item-bg: rgb(33, 54, 35); /* #213623 */
-
-  /* ===== 组件变量：厂商卡片 ===== */
-  /* 数量角标压在卡片图片上，各主题相同 */
-  --ep-color-provider-cards-badge-bg: rgba(0, 0, 0, 0.5);
 }

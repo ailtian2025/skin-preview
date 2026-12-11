@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import IconSpeaker from '@/components/icons/IconSpeaker.vue'
 import IconSearch from '@/components/icons/IconSearch.vue'
+import { useTicker } from './parts/use-ticker'
 import type { NoticeBarEmits, NoticeBarProps } from './types'
 
 /**
@@ -13,22 +13,7 @@ const props = withDefaults(defineProps<NoticeBarProps>(), { count: undefined, in
 
 const emit = defineEmits<NoticeBarEmits>()
 
-const index = ref(0)
-const current = computed(() => props.messages[index.value % Math.max(props.messages.length, 1)])
-let timer: number | undefined
-
-function start() {
-  window.clearInterval(timer)
-  index.value = 0
-  if (props.messages.length < 2 || props.interval <= 0) return
-  timer = window.setInterval(() => {
-    if (!document.hidden) index.value = (index.value + 1) % props.messages.length
-  }, props.interval)
-}
-
-onMounted(start)
-onBeforeUnmount(() => window.clearInterval(timer))
-watch(() => [props.messages, props.interval], start)
+const { current } = useTicker(props)
 </script>
 
 <template>

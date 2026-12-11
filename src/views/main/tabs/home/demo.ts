@@ -2,6 +2,8 @@
  * 首页演示数据：接入运营配置接口前使用，图片来自 Figma 设计稿。
  * 替代文字是图片上印着的活动文字（运营内容，随图片一起由接口返回），不是界面文案，所以不进语言文件。
  */
+import banner1 from '@/assets/demo/banner-1.webp'
+import banner2 from '@/assets/demo/banner-2.webp'
 import grid1 from '@/assets/demo/promo/grid-1.webp'
 import grid2 from '@/assets/demo/promo/grid-2.webp'
 import grid3 from '@/assets/demo/promo/grid-3.webp'
@@ -18,11 +20,16 @@ import side1 from '@/assets/demo/promo/side-1.webp'
 import side2 from '@/assets/demo/promo/side-2.webp'
 import side3 from '@/assets/demo/promo/side-3.webp'
 import popularIcon from '@/assets/category/popular.svg'
+import popularArt from '@/assets/demo/categories/popular.webp'
+import slotsArt from '@/assets/demo/categories/slots.webp'
+import fishingArt from '@/assets/demo/categories/fishing.webp'
+import liveArt from '@/assets/demo/categories/live.webp'
 import rankAvatar1 from '@/assets/demo/ranking/avatar-1.webp'
 import rankAvatar2 from '@/assets/demo/ranking/avatar-2.webp'
 import rankAvatar3 from '@/assets/demo/ranking/avatar-3.webp'
 import rankAvatarList from '@/assets/demo/ranking/avatar-list.webp'
 import videoCover from '@/assets/demo/video/cover.webp'
+import videoCover2 from '@/assets/demo/video/cover-2.webp'
 import providerLogoPp from '@/assets/demo/provider-logos/pp.svg'
 import providerLogoTada from '@/assets/demo/provider-logos/tada.webp'
 import providerLogoJdb from '@/assets/demo/provider-logos/jdb.webp'
@@ -38,6 +45,14 @@ import paymentGopay from '@/assets/demo/payments/gopay.svg'
 import paymentDana from '@/assets/demo/payments/dana.svg'
 import paymentQris from '@/assets/demo/payments/qris.svg'
 import paymentShopeepay from '@/assets/demo/payments/shopeepay.svg'
+import paymentMastercard from '@/assets/demo/payments/mastercard.svg'
+import paymentVisa from '@/assets/demo/payments/visa.svg'
+import paymentXPay from '@/assets/demo/payments/x-pay.svg'
+import paymentSpei from '@/assets/demo/payments/spei.svg'
+import paymentOxxo from '@/assets/demo/payments/oxxo.svg'
+import paymentApplePay from '@/assets/demo/payments/apple-pay.svg'
+import paymentGooglePay from '@/assets/demo/payments/google-pay.svg'
+import paymentUsdt from '@/assets/demo/payments/usdt.svg'
 import socialTelegram from '@/assets/demo/footer/telegram.svg'
 import socialWhatsapp from '@/assets/demo/footer/whatsapp.svg'
 import socialX from '@/assets/demo/footer/x.svg'
@@ -66,19 +81,28 @@ import cardsGameImage from '@/assets/demo/showcase/cards-game.webp'
 import fishingIcon from '@/assets/demo/showcase/fishing.webp'
 import sportsIcon from '@/assets/demo/showcase/sports.webp'
 import liveIcon from '@/assets/demo/showcase/live.webp'
-import pgCard from '@/assets/demo/providers/pg.webp'
-import pgLogo from '@/assets/demo/providers/pg-logo.svg'
-import inoutCard from '@/assets/demo/providers/inout.webp'
-import inoutLogo from '@/assets/demo/providers/inout-logo.svg'
-import cpCard from '@/assets/demo/providers/cp.webp'
-import cpLogo from '@/assets/demo/providers/cp-logo.svg'
-import jdbCard from '@/assets/demo/providers/jdb.webp'
-import jdbLogo from '@/assets/demo/providers/jdb-logo.svg'
+import stripPg from '@/assets/demo/providers/strip-pg.webp'
+import stripPgLogo from '@/assets/demo/providers/strip-pg-logo.svg'
+import stripTada from '@/assets/demo/providers/strip-tada.webp'
+import stripTadaLogo from '@/assets/demo/providers/strip-tada-logo.svg'
+import stripJdb from '@/assets/demo/providers/strip-jdb.webp'
+import stripJdbLogo from '@/assets/demo/providers/strip-jdb-logo.svg'
+import stripPopular from '@/assets/demo/categories/strip-popular.webp'
 
 export interface DemoPromo {
   id: string
   image: string
   alt: string
+}
+
+/**
+ * 主轮播：各样式的比例不同（样式 1 为 366 × 130，样式 2 为 390 × 170），运营会按所选样式出图，
+ * 所以按样式编号各备一组（与各自的 Figma 设计稿一致），左侧面板切换样式时能看出区别。
+ * 编号对应 src/widgets/home/banner-carousel/<编号>.vue。
+ */
+export const DEMO_BANNERS: Readonly<Record<number, readonly DemoPromo[]>> = {
+  1: [{ id: 'welcome-bonus', image: banner1, alt: 'Receba R$ 100 de graça · Saque rápido PIX' }],
+  2: [{ id: 'jungle-jackpots', image: banner2, alt: 'Jungle Jackpots · $25,000 Jackpots' }],
 }
 
 /**
@@ -137,7 +161,12 @@ export const DEMO_UNREAD_NOTICES = 99
 export const DEMO_JACKPOT = { amount: 1_286_435_447_447, currency: 'BRL' }
 
 /** 中奖排行：待接入排行榜接口，按名次排列；头像来自设计稿，第 4 名起共用一张 */
-export const DEMO_RANKING: ReadonlyArray<{ id: string; user: string; amount: number; avatar: string }> = [
+export const DEMO_RANKING: ReadonlyArray<{
+  id: string
+  user: string
+  amount: number
+  avatar: string
+}> = [
   { id: 'r1', user: '8*****09', amount: 12532, avatar: rankAvatar1 },
   { id: 'r2', user: '3*****71', amount: 9860.5, avatar: rankAvatar2 },
   { id: 'r3', user: '6*****42', amount: 7425, avatar: rankAvatar3 },
@@ -145,10 +174,17 @@ export const DEMO_RANKING: ReadonlyArray<{ id: string; user: string; amount: num
   { id: 'r5', user: '5*****18', amount: 198.6, avatar: rankAvatarList },
   { id: 'r6', user: '9*****57', amount: 150, avatar: rankAvatarList },
   { id: 'r7', user: '2*****83', amount: 96.4, avatar: rankAvatarList },
+  { id: 'r8', user: '4*****65', amount: 88, avatar: rankAvatarList },
 ]
 
-/** 视频区：待接入运营配置接口，先用设计稿上的封面，还没有视频地址 */
-export const DEMO_VIDEO: { poster: string; src?: string } = { poster: videoCover }
+/**
+ * 视频区：待接入运营配置接口，还没有视频地址。演示阶段按视频部件的样式编号各备一张封面
+ * （与各自的 Figma 设计稿一致），左侧面板切换样式时封面跟着换。
+ */
+export const DEMO_VIDEOS: Readonly<Record<number, { poster: string; src?: string }>> = {
+  1: { poster: videoCover },
+  2: { poster: videoCover2 },
+}
 
 /** 首页底部的厂商列表：待接入厂商接口。厂商名是专有名词，原样显示（与设计稿一致） */
 export const DEMO_PROVIDER_LOGOS = [
@@ -163,15 +199,36 @@ export const DEMO_PROVIDER_LOGOS = [
   { key: 'popok', name: 'POPOK', logo: providerLogoPopok },
 ]
 
-/** 首页底部的支付方式：待接入支付渠道接口，logo 来自设计稿 */
-export const DEMO_PAYMENT_METHODS = [
-  { key: 'linkaja', name: 'LinkAja', logo: paymentLinkaja },
-  { key: 'ovo', name: 'OVO', logo: paymentOvo },
-  { key: 'gopay', name: 'GoPay', logo: paymentGopay },
-  { key: 'dana', name: 'DANA', logo: paymentDana },
-  { key: 'qris', name: 'QRIS', logo: paymentQris },
-  { key: 'shopeepay', name: 'ShopeePay', logo: paymentShopeepay },
-]
+export interface DemoPaymentMethod {
+  key: string
+  name: string
+  logo: string
+}
+
+/**
+ * 首页底部的支付方式：待接入支付渠道接口，logo 来自设计稿。
+ * 演示阶段按当前选中的样式取对应的一组：样式 1 用橄榄绿设计稿的一组，样式 2 用金辉绿设计稿的一组（墨西哥）。
+ */
+export const DEMO_PAYMENT_METHODS: Readonly<Record<number, readonly DemoPaymentMethod[]>> = {
+  1: [
+    { key: 'linkaja', name: 'LinkAja', logo: paymentLinkaja },
+    { key: 'ovo', name: 'OVO', logo: paymentOvo },
+    { key: 'gopay', name: 'GoPay', logo: paymentGopay },
+    { key: 'dana', name: 'DANA', logo: paymentDana },
+    { key: 'qris', name: 'QRIS', logo: paymentQris },
+    { key: 'shopeepay', name: 'ShopeePay', logo: paymentShopeepay },
+  ],
+  2: [
+    { key: 'mastercard', name: 'Mastercard', logo: paymentMastercard },
+    { key: 'visa', name: 'VISA', logo: paymentVisa },
+    { key: 'x-pay', name: 'X', logo: paymentXPay },
+    { key: 'spei', name: 'SPEI', logo: paymentSpei },
+    { key: 'oxxo', name: 'OXXO', logo: paymentOxxo },
+    { key: 'apple-pay', name: 'Apple Pay', logo: paymentApplePay },
+    { key: 'google-pay', name: 'Google Pay', logo: paymentGooglePay },
+    { key: 'usdt', name: 'USDT', logo: paymentUsdt },
+  ],
+}
 
 /** 页脚的社交账号：待接入运营配置接口（接口会带上跳转地址） */
 export const DEMO_SOCIALS = [
@@ -198,19 +255,42 @@ export const DEMO_PARTNERS = [
 export const DEMO_APP_VERSION = '1.3.1(1P)'
 
 /**
- * 分类导航：待接入游戏分类接口。key 与首页游戏模块的 id 相同，点击后跳到该模块。
- * 厂商名是专有名词，原样显示；「热门」等通用分类用语言文件的 key。
+ * 分类：待接入游戏分类接口。key 与首页游戏模块的 id 相同时，点击后跳到该模块，否则发出 open-category。
+ * 分两种分类：provider 为厂商分类，厂商名是专有名词，原样显示；game 为游戏分类，icon 为插图。
+ * 「热门」等通用分类用语言文件的 key。分类导航显示右侧面板开关选中的一种（见 src/stores/category-nav.ts），
+ * 分类卡片显示另一种。image、logo 用于厂商分类的直角卡片（分类导航的横条式、分类卡片；金辉绿设计稿「厂商」卡片集
+ * `8461:42185`，卡片图已含渐变和插画）；不传时用表面色底和图标。游戏分类用斜切标签，只需要 icon。
  */
-export const DEMO_CATEGORIES: ReadonlyArray<{
-  key: string
-  icon: string
-  label: string | { i18n: string }
-}> = [
-  { key: 'games-hot', icon: popularIcon, label: { i18n: 'home.categoryNav.popular' } },
-  { key: 'games-pg', icon: pgIcon, label: 'PG' },
-  { key: 'games-tada', icon: tadaIcon, label: 'TaDa' },
-  { key: 'games-jdb', icon: jdbIcon, label: 'JDB' },
-]
+export const DEMO_CATEGORIES: Readonly<
+  Record<
+    'game' | 'provider',
+    ReadonlyArray<{
+      key: string
+      icon: string
+      label: string | { i18n: string }
+      image?: string
+      logo?: string
+    }>
+  >
+> = {
+  provider: [
+    {
+      key: 'games-hot',
+      icon: popularIcon,
+      label: { i18n: 'home.categoryNav.popular' },
+      image: stripPopular,
+    },
+    { key: 'games-pg', icon: pgIcon, label: 'PG', image: stripPg, logo: stripPgLogo },
+    { key: 'games-tada', icon: tadaIcon, label: 'TaDa', image: stripTada, logo: stripTadaLogo },
+    { key: 'games-jdb', icon: jdbIcon, label: 'JDB', image: stripJdb, logo: stripJdbLogo },
+  ],
+  game: [
+    { key: 'games-hot', icon: popularArt, label: { i18n: 'home.categoryNav.popular' } },
+    { key: 'slots', icon: slotsArt, label: { i18n: 'home.categoryNav.slots' } },
+    { key: 'fishing', icon: fishingArt, label: { i18n: 'home.categoryNav.fishing' } },
+    { key: 'live', icon: liveArt, label: { i18n: 'home.categoryNav.live' } },
+  ],
+}
 
 /**
  * 热门区的自定义卡片：待接入运营配置接口。名称用语言文件的 key，金额为奖金。
@@ -228,14 +308,6 @@ export const DEMO_SHOWCASE = {
     { key: 'live', label: 'home.showcase.live', icon: liveIcon },
   ],
 } as const
-
-/** 热门厂商：待接入厂商接口。卡片图已含底部的厂商色渐变；games 为该厂商的游戏数 */
-export const DEMO_PROVIDERS = [
-  { key: 'pg', name: 'PG Games', image: pgCard, logo: pgLogo, games: 120 },
-  { key: 'inout', name: 'INout Games', image: inoutCard, logo: inoutLogo, games: 120 },
-  { key: 'cp', name: 'CP Games', image: cpCard, logo: cpLogo, games: 120 },
-  { key: 'jdb', name: 'JDB Games', image: jdbCard, logo: jdbLogo, games: 120 },
-]
 
 /** 游戏封面：设计稿中热门、PG、TaDa 三个列表用的是同一组封面 */
 const DEMO_COVERS = [

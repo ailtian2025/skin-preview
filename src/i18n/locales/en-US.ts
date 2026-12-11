@@ -20,6 +20,9 @@ const messages: MessageSchema = {
     session: 'Login state',
     loggedIn: 'Logged in',
     loggedOut: 'Logged out',
+    categoryNav: 'Category navigation',
+    providerCategories: 'Provider categories',
+    gameCategories: 'Game categories',
     theme: 'Theme',
     language: 'Language',
     pageLayout: 'Page layout',
@@ -46,11 +49,23 @@ const messages: MessageSchema = {
       vip: 'VIP',
       withdraw: 'Withdraw',
     },
+    account: {
+      group: 'Account & shortcuts',
+      userId: 'ID:{id}',
+      balance: 'Account balance',
+    },
     jackpot: {
       title: 'Jackpot',
     },
     categoryNav: {
       popular: 'Popular',
+      gameTitle: 'Categories',
+      providerTitle: 'Providers',
+      prev: 'Previous',
+      next: 'Next',
+      slots: 'Slots',
+      fishing: 'Fishing',
+      live: 'Live Casino',
     },
     ranking: {
       title: 'Prize ranking',
@@ -58,15 +73,26 @@ const messages: MessageSchema = {
       group: 'Ranking',
       /** Rank mark on the podium */
       mark: 'NO{rank}',
+      /** Header of the ranking list */
+      headers: {
+        rank: 'Rank',
+        user: 'User',
+        amount: 'Prize',
+      },
     },
     video: {
       play: 'Play video',
     },
     download: {
       title: 'Download App',
-      description: '"Please install the app on your mobile device for a more convenient service and excellent experience."',
+      description:
+        '"Please install the app on your mobile device for a more convenient service and excellent experience."',
       android: 'Application for Android',
       ios: 'Application for iOS',
+      tag: 'Rewards every day!',
+      caption: 'Application',
+      androidName: 'for Android',
+      iosName: 'for iOS',
     },
     games: {
       hot: 'Popular',
@@ -83,9 +109,6 @@ const messages: MessageSchema = {
       fishing: 'Fishing',
       sports: 'Sports',
       live: 'Live',
-    },
-    banners: {
-      welcomeBonus: "Get R{'$'} 100 free, fast PIX withdrawals",
     },
     header: {
       pwaMessage: 'Get our app and win super prizes!',
@@ -111,6 +134,7 @@ const messages: MessageSchema = {
       'olive-green': 'Olive Green',
       'deep-sea-teal': 'Deep Sea Teal',
       'supreme-green': 'Supreme Green',
+      'goldshine-green': 'Goldshine Green',
     },
   },
   widgets: {
@@ -122,6 +146,7 @@ const messages: MessageSchema = {
           2: 'Card',
           3: 'Outline',
           4: 'Full-width fill',
+          5: 'Textured fill',
         },
       },
       'module-placeholder': {
@@ -135,7 +160,7 @@ const messages: MessageSchema = {
         name: 'Tab bar',
         variants: {
           1: 'Raised center',
-          2: 'Flat',
+          2: 'Illustrated',
         },
       },
     },
@@ -150,12 +175,14 @@ const messages: MessageSchema = {
         name: 'Top navigation bar',
         variants: {
           1: 'Default',
+          2: 'Centered',
         },
       },
       'banner-carousel': {
         name: 'Main carousel',
         variants: {
           1: 'Default',
+          2: 'Full width',
         },
       },
       'promo-grid': {
@@ -172,12 +199,20 @@ const messages: MessageSchema = {
         name: 'Notice & search',
         variants: {
           1: 'Default',
+          2: 'Gradient',
+        },
+      },
+      'account-info': {
+        name: 'Account info',
+        variants: {
+          1: 'Default',
         },
       },
       'quick-entry': {
         name: 'Quick entries',
         variants: {
           1: 'Default',
+          2: 'Tiles',
         },
       },
       jackpot: {
@@ -190,6 +225,7 @@ const messages: MessageSchema = {
         name: 'Category tabs',
         variants: {
           1: 'Default',
+          2: 'Strip',
         },
       },
       'game-grid-nav': {
@@ -204,10 +240,10 @@ const messages: MessageSchema = {
           1: '1 large + 3 small',
         },
       },
-      'provider-cards': {
-        name: 'Provider cards',
+      'category-cards': {
+        name: 'Category cards',
         variants: {
-          1: 'Default',
+          1: 'With title',
         },
       },
       'game-grid': {
@@ -226,18 +262,21 @@ const messages: MessageSchema = {
         name: 'Ranking top 3',
         variants: {
           1: 'Default',
+          2: 'Blocks',
         },
       },
       'ranking-list': {
         name: 'Ranking list',
         variants: {
           1: 'Default',
+          2: 'Table',
         },
       },
       video: {
         name: 'Video',
         variants: {
           1: 'Default',
+          2: 'Framed',
         },
       },
       'provider-grid': {
@@ -250,12 +289,14 @@ const messages: MessageSchema = {
         name: 'Download bar',
         variants: {
           1: 'Default',
+          2: 'Card',
         },
       },
       'payment-methods': {
         name: 'Payment methods',
         variants: {
           1: 'Default',
+          2: 'Scrolling',
         },
       },
       'footer-contact': {

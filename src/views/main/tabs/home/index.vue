@@ -4,15 +4,16 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { usePageLayoutStore } from '@/stores/page-layout'
 import { useSessionStore } from '@/stores/session'
+import { useCategoryNavStore, type CategoryKind } from '@/stores/category-nav'
 import { useLocaleStore } from '@/stores/locale'
 import { LOCALES } from '@/i18n'
 import HomeFeature from '@/features/main/tabs/home/index.vue'
-import demoBanner from '@/assets/demo/banner-1.webp'
 // 中奖播报、未读公告数、奖池金额、中奖排行、视频待接入接口；公告弹窗、搜索页、厂商页、游戏页完成后再处理 open-notices / search / open-category /
 // view-all-games / open-game / open-showcase / open-provider 事件；游戏列表的「加载更多」暂不处理，只显示第一页；
 // 视频有地址时由部件原位播放，play-video 留给以后统计播放或打开视频页；页脚社交账号接入跳转地址后再处理 open-social
 import {
   DEMO_APP_VERSION,
+  DEMO_BANNERS,
   DEMO_CATEGORIES,
   DEMO_CERTIFICATIONS,
   DEMO_GAME_LISTS,
@@ -21,12 +22,11 @@ import {
   DEMO_PAYMENT_METHODS,
   DEMO_PROMOS,
   DEMO_PROVIDER_LOGOS,
-  DEMO_PROVIDERS,
   DEMO_RANKING,
   DEMO_SHOWCASE,
   DEMO_SOCIALS,
   DEMO_UNREAD_NOTICES,
-  DEMO_VIDEO,
+  DEMO_VIDEOS,
   DEMO_WINNERS,
 } from './demo'
 
@@ -34,34 +34,49 @@ const { t } = useI18n()
 const router = useRouter()
 const pageLayout = usePageLayoutStore()
 const session = useSessionStore()
+const categoryNav = useCategoryNavStore()
 const localeStore = useLocaleStore()
 
 /** 注册奖励：待接入活动接口，先用设计稿上的金额 */
 const registerBonus = { amount: 999, currency: 'BRL' }
 
-/** 主轮播：待接入运营配置接口，先用设计稿上的图片 */
-const banners = computed(() => [
-  { id: 'welcome-bonus', image: demoBanner, alt: t('home.banners.welcomeBonus') },
-])
+/** 首页内容模块中某个部件当前选中的样式编号（含模块组内的部件）；未使用该部件时为 undefined */
+function variantOf(widget: string): number | undefined {
+  for (const item of pageLayout.home.modules) {
+    const items = 'children' in item ? item.children : [item]
+    const found = items.find((child) => child.widget === widget)
+    if (found) return found.variant
+  }
+  return undefined
+}
 
 /**
- * 营销图：待接入运营配置接口（接口会连同样式一起返回）。
+ * 主轮播、营销图：待接入运营配置接口（接口会连同样式一起返回）。
  * 演示阶段按当前选中的样式取对应的一组图，左侧面板切换样式时图片跟着换。
  */
-const promos = computed(() => {
-  const promo = pageLayout.home.modules.find(
-    (item) => 'widget' in item && item.widget === 'home/promo-grid',
-  )
-  return (promo && 'variant' in promo && DEMO_PROMOS[promo.variant]) || []
-})
+const banners = computed(() => DEMO_BANNERS[variantOf('home/banner-carousel') ?? 1] ?? [])
+const promos = computed(() => DEMO_PROMOS[variantOf('home/promo-grid') ?? 1] ?? [])
+/** 视频区：演示阶段按当前选中的样式取对应的封面 */
+const video = computed(() => DEMO_VIDEOS[variantOf('home/video') ?? 1] ?? DEMO_VIDEOS[1]!)
+/** 支付方式：演示阶段按当前选中的样式取对应的一组 logo */
+const paymentMethods = computed(
+  () => DEMO_PAYMENT_METHODS[variantOf('home/payment-methods') ?? 1] ?? DEMO_PAYMENT_METHODS[1]!,
+)
 
-/** 分类导航：待接入游戏分类接口 */
-const categories = computed(() =>
-  DEMO_CATEGORIES.map(({ key, icon, label }) => ({
-    key,
-    icon,
+/** 分类名称按当前语言翻译（厂商名原样显示） */
+function categoryList(kind: CategoryKind) {
+  return DEMO_CATEGORIES[kind].map(({ label, ...item }) => ({
+    ...item,
     label: typeof label === 'string' ? label : t(label.i18n),
-  })),
+  }))
+}
+
+/** 分类导航：待接入游戏分类接口；显示游戏分类还是厂商分类由右侧面板的开关决定 */
+const categories = computed(() => categoryList(categoryNav.kind))
+
+/** 分类卡片：显示与分类导航相反的一种分类，导航是游戏分类时卡片是厂商分类，反之亦然 */
+const cardCategories = computed(() =>
+  categoryList(categoryNav.kind === 'game' ? 'provider' : 'game'),
 )
 
 // ===== 热门游戏 =====
@@ -166,16 +181,17 @@ function onOpenQuickEntry(key: string) {
     :unread-notices="DEMO_UNREAD_NOTICES"
     :jackpot="DEMO_JACKPOT"
     :ranking="DEMO_RANKING"
-    :video="DEMO_VIDEO"
+    :video="video"
     :provider-logos="DEMO_PROVIDER_LOGOS"
-    :payment-methods="DEMO_PAYMENT_METHODS"
+    :payment-methods="paymentMethods"
     :socials="DEMO_SOCIALS"
     :certifications="DEMO_CERTIFICATIONS"
     :partners="DEMO_PARTNERS"
     :app-version="DEMO_APP_VERSION"
     :categories="categories"
+    :category-kind="categoryNav.kind"
     :showcase="showcase"
-    :providers="DEMO_PROVIDERS"
+    :card-categories="cardCategories"
     :game-lists="gameLists"
     @open-banner="onOpenPromotion"
     @open-promo="onOpenPromotion"
@@ -187,5 +203,6 @@ function onOpenQuickEntry(key: string) {
     @deposit="onDeposit"
     @change-language="onChangeLanguage"
     @open-quick-entry="onOpenQuickEntry"
+    @open-profile="router.push({ name: 'profile' })"
   />
 </template>

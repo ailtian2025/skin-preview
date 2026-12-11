@@ -47,7 +47,7 @@ export interface WidgetInstance extends WidgetConfig {
 }
 
 /**
- * 模块组：几个部件实例组成一个整体（如热门游戏区的标题栏、自定义卡片、厂商卡片、游戏列表），
+ * 模块组：几个部件实例组成一个整体（如热门游戏区的标题栏、自定义卡片、游戏列表），
  * 在页面中包在同一个容器里渲染，在左侧面板中整体移动、显示或隐藏；组内的部件仍可各自切换样式、调整顺序、勾选是否显示。
  */
 export interface WidgetGroup {

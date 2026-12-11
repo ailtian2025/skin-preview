@@ -21,6 +21,9 @@ const messages = {
     session: '登录状态',
     loggedIn: '已登录',
     loggedOut: '未登录',
+    categoryNav: '分类导航',
+    providerCategories: '厂商分类',
+    gameCategories: '游戏分类',
     theme: '主题',
     language: '语言',
     pageLayout: '页面布局',
@@ -47,11 +50,23 @@ const messages = {
       vip: 'VIP',
       withdraw: '提现',
     },
+    account: {
+      group: '账户与快捷入口',
+      userId: 'ID:{id}',
+      balance: '账户余额',
+    },
     jackpot: {
       title: '奖池',
     },
     categoryNav: {
       popular: '热门',
+      gameTitle: '游戏分类',
+      providerTitle: '厂商分类',
+      prev: '上一页',
+      next: '下一页',
+      slots: '老虎机',
+      fishing: '捕鱼',
+      live: '真人娱乐',
     },
     ranking: {
       title: '中奖排行',
@@ -59,6 +74,12 @@ const messages = {
       group: '排行榜',
       /** 领奖台上的名次标记 */
       mark: 'NO{rank}',
+      /** 名次列表的表头 */
+      headers: {
+        rank: '排名',
+        user: '用户',
+        amount: '奖金',
+      },
     },
     video: {
       play: '播放视频',
@@ -68,6 +89,10 @@ const messages = {
       description: '“在手机上安装 App，享受更便捷的服务和更出色的体验。”',
       android: '安卓应用',
       ios: 'iOS 应用',
+      tag: '每天都有奖励！',
+      caption: '应用下载',
+      androidName: '安卓版',
+      iosName: 'iOS 版',
     },
     games: {
       hot: '热门',
@@ -84,9 +109,6 @@ const messages = {
       fishing: '捕鱼',
       sports: '体育',
       live: '真人',
-    },
-    banners: {
-      welcomeBonus: "注册即送 R{'$'} 100，PIX 极速提现",
     },
     header: {
       pwaMessage: '下载我们的 App，赢取超级大奖！',
@@ -112,6 +134,7 @@ const messages = {
       'olive-green': '橄榄绿',
       'deep-sea-teal': '深海蓝绿',
       'supreme-green': '至尊绿',
+      'goldshine-green': '金辉绿',
     },
   },
   widgets: {
@@ -123,6 +146,7 @@ const messages = {
           2: '卡片',
           3: '描边',
           4: '通栏底色',
+          5: '纹理底色',
         },
       },
       'module-placeholder': {
@@ -136,7 +160,7 @@ const messages = {
         name: '底部导航',
         variants: {
           1: '凸起式',
-          2: '平铺式',
+          2: '插画式',
         },
       },
     },
@@ -151,12 +175,14 @@ const messages = {
         name: '顶部导航栏',
         variants: {
           1: '默认',
+          2: '居中式',
         },
       },
       'banner-carousel': {
         name: '主轮播',
         variants: {
           1: '默认',
+          2: '通栏式',
         },
       },
       'promo-grid': {
@@ -173,12 +199,20 @@ const messages = {
         name: '公告与搜索',
         variants: {
           1: '默认',
+          2: '渐变式',
+        },
+      },
+      'account-info': {
+        name: '账户信息',
+        variants: {
+          1: '默认',
         },
       },
       'quick-entry': {
         name: '快捷入口',
         variants: {
           1: '默认',
+          2: '方块式',
         },
       },
       jackpot: {
@@ -191,6 +225,7 @@ const messages = {
         name: '分类导航',
         variants: {
           1: '默认',
+          2: '横条式',
         },
       },
       'game-grid-nav': {
@@ -205,10 +240,10 @@ const messages = {
           1: '大卡 + 3 小卡',
         },
       },
-      'provider-cards': {
-        name: '厂商卡片',
+      'category-cards': {
+        name: '分类卡片',
         variants: {
-          1: '默认',
+          1: '标题式',
         },
       },
       'game-grid': {
@@ -227,18 +262,21 @@ const messages = {
         name: '排行榜前三名',
         variants: {
           1: '默认',
+          2: '方块式',
         },
       },
       'ranking-list': {
         name: '排行榜名次列表',
         variants: {
           1: '默认',
+          2: '表格式',
         },
       },
       video: {
         name: '视频',
         variants: {
           1: '默认',
+          2: '带外框',
         },
       },
       'provider-grid': {
@@ -251,12 +289,14 @@ const messages = {
         name: '下载栏',
         variants: {
           1: '默认',
+          2: '卡片式',
         },
       },
       'payment-methods': {
         name: '支付方式',
         variants: {
           1: '默认',
+          2: '横滑式',
         },
       },
       'footer-contact': {

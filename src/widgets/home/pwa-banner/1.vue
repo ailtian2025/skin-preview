@@ -125,7 +125,7 @@ const emit = defineEmits<PwaBannerEmits>()
   padding: 8px 10px;
   border: 0;
   border-radius: var(--ep-border-radius-m);
-  background: var(--ep-dynamic-primary);
+  background: var(--ep-color-pwa-banner-action-bg);
   color: var(--ep-color-text-inverse);
   cursor: pointer;
 }

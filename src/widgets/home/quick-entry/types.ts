@@ -9,6 +9,8 @@ export interface QuickEntry {
   icon: string
   /** 入口插图地址；各样式按格子位置决定插图的摆放 */
   image: string
+  /** 方形小插图地址（样式 2 在格子右下角按 42 × 42 显示）；不传时用 image */
+  thumb?: string
 }
 
 export interface QuickEntryProps {
