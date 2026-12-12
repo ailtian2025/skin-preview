@@ -407,7 +407,7 @@ function onChildLayout(layout: string) {
 .rows {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;

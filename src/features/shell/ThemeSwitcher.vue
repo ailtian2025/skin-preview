@@ -42,7 +42,7 @@ const { t } = useI18n()
 .theme-switcher {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
   padding: 8px;
   border: 1px solid var(--ep-color-border-default);
