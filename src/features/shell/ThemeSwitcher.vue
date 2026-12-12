@@ -44,7 +44,7 @@ const { t } = useI18n()
   flex-direction: column;
   gap: 8px;
   min-width: 0;
-  padding: 16px;
+  padding: 8px;
   border: 1px solid var(--ep-color-border-default);
   border-radius: 12px;
   background: var(--ep-color-background-fill-surface-raised-l1);

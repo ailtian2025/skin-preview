@@ -42,6 +42,8 @@ const messages: MessageSchema = {
     variantN: 'Style {n}',
     moveUp: 'Move up',
     moveDown: 'Move down',
+    collapse: 'Collapse',
+    groupModules: 'Modules in group',
   },
   home: {
     notice: {

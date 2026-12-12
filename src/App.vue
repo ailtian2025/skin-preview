@@ -211,26 +211,23 @@ const providerCategories = computed({
 }
 
 .side {
-  flex: 1 1 0;
   align-self: flex-start;
   position: sticky;
   top: 0;
   min-width: 0;
 }
 
+/* 左侧面板与屏幕同高：布局面板分三栏（列表 / 展开的选项 / 组内模块的选项），各自在栏内滚动 */
 .side-left .side-inner {
-  /* 控制面板不随屏幕缩放，保持固定的最大宽度 */
-  /* prettier-ignore */
-  max-width: 600PX;
-  max-height: 100vh;
-  overflow: hidden auto;
+  height: 100vh;
+  overflow: hidden;
 }
 
 /* 内边距放在内层：.side 在窄屏上宽度为 0，自身不能有 padding，否则会挤占 .page */
 .side-inner {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 /* 右侧面板分左右两栏：左栏放开关和语言，右栏放主题；两栏各自从上往下排列，高度互不影响 */
@@ -247,7 +244,7 @@ const providerCategories = computed({
 .side-column {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   min-width: 0;
 }
 

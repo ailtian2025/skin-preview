@@ -1,13 +1,17 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import PageLayoutRow from '@/features/shell/PageLayoutRow.vue'
+import PageLayoutOptions from '@/features/shell/PageLayoutOptions.vue'
 
 /**
  * 页面布局面板：切换公共部件（如底部导航）的样式；首页模块可勾选是否显示、切换样式、调整顺序。
- * 公共部件折叠显示，展开后平铺样式选项；首页模块勾选后展开样式选项，取消勾选则折叠并且不在首页显示。
- * 首页模块按分组（如顶部区、内容模块）显示，只能在组内调整顺序。
- * 部件有多种布局（如热门厂商的滑动 / 平铺）时，样式选项下面再列出布局选项。
- * 模块组（如热门游戏）显示为一行，可整体勾选、移动、切换外框样式；组内的模块缩进列在它下面，只在组内移动，取消勾选整组时收起。
+ * 面板分三栏，宽度相同、与屏幕同高、各自滚动，逐级向右展开：
+ * - 第一栏：公共部件和首页模块（按顶部区、内容模块分组）的列表，每项一行；
+ * - 第二栏：点击第一栏的行后展开它的选项（样式，有多种布局时再列出布局）；模块组展开的是外框样式和组内的模块列表；
+ * - 第三栏：点击第二栏中组内的模块后展开它的选项。
+ * 每栏同时只展开一项，再次点击该行、点栏右上角的收起按钮或按 Esc（先收最右边一栏）收起。未勾选的模块不能展开。
+ * 首页模块只能在所在分组内调整顺序，组内的模块只能在组内调整顺序。
  * 位于应用外壳（.page 之外），跟随当前主题，直接使用 --ep- 语义变量。所有修改都通过事件交给上层。
  */
 interface LayoutRow {
@@ -43,13 +47,11 @@ interface HomeGroup {
   rows: readonly HomeRow[]
 }
 
-/** 面板中的一行：首页模块或模块组按显示顺序展开成平铺的列表，组内的模块标记为 nested */
-interface HomeEntry {
+/** 第二栏展开的一项：group 为首页分组 id，公共部件为 null */
+interface OpenEntry {
+  key: string
+  group: string | null
   row: HomeRow
-  /** 在所在列表（分组或模块组）中的位置，用于编号和判断能否上移下移 */
-  index: number
-  count: number
-  nested: boolean
 }
 
 const props = defineProps<{
@@ -65,22 +67,9 @@ const emit = defineEmits<{
   toggle: [group: string, id: string, enabled: boolean]
 }>()
 
-const isGroupRow = (row: HomeRow): row is GroupRow => 'children' in row
-
-const toEntries = (rows: readonly HomeRow[], nested = false): HomeEntry[] =>
-  rows.flatMap((row, index) => [
-    { row, index, count: rows.length, nested },
-    // 取消勾选的模块组收起组内的模块
-    ...(isGroupRow(row) && row.enabled ? toEntries(row.children, true) : []),
-  ])
-
-const homeGroups = computed(() =>
-  props.home
-    .filter((group) => group.rows.length)
-    .map((group) => ({ ...group, entries: toEntries(group.rows) })),
-)
-
 const { t } = useI18n()
+
+const isGroupRow = (row: HomeRow): row is GroupRow => 'children' in row
 
 const currentLabel = (row: Pick<GroupRow, 'variant' | 'variants'>) =>
   row.variants?.find((variant) => variant.value === row.variant)?.label ?? ''
@@ -94,164 +83,305 @@ const summaryLabel = (row: HomeRow) =>
     .filter(Boolean)
     .join(' · ')
 
-const showOptions = (row: HomeRow) =>
-  row.enabled && (!!row.variants?.length || layoutsOf(row).length > 0)
+/** 有可以展开的内容：有样式 / 布局选项，或者是模块组（展开后列出组内的模块） */
+const expandable = (row: HomeRow) =>
+  !!row.variants?.length || layoutsOf(row).length > 0 || isGroupRow(row)
+/** 首页模块勾选后才能展开；公共部件没有 enabled，总是可以展开 */
+const canOpen = (row: HomeRow) => row.enabled !== false && expandable(row)
+/** 摘要只在能展开时显示，未勾选的模块不显示 */
+const rowSummary = (row: HomeRow) => (canOpen(row) ? summaryLabel(row) : '')
+
+const homeGroups = computed(() => props.home.filter((group) => group.rows.length))
+
+// ---- 逐级展开 ----
+
+const layoutKey = (id: string) => `layout:${id}`
+const homeKey = (group: string, id: string) => `home:${group}:${id}`
+const childKey = (id: string) => `child:${id}`
+
+/** 第一栏所有的行，按 key 查找；数据更新后展开的栏随之更新 */
+const entries = computed(() => {
+  const map = new Map<string, OpenEntry>()
+  for (const row of props.layout) {
+    const key = layoutKey(row.id)
+    map.set(key, { key, group: null, row })
+  }
+  for (const group of homeGroups.value) {
+    for (const row of group.rows) {
+      const key = homeKey(group.id, row.id)
+      map.set(key, { key, group: group.id, row })
+    }
+  }
+  return map
+})
+
+const openKey = ref<string | null>(null)
+const childId = ref<string | null>(null)
+
+/** 第二栏：行被取消勾选或移除后自动收起 */
+const openEntry = computed(() => {
+  const entry = openKey.value ? entries.value.get(openKey.value) : undefined
+  return entry && canOpen(entry.row) ? entry : undefined
+})
+/** 第二栏展开的是模块组时，它所在的首页分组和组本身 */
+const openGroup = computed(() => {
+  const entry = openEntry.value
+  return entry?.group != null && isGroupRow(entry.row)
+    ? { section: entry.group, row: entry.row }
+    : undefined
+})
+/** 第三栏：组内展开的模块 */
+const openChild = computed(() =>
+  openGroup.value?.row.children.find((child) => child.id === childId.value && canOpen(child)),
+)
+
+const root = ref<HTMLElement | null>(null)
+
+/** 把焦点还给某一行的箭头（按 Esc 或收起按钮收起时） */
+function focusRow(key: string) {
+  root.value?.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"] .chevron-button`)?.focus()
+}
+
+/** 用键盘展开时，把焦点移到新展开的一栏中：选中的选项，没有选项时是第一个可展开的行 */
+function focusPanel(panel: 'detail' | 'child') {
+  void nextTick(() => {
+    const element = root.value?.querySelector(`[data-panel="${panel}"]`)
+    const target =
+      element?.querySelector<HTMLElement>('.tile-radio:checked') ??
+      element?.querySelector<HTMLElement>('.tile-radio, .chevron-button:not(:disabled)')
+    target?.focus()
+  })
+}
+
+function closeDetail(restoreFocus = false) {
+  if (restoreFocus && openKey.value) focusRow(openKey.value)
+  openKey.value = null
+  childId.value = null
+}
+
+function closeChild(restoreFocus = false) {
+  if (restoreFocus && childId.value) focusRow(childKey(childId.value))
+  childId.value = null
+}
+
+/** 点击第一栏的行：在第二栏展开，已展开时收起；点击别的行直接切换过去 */
+function onOpen(key: string, keyboard: boolean) {
+  if (openEntry.value?.key === key) return closeDetail()
+  openKey.value = key
+  childId.value = null
+  if (keyboard) focusPanel('detail')
+}
+
+/** 点击第二栏中组内的模块：在第三栏展开，已展开时收起 */
+function onOpenChild(id: string, keyboard: boolean) {
+  if (openChild.value?.id === id) return closeChild()
+  childId.value = id
+  if (keyboard) focusPanel('child')
+}
+
+function onKeyDown(event: KeyboardEvent) {
+  if (event.key !== 'Escape') return
+  if (openChild.value) closeChild(true)
+  else closeDetail(true)
+}
+
+// 有展开的栏时监听 Esc
+watch(
+  () => openEntry.value !== undefined,
+  (opened) => {
+    if (opened) document.addEventListener('keydown', onKeyDown)
+    else document.removeEventListener('keydown', onKeyDown)
+  },
+)
+
+onBeforeUnmount(() => document.removeEventListener('keydown', onKeyDown))
+
+function onDetailVariant(variant: number) {
+  const entry = openEntry.value
+  if (!entry) return
+  if (entry.group === null) emit('layout-variant', entry.row.id, variant)
+  else emit('home-variant', entry.group, entry.row.id, variant)
+}
+
+function onDetailLayout(layout: string) {
+  const entry = openEntry.value
+  if (entry?.group != null) emit('home-layout', entry.group, entry.row.id, layout)
+}
+
+// 组内的模块：事件带上组所在的首页分组
+function onChildToggle(id: string, enabled: boolean) {
+  if (openGroup.value) emit('toggle', openGroup.value.section, id, enabled)
+}
+
+function onChildMove(id: string, offset: number) {
+  if (openGroup.value) emit('move', openGroup.value.section, id, offset)
+}
+
+function onChildVariant(variant: number) {
+  if (openGroup.value && openChild.value) {
+    emit('home-variant', openGroup.value.section, openChild.value.id, variant)
+  }
+}
+
+function onChildLayout(layout: string) {
+  if (openGroup.value && openChild.value) {
+    emit('home-layout', openGroup.value.section, openChild.value.id, layout)
+  }
+}
 </script>
 
 <template>
-  <section class="layout-editor">
-    <h2 class="title">{{ t('shell.pageLayout') }}</h2>
+  <div ref="root" class="layout-editor">
+    <!-- 第一栏：公共部件和首页模块 -->
+    <section class="panel panel-list">
+      <h2 class="title">{{ t('shell.pageLayout') }}</h2>
 
-    <h3 class="section-title">{{ t('shell.layoutSection') }}</h3>
-    <ul class="rows">
-      <li v-for="row in layout" :key="row.id">
-        <details class="collapse">
-          <summary class="collapse-header">
-            <span class="row-title">{{ row.title }}</span>
-            <span class="collapse-value">{{ currentLabel(row) }}</span>
-            <span class="chevron" aria-hidden="true" />
-          </summary>
-          <div class="tiles" role="radiogroup" :aria-label="row.title">
-            <label
-              v-for="variant in row.variants"
-              :key="variant.value"
-              class="tile"
-              :class="{ 'is-selected': row.variant === variant.value }"
-            >
-              <input
-                class="tile-radio"
-                type="radio"
-                :name="`layout-${row.id}`"
-                :value="variant.value"
-                :checked="row.variant === variant.value"
-                @change="emit('layout-variant', row.id, variant.value)"
-              />
-              <span class="tile-label">{{ variant.label }}</span>
-            </label>
-          </div>
-        </details>
-      </li>
-    </ul>
-
-    <h3 class="section-title">{{ t('shell.homeSection') }}</h3>
-    <template v-for="group in homeGroups" :key="group.id">
-      <h4 class="group-title">{{ group.title }}</h4>
-      <ol class="rows">
-        <li
-          v-for="{ row, index, count, nested } in group.entries"
+      <h3 class="section-title">{{ t('shell.layoutSection') }}</h3>
+      <ul class="rows">
+        <PageLayoutRow
+          v-for="row in layout"
           :key="row.id"
-          class="collapse"
-          :class="{ 'is-off': !row.enabled, 'is-group': isGroupRow(row), 'is-nested': nested }"
-        >
-          <div class="collapse-header">
-            <label class="check">
-              <input
-                class="checkbox"
-                type="checkbox"
-                :checked="row.enabled"
-                @change="
-                  emit('toggle', group.id, row.id, ($event.target as HTMLInputElement).checked)
-                "
-              />
-              <span class="index">{{ index + 1 }}</span>
-              <span class="name row-title">{{ row.title }}</span>
-            </label>
-            <span v-if="showOptions(row)" class="collapse-value">
-              {{ summaryLabel(row) }}
-            </span>
-            <div class="actions">
-              <button
-                type="button"
-                class="icon-button"
-                :title="t('shell.moveUp')"
-                :aria-label="t('shell.moveUp')"
-                :disabled="index === 0"
-                @click="emit('move', group.id, row.id, -1)"
-              >
-                ↑
-              </button>
-              <button
-                type="button"
-                class="icon-button"
-                :title="t('shell.moveDown')"
-                :aria-label="t('shell.moveDown')"
-                :disabled="index === count - 1"
-                @click="emit('move', group.id, row.id, 1)"
-              >
-                ↓
-              </button>
-            </div>
-          </div>
-          <template v-if="row.enabled">
-            <div
-              v-if="row.variants?.length"
-              class="tiles"
-              role="radiogroup"
-              :aria-label="`${row.title} · ${t('shell.variant')}`"
-            >
-              <span v-if="layoutsOf(row).length" class="tiles-caption">
-                {{ t('shell.variant') }}
-              </span>
-              <label
-                v-for="variant in row.variants"
-                :key="variant.value"
-                class="tile"
-                :class="{ 'is-selected': row.variant === variant.value }"
-              >
-                <input
-                  class="tile-radio"
-                  type="radio"
-                  :name="`home-${group.id}-${row.id}`"
-                  :value="variant.value"
-                  :checked="row.variant === variant.value"
-                  @change="emit('home-variant', group.id, row.id, variant.value)"
-                />
-                <span class="tile-label">{{ variant.label }}</span>
-              </label>
-            </div>
-            <div
-              v-if="layoutsOf(row).length"
-              class="tiles"
-              role="radiogroup"
-              :aria-label="`${row.title} · ${t('shell.widgetLayout')}`"
-            >
-              <span class="tiles-caption">{{ t('shell.widgetLayout') }}</span>
-              <label
-                v-for="layout in layoutsOf(row)"
-                :key="layout.value"
-                class="tile"
-                :class="{ 'is-selected': layoutOf(row) === layout.value }"
-              >
-                <input
-                  class="tile-radio"
-                  type="radio"
-                  :name="`home-${group.id}-${row.id}-layout`"
-                  :value="layout.value"
-                  :checked="layoutOf(row) === layout.value"
-                  @change="emit('home-layout', group.id, row.id, layout.value)"
-                />
-                <span class="tile-label">{{ layout.label }}</span>
-              </label>
-            </div>
-          </template>
-        </li>
-      </ol>
-    </template>
-    <p v-if="!homeGroups.length" class="empty">{{ t('shell.homeEmpty') }}</p>
-  </section>
+          :data-key="layoutKey(row.id)"
+          :title="row.title"
+          :summary="currentLabel(row)"
+          :expandable="expandable(row)"
+          :can-open="canOpen(row)"
+          :open="openEntry?.key === layoutKey(row.id)"
+          @open="onOpen(layoutKey(row.id), $event)"
+        />
+      </ul>
+
+      <h3 class="section-title">{{ t('shell.homeSection') }}</h3>
+      <template v-for="group in homeGroups" :key="group.id">
+        <h4 class="group-title">{{ group.title }}</h4>
+        <ol class="rows">
+          <PageLayoutRow
+            v-for="(row, index) in group.rows"
+            :key="row.id"
+            :data-key="homeKey(group.id, row.id)"
+            :title="row.title"
+            :summary="rowSummary(row)"
+            :enabled="row.enabled"
+            :index="index"
+            :count="group.rows.length"
+            :group="isGroupRow(row)"
+            :expandable="expandable(row)"
+            :can-open="canOpen(row)"
+            :open="openEntry?.key === homeKey(group.id, row.id)"
+            @open="onOpen(homeKey(group.id, row.id), $event)"
+            @toggle="emit('toggle', group.id, row.id, $event)"
+            @move="emit('move', group.id, row.id, $event)"
+          />
+        </ol>
+      </template>
+      <p v-if="!homeGroups.length" class="empty">{{ t('shell.homeEmpty') }}</p>
+    </section>
+
+    <!-- 第二栏：第一栏展开项的选项；模块组再列出组内的模块 -->
+    <Transition name="panel">
+      <PageLayoutOptions
+        v-if="openEntry"
+        class="panel-detail"
+        data-panel="detail"
+        :title="openEntry.row.title"
+        :name="`detail-${openEntry.key}`"
+        :variant="openEntry.row.variant"
+        :variants="openEntry.row.variants"
+        :layout="layoutOf(openEntry.row)"
+        :layouts="layoutsOf(openEntry.row)"
+        @variant="onDetailVariant"
+        @layout="onDetailLayout"
+        @close="closeDetail(true)"
+      >
+        <template v-if="openGroup">
+          <h4 class="group-title">{{ t('shell.groupModules') }}</h4>
+          <ol class="rows">
+            <PageLayoutRow
+              v-for="(child, index) in openGroup.row.children"
+              :key="child.id"
+              :data-key="childKey(child.id)"
+              :title="child.title"
+              :summary="rowSummary(child)"
+              :enabled="child.enabled"
+              :index="index"
+              :count="openGroup.row.children.length"
+              :expandable="expandable(child)"
+              :can-open="canOpen(child)"
+              :open="openChild?.id === child.id"
+              @open="onOpenChild(child.id, $event)"
+              @toggle="onChildToggle(child.id, $event)"
+              @move="onChildMove(child.id, $event)"
+            />
+          </ol>
+        </template>
+      </PageLayoutOptions>
+    </Transition>
+
+    <!-- 第三栏：组内展开的模块的选项 -->
+    <Transition name="panel">
+      <PageLayoutOptions
+        v-if="openChild"
+        class="panel-child"
+        data-panel="child"
+        :title="openChild.title"
+        :name="`child-${openChild.id}`"
+        :variant="openChild.variant"
+        :variants="openChild.variants"
+        :layout="openChild.layout"
+        :layouts="openChild.layouts"
+        @variant="onChildVariant"
+        @layout="onChildLayout"
+        @close="closeChild(true)"
+      />
+    </Transition>
+  </div>
 </template>
 
-<style scoped>
+<style scoped lang="less">
+/* 三栏宽度相同，高度撑满上层容器（与屏幕同高）；右边的栏收起时位置留空，其余栏宽度不变 */
 .layout-editor {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  gap: 8px;
+  height: 100%;
+  min-width: 0;
+}
+
+/* 第一栏：卡片，内容超出时在栏内滚动（第二、三栏的卡片样式在 PageLayoutOptions 中） */
+.panel {
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-width: 0;
-  padding: 16px;
+  min-height: 0;
+  overflow: hidden auto;
+  padding: 8px;
   border: 1px solid var(--ep-color-border-default);
   border-radius: 12px;
   background: var(--ep-color-background-fill-surface-raised-l1);
   color: var(--ep-color-text-default);
+}
+
+.panel-detail {
+  grid-column: 2;
+}
+
+.panel-child {
+  grid-column: 3;
+}
+
+.panel-enter-active,
+.panel-leave-active {
+  transition:
+    opacity 0.15s,
+    transform 0.15s;
+}
+
+.panel-enter-from,
+.panel-leave-to {
+  opacity: 0;
+  transform: translateX(-8px);
 }
 
 .title {
@@ -281,220 +411,6 @@ const showOptions = (row: HomeRow) =>
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-/* 公共部件：折叠项，展开后平铺样式选项 */
-.collapse {
-  border: 1px solid var(--ep-color-border-default);
-  border-radius: 8px;
-}
-
-.collapse-header {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  padding: 6px 8px;
-  list-style: none;
-  user-select: none;
-}
-
-summary.collapse-header {
-  cursor: pointer;
-}
-
-.collapse-header::-webkit-details-marker {
-  display: none;
-}
-
-.collapse-header:focus-visible {
-  outline: 2px solid var(--ep-color-text-weak);
-  outline-offset: 2px;
-  border-radius: 8px;
-}
-
-.collapse-header .row-title {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.collapse-value {
-  flex: none;
-  max-width: 50%;
-  overflow: hidden;
-  font-size: 10px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--ep-color-text-weak);
-}
-
-.chevron {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  margin: 0 2px 3px;
-  border-right: 1.5px solid var(--ep-color-text-weak);
-  border-bottom: 1.5px solid var(--ep-color-text-weak);
-  transform: rotate(45deg);
-  transition: transform 0.2s;
-}
-
-.collapse[open] .chevron {
-  margin-bottom: -3px;
-  transform: rotate(-135deg);
-}
-
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
-  gap: 4px;
-  padding: 0 8px 6px;
-}
-
-/* 部件有多种布局时，样式和布局两组选项各占一行，行首标注是哪一组 */
-.tiles-caption {
-  grid-column: 1 / -1;
-  font-size: 10px;
-  color: var(--ep-color-text-weak);
-}
-
-.tile {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  padding: 3px 6px;
-  border: 1px solid var(--ep-color-border-default);
-  border-radius: 5px;
-  font-size: 11px;
-  text-align: center;
-  cursor: pointer;
-  transition:
-    border-color 0.2s,
-    background-color 0.2s,
-    color 0.2s;
-}
-
-.tile:hover {
-  border-color: var(--ep-color-text-weak);
-}
-
-/* 选中：副色系整块填充，与右侧面板的选中色一致（外壳选中态约定见 AGENTS.md「主题作用范围」） */
-.tile.is-selected {
-  border-color: var(--ep-secondary-secondary-500);
-  background: var(--ep-secondary-secondary-500);
-  color: var(--ep-color-text-inverse);
-  font-weight: 600;
-}
-
-.tile:has(.tile-radio:focus-visible) {
-  outline: 2px solid var(--ep-color-text-weak);
-  outline-offset: 2px;
-}
-
-/* 单选框只用于键盘和读屏，视觉上由整块表示选中 */
-.tile-radio {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.tile-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* 首页模块：勾选后展开样式选项，未勾选时灰显 */
-.check {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  cursor: pointer;
-}
-
-.checkbox {
-  flex: none;
-  margin: 0;
-  accent-color: var(--ep-color-text-default);
-}
-
-/* 模块组：组名加粗；组内的模块缩进，左侧竖线表示归属 */
-.collapse.is-group .row-title {
-  font-weight: 600;
-}
-
-.collapse.is-nested {
-  margin-left: 14px;
-  border-left-width: 3px;
-}
-
-/* 未勾选：整项变暗；悬停或聚焦时稍微提亮，提示仍可操作 */
-.collapse.is-off {
-  background: var(--ep-color-background-fill-surface-lowered);
-  opacity: 0.5;
-  transition: opacity 0.2s;
-}
-
-.collapse.is-off:hover,
-.collapse.is-off:focus-within {
-  opacity: 0.8;
-}
-
-.index {
-  flex: none;
-  width: 14px;
-  font-size: 10px;
-  text-align: center;
-  color: var(--ep-color-text-weak);
-}
-
-.name {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.row-title {
-  overflow: hidden;
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.actions {
-  display: flex;
-  flex: none;
-  gap: 2px;
-}
-
-.icon-button {
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  border: 1px solid var(--ep-color-border-default);
-  border-radius: 5px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 10px;
-  line-height: 1;
-  cursor: pointer;
-  transition: border-color 0.2s;
-}
-
-.icon-button:hover:not(:disabled) {
-  border-color: var(--ep-color-text-weak);
-}
-
-.icon-button:disabled {
-  opacity: 0.35;
-  cursor: default;
 }
 
 .empty {

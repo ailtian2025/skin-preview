@@ -43,6 +43,8 @@ const messages = {
     variantN: '样式 {n}',
     moveUp: '上移',
     moveDown: '下移',
+    collapse: '收起',
+    groupModules: '组内模块',
   },
   home: {
     notice: {
