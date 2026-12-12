@@ -240,6 +240,7 @@ const messages = {
         name: '自定义卡片',
         variants: {
           1: '默认',
+          2: '图片式',
         },
         layouts: {
           '1-3': '1 大 + 3 小',
@@ -251,6 +252,7 @@ const messages = {
         name: '热门厂商',
         variants: {
           1: '默认',
+          2: '封面式',
         },
         layouts: {
           scroll: '滑动',

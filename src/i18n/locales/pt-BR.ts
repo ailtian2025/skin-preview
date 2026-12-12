@@ -240,6 +240,7 @@ const messages: MessageSchema = {
         name: 'Cartões personalizados',
         variants: {
           1: 'Padrão',
+          2: 'Fotográfico',
         },
         layouts: {
           '1-3': '1 grande + 3 pequenos',
@@ -251,6 +252,7 @@ const messages: MessageSchema = {
         name: 'Provedores em alta',
         variants: {
           1: 'Padrão',
+          2: 'Capa',
         },
         layouts: {
           scroll: 'Rolagem',

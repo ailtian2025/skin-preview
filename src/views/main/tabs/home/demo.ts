@@ -83,6 +83,16 @@ import sportsIcon from '@/assets/demo/showcase/sports.webp'
 import liveIcon from '@/assets/demo/showcase/live.webp'
 import slotIcon from '@/assets/demo/showcase/slot.webp'
 import slotImage from '@/assets/demo/showcase/slot-art.webp'
+import showcaseCardsArt from '@/assets/demo/showcase/art-cards.webp'
+import showcaseSlotArt from '@/assets/demo/showcase/art-slot.webp'
+import showcaseLiveArt from '@/assets/demo/showcase/art-live.webp'
+import showcaseFishingArt from '@/assets/demo/showcase/art-fishing.webp'
+import showcaseSportsArt from '@/assets/demo/showcase/art-sports.webp'
+import cardsBackdrop from '@/assets/demo/showcase/backdrop-cards.webp'
+import slotBackdrop from '@/assets/demo/showcase/backdrop-slot.webp'
+import liveBackdrop from '@/assets/demo/showcase/backdrop-live.webp'
+import fishingBackdrop from '@/assets/demo/showcase/backdrop-fishing.webp'
+import sportsBackdrop from '@/assets/demo/showcase/backdrop-sports.webp'
 import stripPg from '@/assets/demo/providers/strip-pg.webp'
 import stripPgLogo from '@/assets/demo/providers/strip-pg-logo.svg'
 import stripTada from '@/assets/demo/providers/strip-tada.webp'
@@ -99,6 +109,12 @@ import jdbCard from '@/assets/demo/providers/jdb.webp'
 import jdbLogo from '@/assets/demo/providers/jdb-logo.svg'
 import pgTile from '@/assets/demo/providers/tile-pg.webp'
 import inoutTile from '@/assets/demo/providers/tile-inout.webp'
+import pgCover from '@/assets/demo/providers/cover-pg.webp'
+import inoutCover from '@/assets/demo/providers/cover-inout.webp'
+import cpCover from '@/assets/demo/providers/cover-cp.webp'
+import pgMono from '@/assets/demo/providers/mono-pg.svg'
+import inoutMono from '@/assets/demo/providers/mono-inout.svg'
+import cpMono from '@/assets/demo/providers/mono-cp.svg'
 import stripPopular from '@/assets/demo/categories/strip-popular.webp'
 
 export interface DemoPromo {
@@ -314,32 +330,67 @@ export const DEMO_SHOWCASE = {
     label: 'home.showcase.cards',
     amount: { amount: 38_000, currency: 'BRL' },
     image: cardsGameImage,
+    art: showcaseCardsArt,
+    backdrop: cardsBackdrop,
   },
+  // icon / image 用于样式 1；art / backdrop 用于样式 2（取自金辉绿设计稿「_自定义卡片」）
   items: [
-    { key: 'fishing', label: 'home.showcase.fishing', icon: fishingIcon },
-    { key: 'sports', label: 'home.showcase.sports', icon: sportsIcon },
-    { key: 'live', label: 'home.showcase.live', icon: liveIcon },
-    // 1-4 布局的第 4 张小卡、2-3 布局的中卡（中卡右侧用 image）
-    { key: 'slot', label: 'home.showcase.slot', icon: slotIcon, image: slotImage },
+    {
+      key: 'fishing',
+      label: 'home.showcase.fishing',
+      icon: fishingIcon,
+      art: showcaseFishingArt,
+      backdrop: fishingBackdrop,
+    },
+    {
+      key: 'sports',
+      label: 'home.showcase.sports',
+      icon: sportsIcon,
+      art: showcaseSportsArt,
+      backdrop: sportsBackdrop,
+    },
+    { key: 'live', label: 'home.showcase.live', icon: liveIcon, art: showcaseLiveArt, backdrop: liveBackdrop },
+    // 1-4 布局的第 4 张小卡、2-3 布局的中卡（样式 1 的中卡右侧用 image）
+    {
+      key: 'slot',
+      label: 'home.showcase.slot',
+      icon: slotIcon,
+      image: slotImage,
+      art: showcaseSlotArt,
+      backdrop: slotBackdrop,
+    },
   ],
 } as const
 
 /**
  * 热门区的热门厂商卡片：待接入厂商接口。名称是专有名词，原样显示；games 为厂商的游戏数。
- * 卡片背景图按布局各一张（image 为滑动布局的竖图，tileImage 为平铺布局的横图），底色和渐变已合在图里；
+ * 样式 1：卡片背景图按布局各一张（image 为滑动布局的竖图，tileImage 为平铺布局的横图），底色和渐变已合在图里；
  * 背景图和标志取自橄榄绿设计稿「_热门厂商卡片展示」。平铺布局只显示前两个厂商，所以只有 PG、INout 有横图。
+ * 样式 2：cover 为封面插画、monoLogo 为白色单色标志，取自金辉绿设计稿「_热门厂商卡片展示」；
+ * 设计稿里没有 JDB，它的样式 2 用 image 和 logo 代替。
  */
 export const DEMO_PROVIDERS = [
-  { key: 'pg', name: 'PG Games', image: pgCard, tileImage: pgTile, logo: pgLogo, games: 120 },
+  {
+    key: 'pg',
+    name: 'PG Games',
+    image: pgCard,
+    tileImage: pgTile,
+    cover: pgCover,
+    logo: pgLogo,
+    monoLogo: pgMono,
+    games: 120,
+  },
   {
     key: 'inout',
     name: 'INout Games',
     image: inoutCard,
     tileImage: inoutTile,
+    cover: inoutCover,
     logo: inoutLogo,
+    monoLogo: inoutMono,
     games: 120,
   },
-  { key: 'cp', name: 'CP Games', image: cpCard, logo: cpLogo, games: 120 },
+  { key: 'cp', name: 'CP Games', image: cpCard, cover: cpCover, logo: cpLogo, monoLogo: cpMono, games: 120 },
   { key: 'jdb', name: 'JDB Games', image: jdbCard, logo: jdbLogo, games: 120 },
 ] as const
 

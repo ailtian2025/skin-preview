@@ -4,7 +4,7 @@
  * 每个样式都支持的布局，第一项是默认布局；左侧布局面板按它列出布局选项，配置项的 layout 原样传给部件。
  * 布局名与设计稿「_自定义卡片」的变体名一致：
  * - 1-3：左侧大卡，右侧竖排 3 张小卡（items 的前 3 个）
- * - 1-4：顶部横幅大卡，下方 2 × 2 共 4 张小卡（items 的前 4 个），小卡带箭头
+ * - 1-4：顶部横幅大卡，下方 2 × 2 共 4 张小卡（items 的前 4 个）
  * - 2-3：上排大卡和中卡并排，下排 3 张小卡；items 的前 3 个是小卡，第 4 个显示为中卡
  */
 export const LAYOUTS = ['1-3', '1-4', '2-3'] as const
@@ -20,6 +20,10 @@ export interface CustomCardsPrimary {
   amount?: string
   /** 插图地址 */
   image: string
+  /** 样式 2 的插图（透明底）；不传时用 image */
+  art?: string
+  /** 样式 2 的背景图，显示时做模糊处理；不传时只显示表面底色 */
+  backdrop?: string
 }
 
 export interface CustomCardsItem {
@@ -31,6 +35,10 @@ export interface CustomCardsItem {
   icon: string
   /** 显示为中卡时右侧的插图地址（2-3 布局的第 4 个）；不传时用 icon */
   image?: string
+  /** 样式 2 的插图（透明底）；不传时中卡用 image、小卡用 icon */
+  art?: string
+  /** 样式 2 的背景图，显示时做模糊处理；不传时只显示表面底色 */
+  backdrop?: string
 }
 
 export interface CustomCardsProps {

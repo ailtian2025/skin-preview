@@ -17,6 +17,7 @@ import type {
 import type {
   CustomCardsEmits,
   CustomCardsItem,
+  CustomCardsPrimary,
   CustomCardsProps,
 } from '@/widgets/home/custom-cards/types'
 import type { GameCover, GameGridEmits, GameGridProps } from '@/widgets/home/game-grid/types'
@@ -126,7 +127,7 @@ const props = defineProps<{
   categoryKind: 'game' | 'provider'
   /** 自定义卡片：主卡片和小卡片，名称已翻译 */
   showcase: {
-    primary: { key: string; label: string; amount?: Money; image: string }
+    primary: Omit<CustomCardsPrimary, 'amount'> & { amount?: Money }
     items: readonly CustomCardsItem[]
   }
   /** 热门厂商卡片：games 为厂商的游戏数，显示为「120+」；点击发出 open-provider */

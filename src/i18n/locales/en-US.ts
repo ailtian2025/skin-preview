@@ -240,6 +240,7 @@ const messages: MessageSchema = {
         name: 'Custom cards',
         variants: {
           1: 'Default',
+          2: 'Photo',
         },
         layouts: {
           '1-3': '1 large + 3 small',
@@ -251,6 +252,7 @@ const messages: MessageSchema = {
         name: 'Hot providers',
         variants: {
           1: 'Default',
+          2: 'Cover',
         },
         layouts: {
           scroll: 'Scroll',

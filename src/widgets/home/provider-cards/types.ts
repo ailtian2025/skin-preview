@@ -2,8 +2,8 @@
 
 /**
  * 每个样式都支持的布局，第一项是默认布局；左侧布局面板按它列出布局选项，配置项的 layout 原样传给部件。
- * - scroll：滑动，一行竖卡（102 × 110），超出宽度时左右滑动
- * - tile：平铺，一行两张横卡（178 × 80），只显示列表的前两个；名称在右上，标志和数量在下方
+ * - scroll：滑动，一行卡片，超出宽度时左右滑动
+ * - tile：平铺，一行两张卡片平分宽度，只显示列表的前两个
  */
 export const LAYOUTS = ['scroll', 'tile'] as const
 
@@ -18,8 +18,12 @@ export interface ProviderCard {
   image: string
   /** 平铺布局的卡片背景图地址（横图，含底色、左侧插画和底部渐变）；不传时用 image 铺满 */
   tileImage?: string
+  /** 样式 2 的封面插画（横图，不含渐变和标志），滑动、平铺共用；不传时用 image */
+  cover?: string
   /** 厂商标志地址 */
   logo: string
+  /** 白色单色标志，样式 2 显示在封面底部居中；不传时用 logo */
+  monoLogo?: string
   /** 数量（如游戏数），已格式化；不传不显示 */
   count?: string
 }
