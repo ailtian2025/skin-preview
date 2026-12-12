@@ -85,7 +85,7 @@ function onPlay() {
 
 .player {
   object-fit: contain;
-  background: var(--ep-color-video-overlay);
+  background: var(--ep-neutral-black-black-60);
 }
 
 .cover {
@@ -100,7 +100,7 @@ function onPlay() {
 .cover::after {
   position: absolute;
   inset: 0;
-  background: var(--ep-color-video-overlay);
+  background: var(--ep-neutral-black-black-60);
   content: '';
 }
 

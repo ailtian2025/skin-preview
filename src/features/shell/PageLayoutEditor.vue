@@ -8,7 +8,7 @@ import { useI18n } from 'vue-i18n'
  * 首页模块按分组（如顶部区、内容模块）显示，只能在组内调整顺序。
  * 部件有多种布局（如热门厂商的滑动 / 平铺）时，样式选项下面再列出布局选项。
  * 模块组（如热门游戏）显示为一行，可整体勾选、移动、切换外框样式；组内的模块缩进列在它下面，只在组内移动，取消勾选整组时收起。
- * 位于应用外壳（.page 之外），面板本身使用 --app-shell-* 变量。所有修改都通过事件交给上层。
+ * 位于应用外壳（.page 之外），跟随当前主题，直接使用 --ep- 语义变量。所有修改都通过事件交给上层。
  */
 interface LayoutRow {
   /** 公共部件为配置中的位置名（如 tabBar），首页模块为模块 id */
@@ -248,17 +248,17 @@ const showOptions = (row: HomeRow) =>
   gap: 10px;
   min-width: 0;
   padding: 16px;
-  border: 1px solid var(--app-shell-border);
+  border: 1px solid var(--ep-color-border-default);
   border-radius: 12px;
-  background: var(--app-shell-surface);
-  color: var(--app-shell-text);
+  background: var(--ep-color-background-fill-surface-raised-l1);
+  color: var(--ep-color-text-default);
 }
 
 .title {
   margin: 0 0 2px;
   font-size: 11px;
   font-weight: normal;
-  color: var(--app-shell-text-weak);
+  color: var(--ep-color-text-weak);
 }
 
 .section-title {
@@ -271,7 +271,7 @@ const showOptions = (row: HomeRow) =>
   margin: 2px 0 -4px;
   font-size: 11px;
   font-weight: normal;
-  color: var(--app-shell-text-weak);
+  color: var(--ep-color-text-weak);
 }
 
 .rows {
@@ -285,7 +285,7 @@ const showOptions = (row: HomeRow) =>
 
 /* 公共部件：折叠项，展开后平铺样式选项 */
 .collapse {
-  border: 1px solid var(--app-shell-border);
+  border: 1px solid var(--ep-color-border-default);
   border-radius: 8px;
 }
 
@@ -308,7 +308,7 @@ summary.collapse-header {
 }
 
 .collapse-header:focus-visible {
-  outline: 2px solid var(--app-shell-text-weak);
+  outline: 2px solid var(--ep-color-text-weak);
   outline-offset: 2px;
   border-radius: 8px;
 }
@@ -325,7 +325,7 @@ summary.collapse-header {
   font-size: 10px;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--app-shell-text-weak);
+  color: var(--ep-color-text-weak);
 }
 
 .chevron {
@@ -333,8 +333,8 @@ summary.collapse-header {
   width: 7px;
   height: 7px;
   margin: 0 2px 3px;
-  border-right: 1.5px solid var(--app-shell-text-weak);
-  border-bottom: 1.5px solid var(--app-shell-text-weak);
+  border-right: 1.5px solid var(--ep-color-text-weak);
+  border-bottom: 1.5px solid var(--ep-color-text-weak);
   transform: rotate(45deg);
   transition: transform 0.2s;
 }
@@ -355,7 +355,7 @@ summary.collapse-header {
 .tiles-caption {
   grid-column: 1 / -1;
   font-size: 10px;
-  color: var(--app-shell-text-weak);
+  color: var(--ep-color-text-weak);
 }
 
 .tile {
@@ -365,28 +365,31 @@ summary.collapse-header {
   justify-content: center;
   min-width: 0;
   padding: 3px 6px;
-  border: 1px solid var(--app-shell-border);
+  border: 1px solid var(--ep-color-border-default);
   border-radius: 5px;
   font-size: 11px;
   text-align: center;
   cursor: pointer;
   transition:
     border-color 0.2s,
-    background-color 0.2s;
+    background-color 0.2s,
+    color 0.2s;
 }
 
 .tile:hover {
-  border-color: var(--app-shell-text-weak);
+  border-color: var(--ep-color-text-weak);
 }
 
+/* 选中：副色系整块填充，与右侧面板的选中色一致（外壳选中态约定见 AGENTS.md「主题作用范围」） */
 .tile.is-selected {
-  border-color: var(--app-shell-text);
-  background: var(--app-shell-background);
+  border-color: var(--ep-secondary-secondary-500);
+  background: var(--ep-secondary-secondary-500);
+  color: var(--ep-color-text-inverse);
   font-weight: 600;
 }
 
 .tile:has(.tile-radio:focus-visible) {
-  outline: 2px solid var(--app-shell-text-weak);
+  outline: 2px solid var(--ep-color-text-weak);
   outline-offset: 2px;
 }
 
@@ -419,7 +422,7 @@ summary.collapse-header {
 .checkbox {
   flex: none;
   margin: 0;
-  accent-color: var(--app-shell-text);
+  accent-color: var(--ep-color-text-default);
 }
 
 /* 模块组：组名加粗；组内的模块缩进，左侧竖线表示归属 */
@@ -434,7 +437,7 @@ summary.collapse-header {
 
 /* 未勾选：整项变暗；悬停或聚焦时稍微提亮，提示仍可操作 */
 .collapse.is-off {
-  background: var(--app-shell-background);
+  background: var(--ep-color-background-fill-surface-lowered);
   opacity: 0.5;
   transition: opacity 0.2s;
 }
@@ -449,7 +452,7 @@ summary.collapse-header {
   width: 14px;
   font-size: 10px;
   text-align: center;
-  color: var(--app-shell-text-weak);
+  color: var(--ep-color-text-weak);
 }
 
 .name {
@@ -474,7 +477,7 @@ summary.collapse-header {
   width: 20px;
   height: 20px;
   padding: 0;
-  border: 1px solid var(--app-shell-border);
+  border: 1px solid var(--ep-color-border-default);
   border-radius: 5px;
   background: transparent;
   color: inherit;
@@ -486,7 +489,7 @@ summary.collapse-header {
 }
 
 .icon-button:hover:not(:disabled) {
-  border-color: var(--app-shell-text-weak);
+  border-color: var(--ep-color-text-weak);
 }
 
 .icon-button:disabled {
@@ -497,6 +500,6 @@ summary.collapse-header {
 .empty {
   margin: 0;
   font-size: 12px;
-  color: var(--app-shell-text-weak);
+  color: var(--ep-color-text-weak);
 }
 </style>

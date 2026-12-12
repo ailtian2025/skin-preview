@@ -4,7 +4,7 @@ import { useId } from 'vue'
 /**
  * 开关面板：标题 + 一个开关，右侧开关打开 / 关闭时显示对应的说明文字。
  * 用于预览部件在两种状态下的视图，如登录状态（已登录 / 未登录）、分类导航（厂商分类 / 游戏分类）。
- * 位于应用外壳（.page 之外），使用 --app-shell-* 变量。
+ * 位于应用外壳（.page 之外），跟随当前主题，直接使用 --ep- 语义变量。
  */
 defineProps<{
   /** 面板标题 */
@@ -43,16 +43,16 @@ const titleId = useId()
   gap: 8px;
   min-width: 0;
   padding: 16px;
-  border: 1px solid var(--app-shell-border);
+  border: 1px solid var(--ep-color-border-default);
   border-radius: 12px;
-  background: var(--app-shell-surface);
-  color: var(--app-shell-text);
+  background: var(--ep-color-background-fill-surface-raised-l1);
+  color: var(--ep-color-text-default);
 }
 
 .title {
   margin-bottom: 4px;
   font-size: 11px;
-  color: var(--app-shell-text-weak);
+  color: var(--ep-color-text-weak);
 }
 
 .option {
@@ -61,7 +61,7 @@ const titleId = useId()
   justify-content: space-between;
   gap: 10px;
   padding: 8px 10px;
-  border: 1px solid var(--app-shell-border);
+  border: 1px solid var(--ep-color-border-default);
   border-radius: 8px;
   font-size: 13px;
   cursor: pointer;
@@ -69,7 +69,7 @@ const titleId = useId()
 }
 
 .option:hover {
-  border-color: var(--app-shell-text-weak);
+  border-color: var(--ep-color-text-weak);
 }
 
 .label {
@@ -78,7 +78,7 @@ const titleId = useId()
   white-space: nowrap;
 }
 
-/* 开关：轨道 + 圆点，选中时轨道变深、圆点移到右侧 */
+/* 开关：副色系（见 AGENTS.md「主题作用范围」）。轨道关闭时为副色 40% 透明，打开时为副色（与左侧面板选中项一致），白色圆点移到右侧 */
 .switch {
   position: relative;
   flex: none;
@@ -86,7 +86,7 @@ const titleId = useId()
   height: 20px;
   margin: 0;
   border-radius: 10px;
-  background: var(--app-shell-border);
+  background: var(--ep-secondary-secondary-opacity);
   cursor: pointer;
   appearance: none;
   transition: background-color 0.2s;
@@ -99,14 +99,14 @@ const titleId = useId()
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--app-shell-surface);
-  box-shadow: 0 1px 2px var(--app-shell-border);
+  background: var(--ep-neutral-white-white-100);
+  box-shadow: 0 1px 2px var(--ep-neutral-black-black-20);
   content: '';
   transition: transform 0.2s;
 }
 
 .switch:checked {
-  background: var(--app-shell-text);
+  background: var(--ep-secondary-secondary-500);
 }
 
 .switch:checked::before {
@@ -114,7 +114,7 @@ const titleId = useId()
 }
 
 .switch:focus-visible {
-  outline: 2px solid var(--app-shell-text-weak);
+  outline: 2px solid var(--ep-color-text-weak);
   outline-offset: 2px;
 }
 

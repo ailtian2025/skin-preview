@@ -24,7 +24,11 @@ const messages = {
     categoryNav: '分类导航',
     providerCategories: '厂商分类',
     gameCategories: '游戏分类',
-    theme: '主题',
+    themeSchemes: {
+      dark: '暗色主题',
+      light: '亮色主题',
+    },
+    themeEmpty: '暂无',
     language: '语言',
     pageLayout: '页面布局',
     layoutSection: '公共部件',
@@ -134,9 +138,8 @@ const messages = {
   theme: {
     names: {
       'olive-green': '橄榄绿',
-      'deep-sea-teal': '深海蓝绿',
-      'supreme-green': '至尊绿',
       'goldshine-green': '金辉绿',
+      'lime-green': '青柠绿',
     },
   },
   widgets: {

@@ -68,8 +68,8 @@ const tiles = computed(() => props.entries.slice(0, 4))
   inset: 0;
   border-radius: inherit;
   box-shadow:
-    inset 0 -4px 0 var(--ep-color-quick-entry-tile-shadow),
-    inset 0 1px 0 var(--ep-color-quick-entry-tile-highlight);
+    inset 0 -4px 0 var(--ep-neutral-black-black-20),
+    inset 0 1px 0 var(--ep-neutral-white-white-10);
   content: '';
   pointer-events: none;
 }

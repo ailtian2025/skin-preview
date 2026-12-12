@@ -103,7 +103,7 @@ defineProps<JackpotProps>()
   padding: 0 4px;
   border-radius: 5px;
   background: var(--ep-color-icon-default);
-  color: var(--ep-color-jackpot-currency-text);
+  color: var(--ep-neutral-black-black-80);
   font-size: var(--ep-font-size-l);
   font-weight: var(--ep-font-weight-bold);
   line-height: 1.5;

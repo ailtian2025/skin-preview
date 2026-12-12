@@ -81,17 +81,17 @@ const tabs = computed(() => [
   box-sizing: border-box;
   width: 34px;
   height: 34px;
-  border: 1px solid var(--ep-color-tab-bar-active-border);
+  border: 1px solid var(--ep-color-border-selected);
   border-radius: var(--ep-border-radius-s);
   background:
     radial-gradient(
       circle 33.5px at 50% 106%,
-      var(--ep-color-tab-bar-active-glow-start),
-      var(--ep-color-tab-bar-active-glow-end)
+      var(--ep-color-background-fill-glow-primary-opacity-100),
+      var(--ep-neutral-transparent)
     ),
     var(--ep-color-background-fill-surface-raised-l2);
   background-origin: border-box;
-  box-shadow: 0 4px 7.8px var(--ep-color-tab-bar-active-shadow);
+  box-shadow: 0 4px 7.8px var(--ep-neutral-black-black-20);
   transform: translateX(-50%);
 }
 

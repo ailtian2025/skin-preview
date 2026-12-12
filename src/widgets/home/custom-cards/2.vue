@@ -180,7 +180,7 @@ const mediumCard = computed(() => (props.layout === '2-3' ? props.items[3] : und
 }
 
 .amount {
-  color: var(--ep-color-custom-cards-amount);
+  color: var(--ep-color-text-highlight);
   font-size: var(--ep-font-size-s);
   font-weight: var(--ep-font-weight-regular);
 }

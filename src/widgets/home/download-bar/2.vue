@@ -63,7 +63,7 @@ const calendarMask = `url("${calendar}")`
   isolation: isolate;
   border-radius: var(--ep-border-radius-surface-large);
   background: var(--ep-color-background-fill-surface-raised-l1);
-  box-shadow: 0 -1px 0 0 var(--ep-color-download-bar-card-highlight);
+  box-shadow: 0 -1px 0 0 var(--ep-neutral-white-white-20);
 }
 
 .art {
@@ -85,7 +85,7 @@ const calendarMask = `url("${calendar}")`
   max-width: calc(100% - 32px);
   padding: 2px 5px;
   border-radius: var(--ep-border-radius-xs);
-  background: var(--ep-color-download-bar-tag-bg);
+  background: var(--ep-color-background-fill-glow-primary-opacity-40);
   color: var(--ep-color-icon-brand-secondary);
 }
 
@@ -176,7 +176,7 @@ const calendarMask = `url("${calendar}")`
   background: linear-gradient(
     90deg,
     transparent,
-    var(--ep-color-download-bar-button-glow),
+    var(--ep-color-background-fill-glow-primary-opacity-100),
     transparent
   );
   content: '';

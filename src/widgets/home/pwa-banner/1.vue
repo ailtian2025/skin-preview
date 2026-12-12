@@ -84,7 +84,7 @@ const emit = defineEmits<PwaBannerEmits>()
   width: 38px;
   height: 38px;
   border-radius: 8.84px;
-  background: var(--ep-color-background-fill-app-icon);
+  background: var(--ep-neutral-white-white-100);
 }
 
 .app-icon-image {
@@ -125,7 +125,7 @@ const emit = defineEmits<PwaBannerEmits>()
   padding: 8px 10px;
   border: 0;
   border-radius: var(--ep-border-radius-m);
-  background: var(--ep-color-pwa-banner-action-bg);
+  background: var(--ep-dynamic-tertiary);
   color: var(--ep-color-text-inverse);
   cursor: pointer;
 }

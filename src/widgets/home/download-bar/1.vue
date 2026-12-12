@@ -74,8 +74,8 @@ const emit = defineEmits<DownloadBarEmits>()
   overflow: hidden;
   background: linear-gradient(
     0deg,
-    var(--ep-color-download-bar-panel-start),
-    var(--ep-color-download-bar-panel-end)
+    var(--ep-color-background-fill-active-primary),
+    var(--ep-neutral-transparent)
   );
 }
 
@@ -89,8 +89,8 @@ const emit = defineEmits<DownloadBarEmits>()
   border-radius: var(--ep-border-radius-infinity);
   background: linear-gradient(
     270deg,
-    var(--ep-color-download-bar-ribbon-start),
-    var(--ep-color-download-bar-ribbon-end)
+    var(--ep-color-background-fill-glow-primary-opacity-100),
+    var(--ep-neutral-transparent)
   );
 }
 

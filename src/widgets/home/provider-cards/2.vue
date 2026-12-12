@@ -135,7 +135,7 @@ const cards = computed(() =>
   background: linear-gradient(
     180deg,
     transparent 3%,
-    var(--ep-color-provider-cards-mask) 92%
+    var(--ep-neutral-black-black-80) 92%
   );
 }
 

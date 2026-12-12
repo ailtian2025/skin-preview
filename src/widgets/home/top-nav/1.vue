@@ -126,7 +126,7 @@ button {
         var(--ep-color-background-fill-body-default)
       )
       padding-box,
-    linear-gradient(180deg, var(--ep-color-border-brand-light), transparent 81%) border-box;
+    linear-gradient(180deg, var(--ep-color-border-selected), transparent 81%) border-box;
   color: var(--ep-color-icon-brand-primary);
 }
 
@@ -170,7 +170,7 @@ button {
 .brand-name {
   font-size: 15px;
   line-height: 15px;
-  color: var(--ep-color-text-logo);
+  color: var(--ep-color-text-selected);
 }
 
 .brand-tagline {
@@ -239,8 +239,8 @@ button {
   position: relative;
   background: linear-gradient(
     183deg,
-    var(--ep-color-badge-bonus-text-start) 46%,
-    var(--ep-color-badge-bonus-text-end) 81%
+    var(--ep-color-text-highlight) 46%,
+    var(--ep-color-text-warning) 81%
   );
   background-clip: text;
   -webkit-background-clip: text;
@@ -302,7 +302,7 @@ button {
   justify-content: center;
   width: 34px;
   height: 34px;
-  border: 1px solid var(--ep-color-border-brand-light);
+  border: 1px solid var(--ep-color-border-selected);
   border-radius: var(--ep-border-radius-m);
   background: var(--ep-color-background-fill-body-default);
   color: var(--ep-color-icon-default);

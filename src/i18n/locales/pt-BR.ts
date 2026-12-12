@@ -23,7 +23,11 @@ const messages: MessageSchema = {
     categoryNav: 'Navegação por categorias',
     providerCategories: 'Categorias de provedores',
     gameCategories: 'Categorias de jogos',
-    theme: 'Tema',
+    themeSchemes: {
+      dark: 'Temas escuros',
+      light: 'Temas claros',
+    },
+    themeEmpty: 'Nenhum ainda',
     language: 'Idioma',
     pageLayout: 'Layout da página',
     layoutSection: 'Componentes comuns',
@@ -134,9 +138,8 @@ const messages: MessageSchema = {
   theme: {
     names: {
       'olive-green': 'Verde Oliva',
-      'deep-sea-teal': 'Verde-azulado Profundo',
-      'supreme-green': 'Verde Supremo',
       'goldshine-green': 'Verde Dourado',
+      'lime-green': 'Verde Limão',
     },
   },
   widgets: {

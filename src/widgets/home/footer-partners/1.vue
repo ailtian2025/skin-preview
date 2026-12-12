@@ -37,7 +37,7 @@ defineProps<FooterPartnersProps>()
   height: 52px;
   margin: 0;
   padding: 0 12px;
-  border: 1px dashed var(--ep-color-footer-partners-border);
+  border: 1px dashed var(--ep-color-border-selected);
   border-radius: var(--ep-border-radius-m);
   list-style: none;
 }

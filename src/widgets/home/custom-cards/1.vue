@@ -153,8 +153,8 @@ button:focus-visible {
 .primary {
   background: linear-gradient(
     180deg,
-    var(--ep-color-custom-cards-primary-start),
-    var(--ep-color-custom-cards-primary-end)
+    var(--ep-color-background-fill-gradients-tertiary-a),
+    var(--ep-color-background-fill-gradients-tertiary-b)
   );
 }
 
@@ -174,8 +174,8 @@ button:focus-visible {
   padding: 0 7px;
   overflow: hidden;
   border-radius: var(--ep-border-radius-s);
-  background: var(--ep-color-custom-cards-chip-bg);
-  color: var(--ep-color-custom-cards-chip-text);
+  background: var(--ep-neutral-white-white-100);
+  color: var(--ep-color-text-selected);
   font-size: var(--ep-font-size-xl);
   font-weight: var(--ep-font-weight-bold);
   line-height: 1;
@@ -289,7 +289,7 @@ button:focus-visible {
 
 /* ===== 小卡、中卡 ===== */
 .item {
-  background: var(--ep-color-custom-cards-item-bg);
+  background: var(--ep-color-background-fill-surface-raised-l1);
 }
 
 /* 叠加模式的波浪纹理，按卡片尺寸切图 */

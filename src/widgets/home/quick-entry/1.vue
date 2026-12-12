@@ -126,8 +126,8 @@ const cards = computed(() =>
   grid-column: 1;
   background: linear-gradient(
     90deg,
-    var(--ep-color-quick-entry-card-1-start),
-    var(--ep-color-quick-entry-card-1-end)
+    var(--ep-color-background-fill-surface-lowered),
+    var(--ep-color-background-fill-surface-raised-l2)
   );
 }
 
@@ -147,8 +147,8 @@ const cards = computed(() =>
   inset: 0;
   background: linear-gradient(
     197.73deg,
-    var(--ep-color-quick-entry-band-start) 33.12px,
-    var(--ep-color-quick-entry-band-strong-end) 159.72px,
+    var(--ep-neutral-transparent) 33.12px,
+    var(--ep-color-background-fill-glow-primary-opacity-40) 159.72px,
     transparent 160.5px
   );
 }
@@ -162,7 +162,7 @@ const cards = computed(() =>
   mask-image: linear-gradient(
     197.73deg,
     transparent 33.12px,
-    var(--ep-color-quick-entry-band-strong-end) 159.72px,
+    var(--ep-color-background-fill-glow-primary-opacity-40) 159.72px,
     transparent 160.5px
   );
   mask-repeat: no-repeat;
@@ -194,10 +194,10 @@ const cards = computed(() =>
   width: 80px;
   height: 155px;
   object-fit: contain;
-  filter: drop-shadow(2px 2px 4px var(--ep-color-quick-entry-image-shadow));
+  filter: drop-shadow(2px 2px 4px var(--ep-neutral-black-black-20));
   mask-image: linear-gradient(
     197.73deg,
-    var(--ep-color-quick-entry-card-1-start) 159.72px,
+    var(--ep-color-background-fill-surface-lowered) 159.72px,
     transparent 160.5px
   );
   mask-repeat: no-repeat;
@@ -216,8 +216,8 @@ const cards = computed(() =>
   grid-column: 2;
   background: linear-gradient(
     90deg,
-    var(--ep-color-quick-entry-card-2-start),
-    var(--ep-color-quick-entry-card-2-end)
+    var(--ep-color-background-fill-surface-lowered),
+    var(--ep-color-background-fill-surface-raised-l1)
   );
 }
 
@@ -226,8 +226,8 @@ const cards = computed(() =>
   grid-column: 3;
   background: linear-gradient(
     180deg,
-    var(--ep-color-quick-entry-card-3-start),
-    var(--ep-color-quick-entry-card-3-end)
+    var(--ep-color-background-fill-surface-raised-l2),
+    var(--ep-color-background-fill-surface-lowered)
   );
 }
 
@@ -251,8 +251,8 @@ const cards = computed(() =>
 .slot-2 .band {
   background: linear-gradient(
     0deg,
-    var(--ep-color-quick-entry-band-start) 5%,
-    var(--ep-color-quick-entry-band-end) 100%
+    var(--ep-neutral-transparent) 5%,
+    var(--ep-color-background-fill-glow-primary-opacity-40) 100%
   );
 }
 
@@ -277,7 +277,7 @@ const cards = computed(() =>
   width: 92.928px;
   height: 69.294px;
   object-fit: contain;
-  filter: drop-shadow(2px 2px 4px var(--ep-color-quick-entry-image-shadow));
+  filter: drop-shadow(2px 2px 4px var(--ep-neutral-black-black-20));
 }
 
 /* ===== 格子 4：右下横卡 ===== */
@@ -286,8 +286,8 @@ const cards = computed(() =>
   grid-column: 2 / 4;
   background: linear-gradient(
     90deg,
-    var(--ep-color-quick-entry-card-4-start),
-    var(--ep-color-quick-entry-card-4-end)
+    var(--ep-color-background-fill-surface-raised-l2),
+    var(--ep-color-background-fill-surface-lowered)
   );
 }
 
@@ -304,7 +304,7 @@ const cards = computed(() =>
   width: 59px;
   height: 48px;
   object-fit: contain;
-  filter: drop-shadow(2px 2px 4px var(--ep-color-quick-entry-image-shadow));
+  filter: drop-shadow(2px 2px 4px var(--ep-neutral-black-black-20));
 }
 
 .slot-4 .label {

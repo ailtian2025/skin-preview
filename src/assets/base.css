@@ -28,8 +28,12 @@ html {
 
 body {
   min-height: 100vh;
-  color: var(--app-shell-text);
-  background: var(--app-shell-background);
+  color: var(--ep-color-text-default);
+  background: var(--ep-color-background-fill-surface-lowered);
+  /* 与 App.vue 中 .page 的过渡一致，切换主题时外壳和内容区同步变色 */
+  transition:
+    color 0.5s,
+    background-color 0.5s;
   line-height: 1.6;
   font-family: var(--ep-font-family);
   font-size: var(--ep-font-size-m);

@@ -144,8 +144,20 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
   /* prettier-ignore */
   border-width: 2PX;
   ```
-- 只有 CSS（含 `.vue` 的 `<style>`）会被换算；模板里的行内样式（`:style`）不会，尽量用 class 代替行内 px。
+- 只有样式（`.vue` 的 `<style>`、`.css` 文件）会被换算；模板里的行内样式（`:style`）不会，尽量用 class 代替行内 px。
 - 根字号定义在 `src/assets/base.css` 的 `html { font-size }`，不要在别处修改 `html` 的字号。
+
+## 样式写法（Less）
+
+`.vue` 文件的样式统一用 Less：`<style scoped lang="less">`。Vite 内置 Less 支持，不需要额外配置；Less 编译成 CSS 后再经过 `postcss-pxtorem`，上文的 px 换算规则照常生效（大写 `PX` 参与 Less 运算也会原样保留）。
+
+- **范围**：views、features、widgets、components 和 `App.vue` 里的 `<style>` 都用 Less。`src/styles/`（主题与设计变量）和 `src/assets/`（全局基础样式）下的文件保持 `.css`。
+- **旧文件**：现有用普通 CSS 写的 `.vue` 不需要专门迁移，改到它的样式时把 `<style scoped>` 改成 `<style scoped lang="less">` 即可（普通 CSS 也是合法的 Less）。
+- **颜色、字号、字重、圆角仍然只用 `--ep-` CSS 变量**（见「主题与设计变量」）。Less 变量在编译时就固定了，不能随主题切换，**不要用 Less 变量定义这些值**，也不要用 Less 变量给 `--ep-` 变量起别名。
+- **不要用 Less 的颜色函数**（`darken()`、`lighten()`、`fade()`、`mix()` 等）：它们只能处理写死的颜色值，处理不了 `var()`，而且等于新增了 Figma 中没有的颜色。需要透明度、遮罩时用 `tokens.css` 中的黑白透明度色。
+- **Less 变量和混入**只用于与主题无关的编译期值，例如一组重复的布局声明、文字截断的混入；定义在使用它的文件里。暂时不建全局 Less 文件，也不通过 `css.preprocessorOptions.less.additionalData` 自动注入；确实需要跨文件共享时，先在本文件里补上约定。
+- **嵌套**：用嵌套和 `&` 表达层级与状态（`&:hover`、`&.is-active`），嵌套不超过 3 层。scoped 样式中修改子组件用 `:deep(.xxx)`。
+- **除法**：Less 4 默认只计算括号里的除法，写成 `(12px / 2)`；`font: 12px/1.5` 这类简写会原样输出。`calc()` 里的表达式不会被 Less 计算，直接交给浏览器。
 
 ## 主题与设计变量
 
@@ -153,32 +165,42 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
 
 | 文件 | 内容 |
 | --- | --- |
-| `src/styles/tokens.css` | 与主题无关：`--ep-values-*`、字号、字重、圆角、字体、黑白透明度色 |
-| `src/styles/themes/<主题名>.css` | 某个主题的色板、语义变量和组件变量，选择器为 `[data-theme='<主题名>']` |
+| `src/styles/tokens.css` | 与主题无关（Figma 的 global 集合）：`--ep-values-*`、字号、字重、圆角、字体、黑白透明度色 |
+| `src/styles/themes/<主题名>.css` | 某个主题的色板、语义变量和按钮变量，选择器为 `[data-theme='<主题名>']` |
 | `src/styles/index.css` | 引入以上文件 |
-| `src/stores/theme.ts` | 主题列表 `THEMES` 与当前主题 store `useThemeStore()` |
+| `src/stores/theme.ts` | 主题列表 `THEMES`、各主题的明暗 `THEME_SCHEMES` 与当前主题 store `useThemeStore()` |
 
-变量分三层，业务代码只能用后两层：
+**颜色变量只定义 Figma 设计稿中有的**（各主题设计稿的变量集合 `Theme` / `Tokens` / `global`，以及填充样式 `Dynamic-*`），名称与 Figma 一一对应，不要新增 Figma 中没有的颜色变量（包括某个部件专用的颜色变量）。
+
+变量分三层，业务代码只能用后两层（外加黑白透明度色）：
 
 1. **色板（基础值）**：`--ep-primary-primary-500`、`--ep-neutral-gray-gray-l03`、`--ep-values-16` 等，只在变量文件内部被引用。
-2. **语义变量**：`--ep-color-text-*`、`--ep-color-background-*`、`--ep-color-border-*`、`--ep-color-icon-*`、`--ep-font-size-*`、`--ep-font-weight-*`、`--ep-border-radius-*`、`--ep-dynamic-*`。
-3. **组件变量**：`--ep-color-btn-*` 等，只在对应组件中使用。
+2. **语义变量**：`--ep-color-text-*`、`--ep-color-background-*`、`--ep-color-border-*`、`--ep-color-icon-*`、`--ep-font-size-*`、`--ep-font-weight-*`、`--ep-border-radius-*`，以及对应 Figma 填充样式的渐变 `--ep-dynamic-*`。
+3. **组件变量**：只有 Figma 中的按钮变量 `--ep-color-btn-level-*`，只在按钮中使用。
 
 编写要求：
 
-- 组件、features、widgets 中**不要直接写颜色值**（`#xxx`、`rgb()`、`hsl()` 等），也不要引用色板变量；找不到合适的语义变量时，先在主题文件里新增语义变量，并在所有主题中都定义它。
+- 组件、features、widgets 中**不要直接写颜色值**（`#xxx`、`rgb()`、`hsl()` 等），也不要引用主题色板变量；按用途选最接近的语义变量。唯一的例外是外壳面板（`features/shell`）的选中态使用副色系，见下文「主题作用范围」。
+- 阴影、遮罩、高光等与主题无关的颜色，直接用 `tokens.css` 中的黑白透明度色 `--ep-neutral-black-black-*`、`--ep-neutral-white-white-*`、`--ep-neutral-transparent`（Figma global 集合中的变量）。
+- 找不到合适的变量时先和设计确认，在 Figma 中补上变量后再同步到代码，不要自行在主题文件里新增。
 - 字号、字重、圆角优先用对应的语义变量，不要随手写数值。
 - 变量名一律小写、用 `-` 连接。
-- 新增主题：复制 `src/styles/themes/deep-sea-teal.css`，改名并把选择器改为 `[data-theme='<主题名>']`，在 `src/styles/index.css` 中引入，在 `src/stores/theme.ts` 的 `THEMES` 中登记。新主题必须定义默认主题里的全部变量。
+- 新增主题：复制默认主题 `src/styles/themes/olive-green.css`，改名并把选择器改为 `[data-theme='<主题名>']`，在 `src/styles/index.css` 中引入，在 `src/stores/theme.ts` 的 `THEMES` 中登记，并在 `THEME_SCHEMES` 中标明暗色（`dark`）还是亮色（`light`），右侧面板按它分组显示。新主题必须定义默认主题里的全部变量。
 - 切换主题通过 `useThemeStore().setTheme()`，只能在 views（或 App.vue）中调用。
 
 ### 主题作用范围
 
-主题只作用于 `App.vue` 中的 `.page` 内容区（它绑定了 `data-theme`）。`body` 和两侧 `aside` 是"应用外壳"，用来放主题控制面板，**不使用 `--ep-` 主题变量**，而是使用 `tokens.css` 中与主题无关的 `--app-shell-*` 变量，这样切换主题时它们保持不变，并与内容区形成颜色区分。
+`App.vue` 把当前主题绑定在 `<html>` 的 `data-theme` 上，整个页面都跟随主题：`.page` 内容区，以及 `body` 和两侧 `aside`（"应用外壳"，放主题、布局等控制面板）。
 
-- `.page` 内的代码（views、features、widgets、components）用 `--ep-` 变量。
-- 两侧控制面板用 `--app-shell-*` 变量；在 `.page` 外使用 `--ep-` 主题颜色变量会取不到值。
-- 用 `<Teleport>` 渲染弹窗等内容时，目标必须在 `.page` 内部，或给弹窗容器也绑定 `data-theme`，否则取不到主题变量。
+- `.page` 内的代码（views、features、widgets、components）和两侧控制面板（`features/shell`）都直接用 `--ep-` 语义变量。
+- 外壳的约定：底色 `surface-lowered`（`body`）、面板卡片 `surface-raised-l1`、边框 `border-default`、文字 `text-default` / `text-weak`。
+- 外壳的选中态统一用**副色系**（与文字颜色区分，也与内容区的主色区分），直接引用色板变量，这是"不引用色板变量"的唯一例外：
+  - 整块填充（左侧样式 / 布局选项）：底色和描边 `--ep-secondary-secondary-500`，文字 `--ep-color-text-inverse`；
+  - 描边式（右侧语言、主题选项）：描边 `--ep-secondary-secondary-500`，单选框 `accent-color` 同色；
+  - 开关：轨道关闭时 `--ep-secondary-secondary-opacity`、打开时 `--ep-secondary-secondary-500`，圆点 `--ep-neutral-white-white-100`。
+  - 新增外壳控件的选中、激活状态也按以上方式处理；新主题的副色系 500 要能与白字、白色圆点区分开。
+- 外壳底色用 `surface-lowered`、内容区用 `body-default`，两者形成区分；不要让 `.page` 和外壳用同一个底色变量。
+- 主题变量在整个文档内都能取到，`<Teleport>` 到 `body` 的弹窗不需要另外绑定 `data-theme`。
 
 ## 多语言
 
@@ -201,7 +223,7 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
 编写要求：
 
 - 界面上的文字一律写进语言文件，不要在模板或脚本里写死中文或英文。
-- 新增文案：先加在 `zh-CN.ts`，再在其他所有语言文件中补齐。key 用小驼峰，按页面或业务模块分组，如 `nav.home`、`common.placeholderHint`；需要与代码里的标识对应时可用 `-`，如 `theme.names.deep-sea-teal`。
+- 新增文案：先加在 `zh-CN.ts`，再在其他所有语言文件中补齐。key 用小驼峰，按页面或业务模块分组，如 `nav.home`、`common.placeholderHint`；需要与代码里的标识对应时可用 `-`，如 `theme.names.olive-green`。
 - `t()` 能自动补全 key，但**不会**在 type-check 时拦截写错的 key；写错时开发环境控制台会提示 `Not found 'xxx' key`，页面上原样显示 key。
 - 变量用插值，不要拼接字符串：`'共 {count} 件'` + `t('cart.total', { count })`。复数用 `|` 分隔：`'no items | one item | {n} items'` + `t('cart.items', n)`。
 - 文案中的 `{`、`}`、`@`、`$`、`|` 是语法字符，作为普通文字时写成 `{'@'}` 这样的字面量。

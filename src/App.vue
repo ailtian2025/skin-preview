@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watchEffect } from 'vue'
 import { RouterView } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
-import { THEMES, useThemeStore } from '@/stores/theme'
+import { SCHEMES, THEME_SCHEMES, THEMES, useThemeStore } from '@/stores/theme'
 import { useLocaleStore } from '@/stores/locale'
 import { usePageLayoutStore } from '@/stores/page-layout'
 import { useSessionStore } from '@/stores/session'
@@ -27,8 +27,20 @@ import PageLayoutEditor from '@/features/shell/PageLayoutEditor.vue'
 const { t, te } = useI18n()
 
 const { theme } = storeToRefs(useThemeStore())
-const themeOptions = computed(() =>
-  THEMES.map((name) => ({ name, label: t(`theme.names.${name}`) })),
+// 主题绑定在 <html> 上：内容区、body 和两侧面板都跟随当前主题，Teleport 到 body 的内容也能取到主题变量
+watchEffect(() => {
+  document.documentElement.dataset.theme = theme.value
+})
+// 主题按明暗分组，每组一个面板；没有主题的组也显示（面板内提示暂无）
+const themeGroups = computed(() =>
+  SCHEMES.map((scheme) => ({
+    scheme,
+    title: t(`shell.themeSchemes.${scheme}`),
+    themes: THEMES.filter((name) => THEME_SCHEMES[name] === scheme).map((name) => ({
+      name,
+      label: t(`theme.names.${name}`),
+    })),
+  })),
 )
 
 const pageLayout = usePageLayoutStore()
@@ -150,7 +162,7 @@ const providerCategories = computed({
         />
       </div>
     </aside>
-    <div class="page" :data-theme="theme">
+    <div class="page">
       <RouterView />
     </div>
     <aside class="side side-right">
@@ -175,7 +187,13 @@ const providerCategories = computed({
           />
         </div>
         <div class="side-column">
-          <ThemeSwitcher v-model="theme" :themes="themeOptions" />
+          <ThemeSwitcher
+            v-for="group in themeGroups"
+            :key="group.scheme"
+            v-model="theme"
+            :title="group.title"
+            :themes="group.themes"
+          />
         </div>
       </div>
     </aside>
@@ -233,7 +251,7 @@ const providerCategories = computed({
   min-width: 0;
 }
 
-/* 主题只作用于内容区 */
+/* 内容区：底色用 body-default，与外壳的 surface-lowered 区分 */
 .page {
   flex: 0 0 390px;
   width: 390px;

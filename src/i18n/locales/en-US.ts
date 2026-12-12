@@ -23,7 +23,11 @@ const messages: MessageSchema = {
     categoryNav: 'Category navigation',
     providerCategories: 'Provider categories',
     gameCategories: 'Game categories',
-    theme: 'Theme',
+    themeSchemes: {
+      dark: 'Dark themes',
+      light: 'Light themes',
+    },
+    themeEmpty: 'None yet',
     language: 'Language',
     pageLayout: 'Page layout',
     layoutSection: 'Shared widgets',
@@ -134,9 +138,8 @@ const messages: MessageSchema = {
   theme: {
     names: {
       'olive-green': 'Olive Green',
-      'deep-sea-teal': 'Deep Sea Teal',
-      'supreme-green': 'Supreme Green',
       'goldshine-green': 'Goldshine Green',
+      'lime-green': 'Lime Green',
     },
   },
   widgets: {

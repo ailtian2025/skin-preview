@@ -1,0 +1,207 @@
+/*
+ * 主题：青柠绿（亮色）
+ *
+ * 来源：Figma「青柠绿（46）Lime-Green-variable」的本地变量：Theme（色板）、Tokens（语义变量、按钮变量）、
+ * global（重点色），与 Layout 页「_主题变量」表一致。
+ * 语义变量按 Tokens 的别名对应回色板；首页（16071:96476）实际取值与 Tokens 不同的项在行尾注明。
+ * 结构：色板（基础值）→ 语义变量 → 组件变量（按钮），只定义 Figma 中有的变量（渐变对应 Figma 的 Dynamic-* 填充样式）。
+ * 业务代码只使用语义变量和组件变量；不要新增 Figma 中没有的颜色变量。
+ * App.vue 把 data-theme 绑定在 <html> 上，内容区和两侧控制面板都使用当前主题。
+ * 必须定义与默认主题 olive-green.css 相同的全部变量。
+ */
+[data-theme='lime-green'] {
+  /* ===== 色板 ===== */
+
+  /* 重点色 */
+  --ep-accent-blue: rgb(92, 130, 245); /* #5C82F5 */
+  --ep-accent-red: rgb(230, 64, 33); /* #E64021 */
+  --ep-accent-orange: rgb(252, 151, 76); /* #FC974C */
+  --ep-accent-green: rgb(83, 193, 84); /* #53C154 */
+  --ep-accent-yellow: rgb(208, 115, 0); /* #D07300 */
+
+  /* 主色系 - 青柠绿；900 / 800 在设计稿中是黄色、玫红，用于按钮渐变 */
+  --ep-primary-primary-900: rgb(255, 231, 71); /* #FFE747 */
+  --ep-primary-primary-800: rgb(233, 73, 197); /* #E949C5 */
+  --ep-primary-primary-700: rgb(3, 127, 34); /* #037F22 */
+  --ep-primary-primary-600: rgb(5, 155, 43); /* #059B2B */
+  --ep-primary-primary-500: rgb(7, 181, 51); /* #07B533 */
+  --ep-primary-primary-400: rgb(9, 200, 58); /* #09C83A */
+  --ep-primary-primary-300: rgb(12, 227, 67); /* #0CE343 */
+  --ep-primary-primary-200: rgb(72, 255, 101); /* #48FF65 */
+  --ep-primary-primary-100: rgb(163, 255, 171); /* #A3FFAB */
+  --ep-primary-primary-opacity: rgba(0, 135, 121, 0.4); /* #008779 · 40% */
+
+  /* 副色系 - 灰绿 */
+  --ep-secondary-secondary-900: rgb(16, 54, 0); /* #103600 */
+  --ep-secondary-secondary-800: rgb(84, 99, 77); /* #54634D */
+  --ep-secondary-secondary-700: rgb(98, 115, 90); /* #62735A */
+  --ep-secondary-secondary-600: rgb(123, 143, 113); /* #7B8F71 */
+  --ep-secondary-secondary-500: rgb(135, 207, 196); /* #87CFC4 */
+  --ep-secondary-secondary-400: rgb(145, 230, 117); /* #91E675 */
+  --ep-secondary-secondary-300: rgb(192, 222, 177); /* #C0DEB1 */
+  --ep-secondary-secondary-200: rgb(216, 241, 204); /* #D8F1CC */
+  --ep-secondary-secondary-100: rgb(229, 245, 222); /* #E5F5DE */
+  --ep-secondary-secondary-opacity: rgba(135, 207, 196, 0.4); /* #87CFC4 · 40% */
+
+  /* 三级色系 - 柠檬黄 */
+  --ep-tertiary-tertiary-900: rgb(155, 139, 0); /* #9B8B00 */
+  --ep-tertiary-tertiary-800: rgb(185, 166, 0); /* #B9A600 */
+  --ep-tertiary-tertiary-700: rgb(213, 191, 0); /* #D5BF00 */
+  --ep-tertiary-tertiary-600: rgb(238, 214, 0); /* #EED600 */
+  --ep-tertiary-tertiary-500: rgb(255, 231, 71); /* #FFE747 */
+  --ep-tertiary-tertiary-400: rgb(7, 236, 188); /* #07ECBC 设计稿中为青色，与 inverse-400 相同 */
+  --ep-tertiary-tertiary-300: rgb(255, 243, 161); /* #FFF3A1 */
+  --ep-tertiary-tertiary-200: rgb(255, 248, 197); /* #FFF8C5 */
+  --ep-tertiary-tertiary-100: rgb(255, 252, 232); /* #FFFCE8 */
+  --ep-tertiary-tertiary-opacity: rgba(255, 231, 71, 0.4); /* #FFE747 · 40% */
+
+  /* 反转色系 - 青色 */
+  --ep-inverse-inverse-900: rgb(1, 94, 73); /* #015E49 */
+  --ep-inverse-inverse-800: rgb(2, 124, 98); /* #027C62 */
+  --ep-inverse-inverse-700: rgb(3, 154, 122); /* #039A7A */
+  --ep-inverse-inverse-600: rgb(4, 183, 146); /* #04B792 */
+  --ep-inverse-inverse-500: rgb(5, 211, 168); /* #05D3A8 */
+  --ep-inverse-inverse-400: rgb(7, 236, 188); /* #07ECBC */
+  --ep-inverse-inverse-300: rgb(120, 240, 198); /* #78F0C6 */
+  --ep-inverse-inverse-200: rgb(186, 255, 231); /* #BAFFE7 */
+  --ep-inverse-inverse-100: rgb(224, 255, 243); /* #E0FFF3 */
+  --ep-inverse-inverse-opacity: rgba(5, 211, 168, 0.4); /* #05D3A8 · 40% */
+
+  /* 中性灰色系 - 浅绿色调（亮色主题，L01～L04 为浅底，L05 以后为深绿） */
+  --ep-neutral-gray-gray-l01: rgb(208, 255, 199); /* #D0FFC7 */
+  --ep-neutral-gray-gray-l02: rgb(234, 255, 229); /* #EAFFE5 */
+  --ep-neutral-gray-gray-l03: rgb(225, 255, 219); /* #E1FFDB */
+  --ep-neutral-gray-gray-l04: rgb(184, 255, 227); /* #B8FFE3 */
+  --ep-neutral-gray-gray-l05: rgb(34, 185, 125); /* #22B97D */
+  --ep-neutral-gray-gray-l06: rgb(27, 158, 106); /* #1B9E6A */
+  --ep-neutral-gray-gray-l07: rgb(112, 255, 84); /* #70FF54 */
+  --ep-neutral-gray-gray-l08: rgb(15, 108, 72); /* #0F6C48 */
+  --ep-neutral-gray-gray-l09: rgb(10, 86, 56); /* #0A5638 */
+  --ep-neutral-gray-gray-l10: rgb(6, 64, 41); /* #064029 */
+
+  /* ===== 语义变量：背景 ===== */
+  --ep-color-background-fill-body-default: var(--ep-neutral-gray-gray-l02);
+  --ep-color-background-fill-surface-raised-l1: var(--ep-neutral-gray-gray-l03);
+  --ep-color-background-fill-surface-raised-l2: var(--ep-neutral-gray-gray-l07);
+  --ep-color-background-fill-surface-lowered: var(--ep-neutral-gray-gray-l01);
+  --ep-color-background-fill-top-nav-primary: var(--ep-neutral-gray-gray-l03);
+  --ep-color-background-fill-top-nav-secondary: var(--ep-neutral-gray-gray-l02);
+  --ep-color-background-fill-foot-bar: var(--ep-neutral-gray-gray-l02);
+  --ep-color-background-fill-active-primary: var(--ep-primary-primary-500);
+  --ep-color-background-fill-active-active: var(--ep-primary-primary-600);
+  --ep-color-background-fill-active-disabled: var(--ep-primary-primary-100);
+  --ep-color-background-fill-tips: var(--ep-primary-primary-500);
+  --ep-color-background-fill-glow-primary-opacity-40: var(--ep-primary-primary-opacity);
+  --ep-color-background-fill-glow-primary-opacity-100: var(--ep-primary-primary-500);
+  --ep-color-background-fill-glow-secondary-opacity-40: var(--ep-inverse-inverse-opacity);
+  --ep-color-background-fill-glow-secondary-opacity-100: var(--ep-inverse-inverse-500);
+  --ep-color-background-fill-gradients-primary-a: var(--ep-primary-primary-200);
+  --ep-color-background-fill-gradients-primary-b: var(--ep-primary-primary-500);
+  --ep-color-background-fill-gradients-secondary-a: var(--ep-secondary-secondary-400);
+  --ep-color-background-fill-gradients-secondary-b: var(--ep-inverse-inverse-200);
+  --ep-color-background-fill-gradients-tertiary-a: var(--ep-inverse-inverse-700);
+  --ep-color-background-fill-gradients-tertiary-b: var(--ep-inverse-inverse-900);
+  --ep-color-background-fill-gradients-tertiary-weak-a: var(--ep-tertiary-tertiary-300);
+  --ep-color-background-fill-gradients-tertiary-weak-b: var(--ep-tertiary-tertiary-600);
+
+  /* ===== 语义变量：边框 ===== */
+  --ep-color-border-default: var(--ep-tertiary-tertiary-400);
+  --ep-color-border-brand: var(--ep-inverse-inverse-300);
+  --ep-color-border-selected: var(--ep-primary-primary-400);
+  --ep-color-border-danger: var(--ep-accent-red);
+  --ep-color-border-warning: var(--ep-accent-orange);
+  --ep-color-border-success: var(--ep-accent-green);
+  --ep-color-border-highlight: var(--ep-accent-yellow);
+  --ep-color-border-highlight-white: var(--ep-neutral-white-white-100);
+
+  /* ===== 语义变量：文本 ===== */
+  /* 亮色主题：正文用深绿和黑色透明度，inverse / highlight-white 仍为白色（用在彩色底上） */
+  --ep-color-text-brand-primary: var(--ep-primary-primary-500);
+  --ep-color-text-selected: var(--ep-primary-primary-700);
+  --ep-color-text-default: var(--ep-secondary-secondary-900);
+  --ep-color-text-weak: var(--ep-neutral-black-black-60);
+  --ep-color-text-weaker: var(--ep-neutral-black-black-40);
+  --ep-color-text-weakest: var(--ep-neutral-black-black-20);
+  --ep-color-text-inverse: var(--ep-neutral-white-white-100);
+  --ep-color-text-inverse-disabled: var(--ep-neutral-black-black-40);
+  --ep-color-text-danger: var(--ep-accent-red);
+  --ep-color-text-warning: var(--ep-accent-orange);
+  --ep-color-text-success: var(--ep-accent-green);
+  --ep-color-text-info: var(--ep-accent-blue);
+  --ep-color-text-highlight: var(--ep-accent-yellow);
+  --ep-color-text-highlight-white: var(--ep-neutral-white-white-100);
+  --ep-color-text-highlight-white-weak: var(--ep-neutral-white-white-80);
+  --ep-color-text-highlight-white-weaker: var(--ep-neutral-white-white-70);
+  --ep-color-text-highlight-white-weakest: var(--ep-neutral-white-white-20);
+  --ep-color-text-navigation-default: var(--ep-neutral-black-black-40);
+  --ep-color-text-navigation-selected: var(--ep-neutral-black-black-100);
+
+  /* ===== 语义变量：图标 ===== */
+  --ep-color-icon-brand-primary: var(--ep-primary-primary-300);
+  --ep-color-icon-brand-secondary: var(--ep-primary-primary-800);
+  --ep-color-icon-selected: var(--ep-primary-primary-500);
+  --ep-color-icon-default: var(--ep-neutral-black-black-100);
+  --ep-color-icon-weaker: var(--ep-neutral-black-black-40);
+  --ep-color-icon-inverse: var(--ep-neutral-white-white-100);
+  --ep-color-icon-inverse-disabled: var(--ep-neutral-white-white-40);
+  --ep-color-icon-tips: var(--ep-accent-red);
+  --ep-color-icon-danger: var(--ep-accent-red);
+  --ep-color-icon-warning: var(--ep-accent-orange);
+  --ep-color-icon-success: var(--ep-accent-green);
+  --ep-color-icon-info: var(--ep-accent-blue);
+  --ep-color-icon-highlight: var(--ep-accent-yellow);
+  --ep-color-icon-highlight-white: var(--ep-neutral-white-white-100);
+  /* Tokens 中为 primary-Opacity（#008779 · 40%），设计稿 tab bar 未选中图标实际用 icon/weaker */
+  --ep-color-icon-navigation-default: var(--ep-neutral-black-black-40);
+  /* Tokens 中为 primary-900（#FFE747，浅底上看不清），设计稿 tab bar 选中图标实际用 icon/selected */
+  --ep-color-icon-navigation-selected: var(--ep-primary-primary-500);
+
+  /* ===== 渐变 ===== */
+  /* 角度和断点取自 Figma 填充样式 Dynamic-primary / -secondary / -tertiary / -tertiary-weak */
+  --ep-dynamic-primary: linear-gradient(
+    90deg,
+    var(--ep-color-background-fill-gradients-primary-a) -27.4%,
+    var(--ep-color-background-fill-gradients-primary-b) 127.6%
+  );
+  --ep-dynamic-secondary: linear-gradient(
+    90deg,
+    var(--ep-color-background-fill-gradients-secondary-a) 0%,
+    var(--ep-color-background-fill-gradients-secondary-b) 118.8%
+  );
+  --ep-dynamic-tertiary: linear-gradient(
+    90deg,
+    var(--ep-color-background-fill-gradients-tertiary-a) -27.4%,
+    var(--ep-color-background-fill-gradients-tertiary-b) 127.6%
+  );
+  --ep-dynamic-tertiary-weak: linear-gradient(
+    90deg,
+    var(--ep-color-background-fill-gradients-tertiary-weak-a) 0%,
+    var(--ep-color-background-fill-gradients-tertiary-weak-b) 118.8%
+  );
+
+  /* ===== 组件变量：按钮 ===== */
+  /* level-1 / level-4 取 Tokens 原值（透明底、白字、白边），设计稿首页未使用 */
+  --ep-color-btn-level-1-bg: var(--ep-neutral-transparent);
+  --ep-color-btn-level-1-text: var(--ep-neutral-white-white-100);
+  --ep-color-btn-level-1-border: var(--ep-neutral-white-white-100);
+  /* Tokens 中 level-2 / level-3 的底色为透明，设计稿的 Entrar / Registrar 按钮另画了渐变底，取自首页（16165:94505） */
+  /* Entrar：黄 → 绿 */
+  --ep-color-btn-level-2-bg: linear-gradient(
+    90deg,
+    var(--ep-primary-primary-900) -18.6%,
+    var(--ep-primary-primary-500) 106.8%
+  );
+  --ep-color-btn-level-2-text: var(--ep-color-text-default);
+  --ep-color-btn-level-2-border: var(--ep-neutral-transparent);
+  /* Registrar：玫红 → 黄；Tokens 中文字为 text/inverse（白），设计稿按钮实际用 level-2-text（深色） */
+  --ep-color-btn-level-3-bg: linear-gradient(
+    90deg,
+    var(--ep-primary-primary-800) -0.7%,
+    var(--ep-primary-primary-900) 103%
+  );
+  --ep-color-btn-level-3-text: var(--ep-color-text-default);
+  --ep-color-btn-level-3-border: var(--ep-neutral-transparent);
+  --ep-color-btn-level-4-bg: var(--ep-neutral-transparent);
+  --ep-color-btn-level-4-text: var(--ep-neutral-white-white-100);
+  --ep-color-btn-level-4-border: var(--ep-neutral-white-white-100);
+}

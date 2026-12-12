@@ -25,7 +25,7 @@ defineProps<PaymentMethodsProps>()
   padding: 21px 22px;
   background: linear-gradient(
     180deg,
-    var(--ep-color-payment-methods-glow) 0,
+    var(--ep-color-background-fill-glow-primary-opacity-40) 0,
     transparent 171px
   );
 }
@@ -46,7 +46,7 @@ defineProps<PaymentMethodsProps>()
   height: 40px;
   padding: 0 10px;
   border-radius: var(--ep-border-radius-l);
-  background: var(--ep-color-payment-methods-item-bg);
+  background: var(--ep-neutral-black-black-20);
 }
 
 .logo {

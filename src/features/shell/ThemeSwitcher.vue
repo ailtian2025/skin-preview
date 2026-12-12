@@ -2,11 +2,15 @@
 import { useI18n } from 'vue-i18n'
 
 /**
- * 主题切换面板：单选列表，显示主题名称和主色调色块。
- * 位于应用外壳（.page 之外），面板本身使用 --app-shell-* 变量；
+ * 主题切换面板：单选列表，显示主题名称和主色调色块；右侧面板按明暗分组，每组一个面板，
+ * 各面板的单选框同属一组（name 相同），整页只会选中一个主题。
+ * 位于应用外壳（.page 之外），跟随当前主题，直接使用 --ep- 语义变量；
  * 色块通过 data-theme 取对应主题的主色，颜色只在主题 CSS 中维护一份。
  */
 defineProps<{
+  /** 面板标题，已翻译（如「暗色主题」） */
+  title: string
+  /** 本组的主题；为空时显示「暂无」 */
   themes: ReadonlyArray<{ name: string; label: string }>
 }>()
 
@@ -17,7 +21,9 @@ const { t } = useI18n()
 
 <template>
   <fieldset class="theme-switcher">
-    <legend class="title">{{ t('shell.theme') }}</legend>
+    <legend class="title">{{ title }}</legend>
+
+    <p v-if="!themes.length" class="empty">{{ t('shell.themeEmpty') }}</p>
 
     <label
       v-for="theme in themes"
@@ -39,10 +45,10 @@ const { t } = useI18n()
   gap: 8px;
   min-width: 0;
   padding: 16px;
-  border: 1px solid var(--app-shell-border);
+  border: 1px solid var(--ep-color-border-default);
   border-radius: 12px;
-  background: var(--app-shell-surface);
-  color: var(--app-shell-text);
+  background: var(--ep-color-background-fill-surface-raised-l1);
+  color: var(--ep-color-text-default);
 }
 
 .title {
@@ -51,7 +57,13 @@ const { t } = useI18n()
   margin-bottom: 4px;
   padding: 0;
   font-size: 11px;
-  color: var(--app-shell-text-weak);
+  color: var(--ep-color-text-weak);
+}
+
+.empty {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ep-color-text-weak);
 }
 
 .option {
@@ -59,27 +71,32 @@ const { t } = useI18n()
   align-items: center;
   gap: 10px;
   padding: 8px 10px;
-  border: 1px solid var(--app-shell-border);
+  border: 1px solid var(--ep-color-border-default);
   border-radius: 8px;
   font-size: 13px;
   cursor: pointer;
   transition: border-color 0.2s;
 }
 
-.option:hover,
+.option:hover {
+  border-color: var(--ep-color-text-weak);
+}
+
+/* 选中：副色系描边，与文字颜色区分，和左侧面板的选中项一致（见 AGENTS.md「主题作用范围」） */
 .option.is-selected {
-  border-color: var(--app-shell-text-weak);
+  border-color: var(--ep-secondary-secondary-500);
+  font-weight: 600;
 }
 
 .option:has(.radio:focus-visible) {
-  outline: 2px solid var(--app-shell-text-weak);
+  outline: 2px solid var(--ep-color-text-weak);
   outline-offset: 2px;
 }
 
 .radio {
   flex: none;
   margin: 0;
-  accent-color: var(--app-shell-text);
+  accent-color: var(--ep-secondary-secondary-500);
 }
 
 /* 主色调：在色块上应用对应主题，读取该主题的主色 */
@@ -87,7 +104,7 @@ const { t } = useI18n()
   flex: none;
   width: 20px;
   height: 20px;
-  border: 1px solid var(--app-shell-border);
+  border: 1px solid var(--ep-color-border-default);
   border-radius: 50%;
   background: var(--ep-color-background-fill-active-primary);
 }

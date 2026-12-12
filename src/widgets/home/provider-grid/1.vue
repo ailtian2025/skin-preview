@@ -40,12 +40,12 @@ const emit = defineEmits<ProviderGridEmits>()
   height: 40px;
   /* 设计稿的描边在内侧不占位置，内容距外沿 10：扣掉 1px 边框 */
   padding: 0 9px;
-  border: 1px solid var(--ep-color-provider-grid-border);
+  border: 1px solid var(--ep-color-border-selected);
   border-radius: var(--ep-border-radius-m);
   background: linear-gradient(
     90deg,
-    var(--ep-color-provider-grid-bg-start),
-    var(--ep-color-provider-grid-bg-end)
+    var(--ep-color-background-fill-surface-lowered),
+    var(--ep-color-background-fill-surface-raised-l1)
   );
   cursor: pointer;
 }

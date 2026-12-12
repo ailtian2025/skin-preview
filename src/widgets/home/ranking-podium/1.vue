@@ -94,8 +94,8 @@ ol {
   overflow: hidden;
   background: linear-gradient(
     180deg,
-    var(--ep-color-ranking-bg-start),
-    var(--ep-color-ranking-bg-end)
+    var(--ep-color-background-fill-surface-raised-l2),
+    var(--ep-color-background-fill-surface-lowered)
   );
 }
 

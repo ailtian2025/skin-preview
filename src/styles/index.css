@@ -4,5 +4,4 @@
 /* 主题：每个主题一个文件，同时在 src/stores/theme.ts 的 THEMES 中登记 */
 @import './themes/olive-green.css';
 @import './themes/goldshine-green.css';
-@import './themes/deep-sea-teal.css';
-@import './themes/supreme-green.css';
+@import './themes/lime-green.css';

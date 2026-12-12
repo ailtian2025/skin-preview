@@ -138,7 +138,7 @@ const imageOf = (item: ProviderCardsProps['items'][number]) =>
 .count {
   padding: 0 5px;
   border-radius: var(--ep-border-radius-surface-small);
-  background: var(--ep-color-provider-cards-badge-bg);
+  background: var(--ep-neutral-black-black-50);
   font-size: var(--ep-font-size-xs);
   font-weight: var(--ep-font-weight-regular);
   line-height: 1.5;

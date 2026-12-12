@@ -137,7 +137,7 @@ button {
   justify-content: center;
   width: 36px;
   height: 36px;
-  border: 1px solid var(--ep-color-border-brand-light);
+  border: 1px solid var(--ep-color-border-selected);
   border-radius: var(--ep-border-radius-l);
   background: var(--ep-color-background-fill-body-default);
   color: var(--ep-color-icon-default);

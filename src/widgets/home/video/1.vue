@@ -78,9 +78,9 @@ function onPlay() {
 .cover::after {
   position: absolute;
   inset: 0;
-  border: 1.5px solid var(--ep-color-video-border);
+  border: 1.5px solid var(--ep-color-border-selected);
   border-radius: inherit;
-  background: var(--ep-color-video-overlay);
+  background: var(--ep-neutral-black-black-60);
   content: '';
 }
 

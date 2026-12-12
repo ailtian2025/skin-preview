@@ -60,7 +60,7 @@ const emit = defineEmits<TopNavEmits>()
   padding-right: 4px;
   overflow: hidden;
   background: var(--ep-color-background-fill-top-nav-primary);
-  box-shadow: 0 4px 28.4px var(--ep-color-top-nav-shadow);
+  box-shadow: 0 4px 28.4px var(--ep-neutral-black-black-10);
   -webkit-tap-highlight-color: transparent;
 }
 

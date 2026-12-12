@@ -1,5 +1,6 @@
 /*
- * 与主题无关的设计变量：数值、字号、字重、圆角、字体，以及黑白透明度色。
+ * 与主题无关的设计变量（Figma global 集合）：数值、字号、字重、圆角、字体，以及黑白透明度色。
+ * 黑白透明度色可在业务代码中直接用于阴影、遮罩、高光等与主题无关的颜色。
  * 尺寸按设计稿写 px，构建时由 postcss-pxtorem 换算成 rem 并随屏幕自适应。
  * 需要固定像素时见 AGENTS.md「屏幕自适应」。
  */
@@ -78,11 +79,4 @@
   --ep-neutral-black-black-10: rgba(0, 0, 0, 0.1);
 
   --ep-neutral-transparent: rgba(255, 255, 255, 0); /* #FFFFFF · 0% */
-
-  /* 应用外壳：body 和两侧控制面板，不随主题变化，与 .page 内容区形成区分 */
-  --app-shell-background: rgb(240, 242, 245); /* #F0F2F5 */
-  --app-shell-surface: rgb(255, 255, 255); /* #FFFFFF */
-  --app-shell-border: rgba(0, 0, 0, 0.08);
-  --app-shell-text: rgba(0, 0, 0, 0.85);
-  --app-shell-text-weak: rgba(0, 0, 0, 0.45);
 }
