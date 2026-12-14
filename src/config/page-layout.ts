@@ -110,10 +110,9 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
         },
       },
       {
-        // 账户信息 + 快捷入口：金辉绿设计稿中放在同一块底板上（外框选「纹理底色」）；账户信息默认不显示
+        // 账户信息 + 快捷入口：没有外框，组内的部件直接排列，面板中不能切换外框样式；账户信息默认不显示
         id: 'account',
         title: { i18n: 'home.account.group' },
-        frame: { widget: 'common/module-frame', variant: 1 },
         children: [
           {
             // 账号、ID、头像、余额由页面按登录状态提供
@@ -186,8 +185,7 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
         // 热门游戏：标题栏、自定义卡片、游戏列表组成一组，整体移动、显示或隐藏；分类导航的「热门」跳到这里
         id: 'games-hot',
         title: { i18n: 'home.games.hotGroup' },
-        // 外框样式 1 为「无外框」，与设计稿一致；可切换为卡片、描边
-        frame: { widget: 'common/module-frame', variant: 1 },
+        // 没有外框，组内的部件直接排列（与设计稿一致），面板中不能切换外框样式
         children: [
           {
             // 游戏总数按 source 由页面提供
@@ -234,7 +232,6 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
         // PG 游戏：标题栏、游戏列表、加载更多组成一组；分类导航的「PG」跳到这里
         id: 'games-pg',
         title: { i18n: 'home.games.pgGroup' },
-        frame: { widget: 'common/module-frame', variant: 1 },
         children: [
           {
             id: 'pg-header',
@@ -266,7 +263,6 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
         // TaDa 游戏：标题栏、游戏列表、加载更多组成一组；分类导航的「TaDa」跳到这里
         id: 'games-tada',
         title: { i18n: 'home.games.tadaGroup' },
-        frame: { widget: 'common/module-frame', variant: 1 },
         children: [
           {
             id: 'tada-header',
@@ -310,8 +306,7 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
         // 排行榜：标题和前三名领奖台、第 4 名起的名次列表组成一组，背景渐变上下相接
         id: 'ranking',
         title: { i18n: 'home.ranking.group' },
-        // 外框样式 1 为「无外框」，与设计稿一致；可切换为卡片、描边
-        frame: { widget: 'common/module-frame', variant: 1 },
+        // 没有外框，组内的部件直接排列（与设计稿一致），面板中不能切换外框样式
         children: [
           {
             id: 'ranking-podium',
