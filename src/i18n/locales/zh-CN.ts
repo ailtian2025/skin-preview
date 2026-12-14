@@ -148,105 +148,47 @@ const messages = {
     common: {
       'module-frame': {
         name: '模块外框',
-        variants: {
-          1: '无外框',
-          2: '卡片',
-          3: '描边',
-          4: '通栏底色',
-          5: '纹理底色',
-        },
       },
       'module-placeholder': {
         name: '占位模块',
-        variants: {
-          1: '虚线框',
-          2: '实色卡片',
-        },
       },
       'tab-bar': {
         name: '底部导航',
-        variants: {
-          1: '凸起式',
-          2: '插画式',
-        },
       },
     },
     home: {
       'pwa-banner': {
         name: 'PWA 下载条',
-        variants: {
-          1: '默认',
-        },
       },
       'top-nav': {
         name: '顶部导航栏',
-        variants: {
-          1: '默认',
-          2: '居中式',
-        },
       },
       'banner-carousel': {
         name: '主轮播',
-        variants: {
-          1: '默认',
-          2: '通栏式',
-        },
       },
       'promo-grid': {
         name: '营销图',
-        variants: {
-          1: '平铺 2×2',
-          2: '平铺 1×2',
-          3: '平铺 1×3',
-          4: '上下 2+1',
-          5: '左右 2+1',
-        },
       },
       'notice-bar': {
         name: '公告与搜索',
-        variants: {
-          1: '默认',
-          2: '渐变式',
-        },
       },
       'account-info': {
         name: '账户信息',
-        variants: {
-          1: '默认',
-        },
       },
       'quick-entry': {
         name: '快捷入口',
-        variants: {
-          1: '默认',
-          2: '方块式',
-        },
       },
       jackpot: {
         name: '奖池',
-        variants: {
-          1: '默认',
-        },
       },
       'category-nav': {
         name: '分类导航',
-        variants: {
-          1: '默认',
-          2: '横条式',
-        },
       },
       'game-grid-nav': {
         name: '标题栏',
-        variants: {
-          1: '默认',
-        },
       },
       'custom-cards': {
         name: '自定义卡片',
-        variants: {
-          1: '默认',
-          2: '图片式',
-        },
         layouts: {
           '1-3': '1 大 + 3 小',
           '1-4': '1 横幅 + 4 小',
@@ -255,10 +197,6 @@ const messages = {
       },
       'provider-cards': {
         name: '热门厂商',
-        variants: {
-          1: '默认',
-          2: '封面式',
-        },
         layouts: {
           scroll: '滑动',
           tile: '平铺',
@@ -266,86 +204,42 @@ const messages = {
       },
       'category-cards': {
         name: '分类卡片',
-        variants: {
-          1: '标题式',
-        },
       },
       'game-grid': {
         name: '游戏列表',
-        variants: {
-          1: '4 列',
-        },
       },
       'game-grid-more': {
         name: '加载更多',
-        variants: {
-          1: '默认',
-        },
       },
       'ranking-podium': {
         name: '排行榜前三名',
-        variants: {
-          1: '默认',
-          2: '方块式',
-        },
       },
       'ranking-list': {
         name: '排行榜名次列表',
-        variants: {
-          1: '默认',
-          2: '表格式',
-        },
       },
       video: {
         name: '视频',
-        variants: {
-          1: '默认',
-          2: '带外框',
-        },
       },
       'provider-grid': {
         name: '厂商列表',
-        variants: {
-          1: '3 列',
-        },
       },
       'download-bar': {
         name: '下载栏',
-        variants: {
-          1: '默认',
-          2: '卡片式',
-        },
       },
       'payment-methods': {
         name: '支付方式',
-        variants: {
-          1: '默认',
-          2: '横滑式',
-        },
       },
       'footer-contact': {
         name: '页脚联系方式',
-        variants: {
-          1: '默认',
-        },
       },
       'footer-partners': {
         name: '页脚合作徽章',
-        variants: {
-          1: '默认',
-        },
       },
       'footer-license': {
         name: '页脚牌照说明',
-        variants: {
-          1: '默认',
-        },
       },
       'footer-brand': {
         name: '页脚品牌与版权',
-        variants: {
-          1: '默认',
-        },
       },
     },
   },

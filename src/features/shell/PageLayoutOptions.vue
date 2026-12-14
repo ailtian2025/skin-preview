@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import PageLayoutPreview, { previewKey } from '@/features/shell/PageLayoutPreview.vue'
 
 /**
  * 页面布局面板中展开的一栏：标题和收起按钮，下面是样式选项，部件有多种布局时再列出布局选项。
+ * 样式选项只显示缩略图（格子的选择器见 previewSelector(name, 样式编号)，由页面把部件渲染进来），
+ * 样式名称（如「样式 1」）只给读屏用；页面没有渲染缩略图时才显示名称。
  * 默认插槽放在选项下面（如模块组的组内模块列表）。选择和收起都通过事件交给上层。
  */
 defineProps<{
@@ -40,7 +43,7 @@ const { t } = useI18n()
     </header>
     <div
       v-if="variants?.length"
-      class="tiles"
+      class="tiles tiles-preview"
       role="radiogroup"
       :aria-label="`${title} · ${t('shell.variant')}`"
     >
@@ -57,9 +60,12 @@ const { t } = useI18n()
           :name="`${name}-variant`"
           :value="option.value"
           :checked="variant === option.value"
+          :aria-label="option.label"
           @change="emit('variant', option.value)"
         />
-        <span class="tile-label">{{ option.label }}</span>
+        <PageLayoutPreview :preview-id="previewKey(name, option.value)">
+          <span class="tile-label">{{ option.label }}</span>
+        </PageLayoutPreview>
       </label>
     </div>
     <div
@@ -147,6 +153,19 @@ const { t } = useI18n()
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
   gap: 6px;
+}
+
+/* 样式选项只有缩略图：每行一个；选中时副色系的底色露出一圈，像描边 */
+.tiles-preview {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+
+  /* 纵向排列让缩略图占满选项的宽度：缩略图的内容是绝对定位的，宽度不能由内容决定 */
+  .tile {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 3px;
+  }
 }
 
 /* 样式、布局两组选项各占一段，段首标注是哪一组 */

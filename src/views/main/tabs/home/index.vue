@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { usePageLayoutStore } from '@/stores/page-layout'
+import { useLayoutPreviewStore } from '@/stores/layout-preview'
 import { useSessionStore } from '@/stores/session'
 import { useCategoryNavStore, type CategoryKind } from '@/stores/category-nav'
 import { useLocaleStore } from '@/stores/locale'
@@ -53,15 +54,46 @@ function variantOf(widget: string): number | undefined {
 
 /**
  * 主轮播、营销图：待接入运营配置接口（接口会连同样式一起返回）。
- * 演示阶段按当前选中的样式取对应的一组图，左侧面板切换样式时图片跟着换。
+ * 演示阶段按样式取对应的一组图，左侧面板切换样式时图片跟着换。
  */
-const banners = computed(() => DEMO_BANNERS[variantOf('home/banner-carousel') ?? 1] ?? [])
-const promos = computed(() => DEMO_PROMOS[variantOf('home/promo-grid') ?? 1] ?? [])
-/** 视频区：演示阶段按当前选中的样式取对应的封面 */
-const video = computed(() => DEMO_VIDEOS[variantOf('home/video') ?? 1] ?? DEMO_VIDEOS[1]!)
-/** 支付方式：演示阶段按当前选中的样式取对应的一组 logo */
-const paymentMethods = computed(
-  () => DEMO_PAYMENT_METHODS[variantOf('home/payment-methods') ?? 1] ?? DEMO_PAYMENT_METHODS[1]!,
+const bannersOf = (variant = 1) => DEMO_BANNERS[variant] ?? []
+const promosOf = (variant = 1) => DEMO_PROMOS[variant] ?? []
+/** 视频区：演示阶段按样式取对应的封面 */
+const videoOf = (variant = 1) => DEMO_VIDEOS[variant] ?? DEMO_VIDEOS[1]!
+/** 支付方式：演示阶段按样式取对应的一组 logo */
+const paymentMethodsOf = (variant = 1) => DEMO_PAYMENT_METHODS[variant] ?? DEMO_PAYMENT_METHODS[1]!
+
+const banners = computed(() => bannersOf(variantOf('home/banner-carousel')))
+const promos = computed(() => promosOf(variantOf('home/promo-grid')))
+const video = computed(() => videoOf(variantOf('home/video')))
+const paymentMethods = computed(() => paymentMethodsOf(variantOf('home/payment-methods')))
+
+/** 缩略图中随样式变化的演示数据：按缩略图的样式取，其余数据与页面相同 */
+function previewData(widget: string, variant: number) {
+  switch (widget) {
+    case 'home/banner-carousel':
+      return { banners: bannersOf(variant) }
+    case 'home/promo-grid':
+      return { promos: promosOf(variant) }
+    case 'home/video':
+      return { video: videoOf(variant) }
+    case 'home/payment-methods':
+      return { paymentMethods: paymentMethodsOf(variant) }
+    default:
+      return undefined
+  }
+}
+
+/** 左侧面板中首页模块各样式的缩略图：模块按缩略图的样式换一份副本，模块组换的是外框样式 */
+const layoutPreview = useLayoutPreviewStore()
+const previews = computed(() =>
+  layoutPreview.previews.flatMap((preview) => {
+    if (preview.section === 'layout') return []
+    const item = pageLayout.previewItem(preview.section, preview.id, preview.variant)
+    if (!item) return []
+    const data = 'widget' in item ? previewData(item.widget, item.variant) : undefined
+    return [{ target: preview.target, item, data }]
+  }),
 )
 
 /** 分类名称按当前语言翻译（厂商名原样显示） */
@@ -195,6 +227,7 @@ function onOpenQuickEntry(key: string) {
     :providers="DEMO_PROVIDERS"
     :card-categories="cardCategories"
     :game-lists="gameLists"
+    :previews="previews"
     @open-banner="onOpenPromotion"
     @open-promo="onOpenPromotion"
     @install-app="onInstallApp"

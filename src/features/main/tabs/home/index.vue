@@ -27,7 +27,11 @@ import type {
   CategoryCardsProps,
 } from '@/widgets/home/category-cards/types'
 import type { ProviderGridEmits, ProviderGridProps } from '@/widgets/home/provider-grid/types'
-import type { ProviderCard, ProviderCardsEmits, ProviderCardsProps } from '@/widgets/home/provider-cards/types'
+import type {
+  ProviderCard,
+  ProviderCardsEmits,
+  ProviderCardsProps,
+} from '@/widgets/home/provider-cards/types'
 import type { GameGridNavEmits, GameGridNavProps } from '@/widgets/home/game-grid-nav/types'
 import type { GameGridMoreProps } from '@/widgets/home/game-grid-more/types'
 import type { JackpotProps } from '@/widgets/home/jackpot/types'
@@ -79,6 +83,29 @@ interface Banner {
   alt: string
 }
 
+/** 视频区的封面和视频地址 */
+interface Video {
+  poster: string
+  src?: string
+}
+
+/**
+ * 随样式变化的演示数据：页面按当前样式提供；左侧面板的缩略图按缩略图的样式另外提供（见 previews）
+ */
+interface VariantData {
+  banners: readonly Banner[]
+  promos: readonly Banner[]
+  video: Video
+  paymentMethods: PaymentMethodsProps['items']
+}
+
+/** 左侧面板的一张缩略图：把 item 渲染到 target（CSS 选择器）指向的格子中；data 中没有的数据用页面的 */
+interface Preview {
+  target: string
+  item: LayoutItem
+  data?: Partial<VariantData>
+}
+
 const props = defineProps<{
   header: readonly WidgetInstance[]
   modules: readonly LayoutItem[]
@@ -105,7 +132,7 @@ const props = defineProps<{
   /** 中奖排行，按名次排列；amount 为金额（不带货币），user 为已脱敏的用户名 */
   ranking: readonly { id: string; user: string; amount: number; avatar: string }[]
   /** 视频区：封面和视频地址；没有地址时点击播放只发出 play-video */
-  video: { poster: string; src?: string }
+  video: Video
   /** 首页底部的厂商列表（logo + 名称），点击发出 open-provider */
   providerLogos: ProviderGridProps['items']
   /** 首页底部的支付方式 logo */
@@ -136,6 +163,8 @@ const props = defineProps<{
   cardCategories: readonly CategoryCard[]
   /** 各游戏分类的列表，按配置项的 source 取用 */
   gameLists: Readonly<Record<string, { total: number; games: readonly GameCover[] }>>
+  /** 左侧面板中样式选项的缩略图，面板收起时为空 */
+  previews?: readonly Preview[]
 }>()
 
 const emit = defineEmits<{
@@ -207,17 +236,18 @@ type Listeners<E> = {
   ) => void
 }
 
-const bannerCarousel = computed<
-  Pick<BannerCarouselProps, 'slides'> & Listeners<BannerCarouselEmits>
->(() => ({
-  slides: props.banners,
+// 随样式变化的数据（主轮播、营销图、视频、支付方式）写成函数：页面用 props，缩略图用缩略图的数据
+const bannerCarousel = (
+  data: VariantData,
+): Pick<BannerCarouselProps, 'slides'> & Listeners<BannerCarouselEmits> => ({
+  slides: data.banners,
   onSelect: (id) => emit('open-banner', id),
-}))
+})
 
-const promoGrid = computed<PromoGridProps & Listeners<PromoGridEmits>>(() => ({
-  items: props.promos,
+const promoGrid = (data: VariantData): PromoGridProps & Listeners<PromoGridEmits> => ({
+  items: data.promos,
   onSelect: (id) => emit('open-promo', id),
-}))
+})
 
 const pwaBanner = computed<Listeners<PwaBannerEmits>>(() => ({
   onInstall: () => emit('install-app'),
@@ -311,11 +341,13 @@ const rankingList = computed<RankingListProps>(() => ({
   entries: rankingEntries.value.slice(3),
 }))
 
-const video = computed<Pick<VideoProps, 'poster' | 'src'> & Listeners<VideoEmits>>(() => ({
-  poster: props.video.poster,
-  src: props.video.src,
+const videoBindings = (
+  data: VariantData,
+): Pick<VideoProps, 'poster' | 'src'> & Listeners<VideoEmits> => ({
+  poster: data.video.poster,
+  src: data.video.src,
   onPlay: () => emit('play-video'),
-}))
+})
 
 const providerGrid = computed<ProviderGridProps & Listeners<ProviderGridEmits>>(() => ({
   items: props.providerLogos,
@@ -326,7 +358,9 @@ const downloadBar = computed<Listeners<DownloadBarEmits>>(() => ({
   onDownload: (platform) => emit('download-app', platform),
 }))
 
-const paymentMethods = computed<PaymentMethodsProps>(() => ({ items: props.paymentMethods }))
+const paymentMethodsBindings = (data: VariantData): PaymentMethodsProps => ({
+  items: data.paymentMethods,
+})
 
 const footerContact = computed<
   Pick<FooterContactProps, 'socials' | 'certifications'> & Listeners<FooterContactEmits>
@@ -461,17 +495,17 @@ function gameGridMore(source = ''): Pick<GameGridMoreProps, 'loaded' | 'total'> 
   return { loaded: list?.games.length ?? 0, total: list?.total ?? 0 }
 }
 
-/** 部件的运行时参数和事件监听；没有列出的部件只接收配置里的参数 */
-function runtimeBindings(item: WidgetInstance) {
+/** 部件的运行时参数和事件监听；没有列出的部件只接收配置里的参数。data 为随样式变化的数据 */
+function runtimeBindings(item: WidgetInstance, data: VariantData) {
   switch (item.widget) {
     case 'home/pwa-banner':
       return pwaBanner.value
     case 'home/top-nav':
       return topNav.value
     case 'home/banner-carousel':
-      return bannerCarousel.value
+      return bannerCarousel(data)
     case 'home/promo-grid':
-      return promoGrid.value
+      return promoGrid(data)
     case 'home/notice-bar':
       return noticeBar.value
     case 'home/quick-entry':
@@ -485,13 +519,13 @@ function runtimeBindings(item: WidgetInstance) {
     case 'home/ranking-list':
       return rankingList.value
     case 'home/video':
-      return video.value
+      return videoBindings(data)
     case 'home/provider-grid':
       return providerGrid.value
     case 'home/download-bar':
       return downloadBar.value
     case 'home/payment-methods':
-      return paymentMethods.value
+      return paymentMethodsBindings(data)
     case 'home/footer-contact':
       return footerContact.value
     case 'home/footer-partners':
@@ -526,11 +560,15 @@ const layoutBinding = (item: WidgetInstance) => {
   return layout ? { layout } : {}
 }
 
-const bindings = (item: WidgetInstance) => ({
+const bindings = (item: WidgetInstance, data: VariantData = props) => ({
   ...translateProps(item.props),
   ...layoutBinding(item),
-  ...runtimeBindings(item),
+  ...runtimeBindings(item, data),
 })
+
+/** 缩略图的部件参数：缩略图提供的数据优先，没有的用页面的 */
+const previewBindings = (item: WidgetInstance, preview: Preview) =>
+  bindings(item, { ...props, ...preview.data })
 </script>
 
 <template>
@@ -570,9 +608,27 @@ const bindings = (item: WidgetInstance) => ({
     </div>
   </div>
   <PagePlaceholder v-else :title="t('nav.home')" />
+  <!-- 左侧面板的缩略图：格子由面板提供，defer 等面板的格子渲染完成后再挂载；渲染方式与页面上相同，不吸顶 -->
+  <Teleport v-for="preview in previews" :key="preview.target" :to="preview.target" defer>
+    <div class="home-preview">
+      <component
+        :is="preview.item.frame ? resolveWidget(preview.item.frame) : NoFrame"
+        v-if="isWidgetGroup(preview.item)"
+      >
+        <div v-for="child in preview.item.children" :key="child.id">
+          <component :is="resolveWidget(child)" v-bind="previewBindings(child, preview)" />
+        </div>
+      </component>
+      <component
+        :is="resolveWidget(preview.item)"
+        v-else
+        v-bind="previewBindings(preview.item, preview)"
+      />
+    </div>
+  </Teleport>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .home {
   display: flex;
   flex-direction: column;
@@ -598,6 +654,14 @@ const bindings = (item: WidgetInstance) => ({
 .home-module.group {
   display: flex;
   flex-direction: column;
+}
+
+/* 缩略图：垫上内容区的底色和文字色，和页面上看到的一样；用 flex 让部件的外边距留在容器内 */
+.home-preview {
+  display: flex;
+  flex-direction: column;
+  color: var(--ep-color-text-default);
+  background: var(--ep-color-background-fill-body-default);
 }
 
 /* 吸顶模块：停在顶部区下方，盖住后面滚上来的模块；带背景色，连同上方间距一起遮住下面的内容 */

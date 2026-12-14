@@ -148,105 +148,47 @@ const messages: MessageSchema = {
     common: {
       'module-frame': {
         name: 'Moldura do módulo',
-        variants: {
-          1: 'Nenhuma',
-          2: 'Cartão',
-          3: 'Contorno',
-          4: 'Faixa com fundo',
-          5: 'Fundo texturizado',
-        },
       },
       'module-placeholder': {
         name: 'Espaço reservado',
-        variants: {
-          1: 'Contorno tracejado',
-          2: 'Cartão sólido',
-        },
       },
       'tab-bar': {
         name: 'Barra de navegação',
-        variants: {
-          1: 'Central elevada',
-          2: 'Ilustrada',
-        },
       },
     },
     home: {
       'pwa-banner': {
         name: 'Barra de instalação do app',
-        variants: {
-          1: 'Padrão',
-        },
       },
       'top-nav': {
         name: 'Barra de navegação superior',
-        variants: {
-          1: 'Padrão',
-          2: 'Centralizada',
-        },
       },
       'banner-carousel': {
         name: 'Carrossel principal',
-        variants: {
-          1: 'Padrão',
-          2: 'Largura total',
-        },
       },
       'promo-grid': {
         name: 'Banners promocionais',
-        variants: {
-          1: 'Grade 2×2',
-          2: 'Linha de 2',
-          3: 'Linha de 3',
-          4: '2 sobre 1',
-          5: '2 ao lado de 1',
-        },
       },
       'notice-bar': {
         name: 'Avisos e busca',
-        variants: {
-          1: 'Padrão',
-          2: 'Gradiente',
-        },
       },
       'account-info': {
         name: 'Informações da conta',
-        variants: {
-          1: 'Padrão',
-        },
       },
       'quick-entry': {
         name: 'Atalhos',
-        variants: {
-          1: 'Padrão',
-          2: 'Blocos',
-        },
       },
       jackpot: {
         name: 'Jackpot',
-        variants: {
-          1: 'Padrão',
-        },
       },
       'category-nav': {
         name: 'Categorias',
-        variants: {
-          1: 'Padrão',
-          2: 'Faixa',
-        },
       },
       'game-grid-nav': {
         name: 'Barra de título',
-        variants: {
-          1: 'Padrão',
-        },
       },
       'custom-cards': {
         name: 'Cartões personalizados',
-        variants: {
-          1: 'Padrão',
-          2: 'Fotográfico',
-        },
         layouts: {
           '1-3': '1 grande + 3 pequenos',
           '1-4': '1 faixa + 4 pequenos',
@@ -255,10 +197,6 @@ const messages: MessageSchema = {
       },
       'provider-cards': {
         name: 'Provedores em alta',
-        variants: {
-          1: 'Padrão',
-          2: 'Capa',
-        },
         layouts: {
           scroll: 'Rolagem',
           tile: 'Lado a lado',
@@ -266,86 +204,42 @@ const messages: MessageSchema = {
       },
       'category-cards': {
         name: 'Cartões de categoria',
-        variants: {
-          1: 'Com título',
-        },
       },
       'game-grid': {
         name: 'Lista de jogos',
-        variants: {
-          1: '4 colunas',
-        },
       },
       'game-grid-more': {
         name: 'Carregar mais',
-        variants: {
-          1: 'Padrão',
-        },
       },
       'ranking-podium': {
         name: 'Ranking: top 3',
-        variants: {
-          1: 'Padrão',
-          2: 'Blocos',
-        },
       },
       'ranking-list': {
         name: 'Ranking: lista',
-        variants: {
-          1: 'Padrão',
-          2: 'Tabela',
-        },
       },
       video: {
         name: 'Vídeo',
-        variants: {
-          1: 'Padrão',
-          2: 'Com moldura',
-        },
       },
       'provider-grid': {
         name: 'Lista de provedores',
-        variants: {
-          1: '3 colunas',
-        },
       },
       'download-bar': {
         name: 'Barra de download',
-        variants: {
-          1: 'Padrão',
-          2: 'Cartão',
-        },
       },
       'payment-methods': {
         name: 'Formas de pagamento',
-        variants: {
-          1: 'Padrão',
-          2: 'Deslizante',
-        },
       },
       'footer-contact': {
         name: 'Contatos do rodapé',
-        variants: {
-          1: 'Padrão',
-        },
       },
       'footer-partners': {
         name: 'Parceiros do rodapé',
-        variants: {
-          1: 'Padrão',
-        },
       },
       'footer-license': {
         name: 'Licença do rodapé',
-        variants: {
-          1: 'Padrão',
-        },
       },
       'footer-brand': {
         name: 'Marca do rodapé',
-        variants: {
-          1: 'Padrão',
-        },
       },
     },
   },

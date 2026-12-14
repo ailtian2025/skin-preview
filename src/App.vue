@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { SCHEMES, THEME_SCHEMES, THEMES, useThemeStore } from '@/stores/theme'
 import { useLocaleStore } from '@/stores/locale'
 import { usePageLayoutStore } from '@/stores/page-layout'
+import { useLayoutPreviewStore, type LayoutPreview } from '@/stores/layout-preview'
 import { useSessionStore } from '@/stores/session'
 import { useCategoryNavStore } from '@/stores/category-nav'
 import type { HomeSection } from '@/config/page-layout'
@@ -50,10 +51,11 @@ const label = (key: string, fallback: string) => (te(key) ? t(key) : fallback)
 // 部件名 "<分组>/<部件>" 对应语言文件中的 widgets.<分组>.<部件>
 const widgetKey = (widget: string) => `widgets.${widget.replace('/', '.')}`
 const widgetLabel = (widget: string) => label(`${widgetKey(widget)}.name`, widget)
+// 样式不单独起名，统一叫「样式 N」：面板中看缩略图区分，名称只给读屏用
 const variantOptions = (widget: string) =>
   (WIDGETS.find((entry) => entry.name === widget)?.variants ?? []).map((value) => ({
     value,
-    label: label(`${widgetKey(widget)}.variants.${value}`, t('shell.variantN', { n: value })),
+    label: t('shell.variantN', { n: value }),
   }))
 // 布局名对应语言文件中的 widgets.<分组>.<部件>.layouts.<布局>，缺少文案时直接显示布局名
 const layoutOptions = (widget: string) =>
@@ -129,6 +131,19 @@ function onHomeToggle(group: string, id: string, enabled: boolean) {
   if (isHomeSection(group)) pageLayout.setHomeEnabled(group, id, enabled)
 }
 
+// 样式选项的缩略图：面板只提供格子，由页面（views/main、views/main/tabs/home）把部件渲染进去
+const layoutPreview = useLayoutPreviewStore()
+function onPreviews(
+  list: readonly { target: string; group: string | null; id: string; variant: number }[],
+) {
+  layoutPreview.setPreviews(
+    list.flatMap(({ group, ...preview }): LayoutPreview[] => {
+      if (group === null) return [{ ...preview, section: 'layout' }]
+      return isHomeSection(group) ? [{ ...preview, section: group }] : []
+    }),
+  )
+}
+
 const localeStore = useLocaleStore()
 const { locale } = storeToRefs(localeStore)
 
@@ -159,6 +174,7 @@ const providerCategories = computed({
           @home-layout="onHomeLayout"
           @move="onHomeMove"
           @toggle="onHomeToggle"
+          @previews="onPreviews"
         />
       </div>
     </aside>

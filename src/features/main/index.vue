@@ -78,6 +78,8 @@ const props = defineProps<{
   active: string
   /** 底部导航栏使用的部件和样式，来自页面布局配置 */
   tabBar: WidgetConfig
+  /** 左侧面板的缩略图：把 tabBar 指定的样式渲染到 target（CSS 选择器）指向的格子中 */
+  tabBarPreviews?: readonly { target: string; tabBar: WidgetConfig }[]
 }>()
 
 const TabBar = computed(() => resolveWidget(props.tabBar))
@@ -183,10 +185,21 @@ onBeforeUnmount(() => {
         @select="emit('select', $event)"
       />
     </div>
+    <!-- 左侧面板的缩略图：格子由面板提供，defer 等面板的格子渲染完成后再挂载 -->
+    <Teleport v-for="preview in tabBarPreviews" :key="preview.target" :to="preview.target" defer>
+      <div class="tab-bar-preview">
+        <component
+          :is="resolveWidget(preview.tabBar)"
+          :items="tabs"
+          :center="center"
+          :active="active"
+        />
+      </div>
+    </Teleport>
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .tab-layout {
   display: flex;
   flex-direction: column;
@@ -213,5 +226,10 @@ onBeforeUnmount(() => {
   bottom: 0;
   z-index: 10;
   width: 390px;
+}
+
+/* 缩略图垫上内容区的底色：导航栏透明的部分（如样式 1 凸起两侧）和页面上一样透出内容区 */
+.tab-bar-preview {
+  background: var(--ep-color-background-fill-body-default);
 }
 </style>

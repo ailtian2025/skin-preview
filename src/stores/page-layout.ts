@@ -76,7 +76,7 @@ function movedIds(initial: readonly string[], current: readonly string[]): Set<s
     }
   }
   const kept = new Set<string>()
-  for (let i = 0, j = 0; i < initial.length && j < current.length; ) {
+  for (let i = 0, j = 0; i < initial.length && j < current.length;) {
     const id = current[j] ?? ''
     if (initial[i] === id) {
       kept.add(id)
@@ -266,11 +266,23 @@ export const usePageLayoutStore = defineStore('page-layout', () => {
     if (item) item.enabled = enabled
   }
 
+  /**
+   * 左侧面板缩略图用：首页正在显示的某一项（含模块组内的部件）换成指定样式后的副本，不修改布局；
+   * 模块组换的是外框的样式。该项没有显示、没有这个样式或模块组没有外框时返回 undefined
+   */
+  function previewItem(section: HomeSection, id: string, variant: number): LayoutItem | undefined {
+    const item = locate(visibleHome.value[section], id)?.item
+    const target = item && variantTarget(item)
+    if (!item || !target || !hasVariant(target.widget, variant)) return undefined
+    return isWidgetGroup(item) ? { ...item, frame: { ...target, variant } } : { ...item, variant }
+  }
+
   return {
     layout,
     home,
     visibleHome,
     query,
+    previewItem,
     setLayoutVariant,
     setHomeVariant,
     setHomeLayout,

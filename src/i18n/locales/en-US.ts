@@ -148,105 +148,47 @@ const messages: MessageSchema = {
     common: {
       'module-frame': {
         name: 'Module frame',
-        variants: {
-          1: 'None',
-          2: 'Card',
-          3: 'Outline',
-          4: 'Full-width fill',
-          5: 'Textured fill',
-        },
       },
       'module-placeholder': {
         name: 'Placeholder',
-        variants: {
-          1: 'Dashed outline',
-          2: 'Solid card',
-        },
       },
       'tab-bar': {
         name: 'Tab bar',
-        variants: {
-          1: 'Raised center',
-          2: 'Illustrated',
-        },
       },
     },
     home: {
       'pwa-banner': {
         name: 'PWA install bar',
-        variants: {
-          1: 'Default',
-        },
       },
       'top-nav': {
         name: 'Top navigation bar',
-        variants: {
-          1: 'Default',
-          2: 'Centered',
-        },
       },
       'banner-carousel': {
         name: 'Main carousel',
-        variants: {
-          1: 'Default',
-          2: 'Full width',
-        },
       },
       'promo-grid': {
         name: 'Promo tiles',
-        variants: {
-          1: 'Grid 2×2',
-          2: 'Row of 2',
-          3: 'Row of 3',
-          4: '2 over 1',
-          5: '2 beside 1',
-        },
       },
       'notice-bar': {
         name: 'Notice & search',
-        variants: {
-          1: 'Default',
-          2: 'Gradient',
-        },
       },
       'account-info': {
         name: 'Account info',
-        variants: {
-          1: 'Default',
-        },
       },
       'quick-entry': {
         name: 'Quick entries',
-        variants: {
-          1: 'Default',
-          2: 'Tiles',
-        },
       },
       jackpot: {
         name: 'Jackpot',
-        variants: {
-          1: 'Default',
-        },
       },
       'category-nav': {
         name: 'Category tabs',
-        variants: {
-          1: 'Default',
-          2: 'Strip',
-        },
       },
       'game-grid-nav': {
         name: 'Title bar',
-        variants: {
-          1: 'Default',
-        },
       },
       'custom-cards': {
         name: 'Custom cards',
-        variants: {
-          1: 'Default',
-          2: 'Photo',
-        },
         layouts: {
           '1-3': '1 large + 3 small',
           '1-4': '1 banner + 4 small',
@@ -255,10 +197,6 @@ const messages: MessageSchema = {
       },
       'provider-cards': {
         name: 'Hot providers',
-        variants: {
-          1: 'Default',
-          2: 'Cover',
-        },
         layouts: {
           scroll: 'Scroll',
           tile: 'Tile',
@@ -266,86 +204,42 @@ const messages: MessageSchema = {
       },
       'category-cards': {
         name: 'Category cards',
-        variants: {
-          1: 'With title',
-        },
       },
       'game-grid': {
         name: 'Game list',
-        variants: {
-          1: '4 columns',
-        },
       },
       'game-grid-more': {
         name: 'Load more',
-        variants: {
-          1: 'Default',
-        },
       },
       'ranking-podium': {
         name: 'Ranking top 3',
-        variants: {
-          1: 'Default',
-          2: 'Blocks',
-        },
       },
       'ranking-list': {
         name: 'Ranking list',
-        variants: {
-          1: 'Default',
-          2: 'Table',
-        },
       },
       video: {
         name: 'Video',
-        variants: {
-          1: 'Default',
-          2: 'Framed',
-        },
       },
       'provider-grid': {
         name: 'Provider list',
-        variants: {
-          1: '3 columns',
-        },
       },
       'download-bar': {
         name: 'Download bar',
-        variants: {
-          1: 'Default',
-          2: 'Card',
-        },
       },
       'payment-methods': {
         name: 'Payment methods',
-        variants: {
-          1: 'Default',
-          2: 'Scrolling',
-        },
       },
       'footer-contact': {
         name: 'Footer contacts',
-        variants: {
-          1: 'Default',
-        },
       },
       'footer-partners': {
         name: 'Footer partners',
-        variants: {
-          1: 'Default',
-        },
       },
       'footer-license': {
         name: 'Footer license',
-        variants: {
-          1: 'Default',
-        },
       },
       'footer-brand': {
         name: 'Footer brand',
-        variants: {
-          1: 'Default',
-        },
       },
     },
   },

@@ -92,7 +92,7 @@ src/widgets/
 - **样式可互换**：同一部件的所有样式接收相同的 props、发出相同的事件（定义在 `types.ts`），切换样式时不需要改任何传参。
 - **布局**：部件可以有多种布局（如热门厂商 `home/provider-cards` 的滑动 / 平铺），与样式是两个维度：每个样式都要支持全部布局。在 `types.ts` 中导出 `LAYOUTS`（布局名数组，第一项是默认布局），样式通过 `layout` prop 接收；`registry` 自动收集，左侧面板在样式选项下面列出布局选项，显示名称写在每种语言的 `widgets.<分组>.<部件>.layouts.<布局名>`（缺少时显示布局名）。只在部件需要由配置或面板选择布局时导出 `LAYOUTS`；由数据决定形状的（如分类卡片按分类类型切换 `layout`）不要导出。
 - **按需加载**：每个样式单独打包，第一次渲染到时才下载。因此样式组件的 CSS 会晚于使用方插入，**不要在 features 里给 `<component :is>` 的根元素写定位、尺寸等样式**（会被样式组件自己的根样式覆盖），需要时包一层容器，把样式写在容器上。
-- **新增样式**：在部件目录添加下一个编号的 `.vue` 文件，然后在每种语言的 `widgets.<分组>.<部件>.variants.<编号>` 中添加显示名称（缺少名称时面板显示「样式 N」）。
+- **新增样式**：在部件目录添加下一个编号的 `.vue` 文件即可。样式不单独起名，面板中统一叫「样式 N」（`shell.variantN`，只给读屏用），靠缩略图区分。
 - **新增组合部件**：新建 `src/widgets/<分组>/<部件>/`，放入 `types.ts` 和至少一个样式文件 `1.vue`，在每种语言的 `widgets.<分组>.<部件>.name` 中添加部件名称。
 
 以上目录规则由自定义 lint 规则 `app/widget-structure`（`eslint/rules/widget-structure.ts`）检查：`src/widgets/` 下出现 `registry.ts` 以外的文件、分组目录下直接放文件、分组或部件目录名不是小写短横线、样式文件不是编号命名、从部件目录外直接引入样式或内部文件（应通过 `registry` 和 `types`）、跨分组引用（`common` 引用页面分组，或页面分组之间互相引用），都会报错。
@@ -131,6 +131,7 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
 - **新增首页模块**：在 `home.header`、`home.modules` 或某个模块组的 `children` 中加一项即可，不需要改 features。
 - **运行时状态**：配置文件只是初始值，运行时由 `src/stores/page-layout.ts` 的 `usePageLayoutStore()` 维护。左侧面板 `features/shell/PageLayoutEditor.vue` 按分组列出模块，可以切换样式、组内上移下移、勾选是否显示，修改只能通过该 store 的方法（第一个参数是分组 `'header' | 'modules'`）。首页只渲染 `visibleHome.header` / `visibleHome.modules`（`enabled !== false` 的模块）。
 - **地址栏参数**：面板的修改保存在地址栏参数里（不存 `localStorage`），刷新或分享链接后还原，只记录与配置文件不同的部分，例如 `?tabBar=2&modules=promo.3,notice@4,games-hot(hot-providers~tile,hot-more:off)`（`.N` 样式、`~name` 布局、`@N` 位置、`:off` / `:on` 显示、括号里是组内的改动）。参数的解析和生成在 `src/stores/page-layout.ts`（store 的 `query`、`LAYOUT_QUERY_KEYS`），写回地址栏在 `src/router/index.ts`：store 是唯一来源，每次跳转和每次修改后用 `router.replace` 同步，页面里的跳转不需要自己带这些参数。参数名 `tabBar`、`header`、`modules` 留给布局使用，其他功能不要占用。
+- **样式缩略图**：面板展开某一项时，每个样式选项只显示该样式的缩略图（不显示名称）。面板（`features/shell/PageLayoutPreview.vue`）只提供空的格子，并通过 `previews` 事件把需要的缩略图写进 `src/stores/layout-preview.ts`；部件由页面自己渲染进格子（`<Teleport :to="target" defer>`），用的是页面的真实数据，跟随主题、语言和登录状态。公共部件由 `views/main` → `features/main` 渲染，首页模块由 `views/main/tabs/home` → `features/main/tabs/home` 渲染（模块副本由 store 的 `previewItem()` 生成，随样式变化的演示数据在 views 的 `previewData()` 中按样式另取）。当前不在对应页面时没有缩略图，格子里改为显示样式名称「样式 N」。新增部件不需要额外处理；部件的数据随样式变化时，在 `previewData()` 中补上。
 - **渲染**：页面（views）把 `layout.tabBar` / `visibleHome.header` / `visibleHome.modules` 传给 features；features 用 `resolveWidget(config)` 取得组件，再用 `<component :is>` 渲染（首页见 `features/main/tabs/home/index.vue`，顶部区和吸顶模块的吸顶都写在外层容器上）。类型从 `@/widgets/registry` 和 `@/widgets/<分组>/<部件>/types` 引入。
 
 ## 屏幕自适应

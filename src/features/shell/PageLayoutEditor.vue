@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageLayoutRow from '@/features/shell/PageLayoutRow.vue'
 import PageLayoutOptions from '@/features/shell/PageLayoutOptions.vue'
+import { previewSelector } from '@/features/shell/PageLayoutPreview.vue'
 
 /**
  * 页面布局面板：切换公共部件（如底部导航）的样式；首页模块可勾选是否显示、切换样式、调整顺序。
@@ -12,6 +13,7 @@ import PageLayoutOptions from '@/features/shell/PageLayoutOptions.vue'
  * - 第三栏：点击第二栏中组内的模块后展开它的选项。
  * 每栏同时只展开一项，再次点击该行、点栏右上角的收起按钮或按 Esc（先收最右边一栏）收起。未勾选的模块不能展开。
  * 首页模块只能在所在分组内调整顺序，组内的模块只能在组内调整顺序。
+ * 展开的栏中每个样式选项都有缩略图：面板只提供空的格子，通过 previews 事件告诉上层当前有哪些格子，由页面把部件渲染进去。
  * 位于应用外壳（.page 之外），跟随当前主题，直接使用 --ep- 语义变量。所有修改都通过事件交给上层。
  */
 interface LayoutRow {
@@ -40,6 +42,17 @@ interface GroupRow {
 
 type HomeRow = LayoutRow | GroupRow
 
+/**
+ * 一张缩略图：把 id 对应的部件（模块组为整组，换的是外框样式）按 variant 渲染到 target（CSS 选择器）指向的格子中。
+ * group 为首页分组 id，公共部件为 null
+ */
+interface LayoutPreview {
+  target: string
+  group: string | null
+  id: string
+  variant: number
+}
+
 interface HomeGroup {
   /** 分组标识，原样随事件抛出（如 header、modules） */
   id: string
@@ -65,23 +78,20 @@ const emit = defineEmits<{
   'home-layout': [group: string, id: string, layout: string]
   move: [group: string, id: string, offset: number]
   toggle: [group: string, id: string, enabled: boolean]
+  /** 当前展开的栏中需要渲染的缩略图；全部收起时为空数组 */
+  previews: [previews: readonly LayoutPreview[]]
 }>()
 
 const { t } = useI18n()
 
 const isGroupRow = (row: HomeRow): row is GroupRow => 'children' in row
 
-const currentLabel = (row: Pick<GroupRow, 'variant' | 'variants'>) =>
-  row.variants?.find((variant) => variant.value === row.variant)?.label ?? ''
-
 const layoutsOf = (row: HomeRow) => (isGroupRow(row) ? [] : (row.layouts ?? []))
 const layoutOf = (row: HomeRow) => (isGroupRow(row) ? undefined : row.layout)
 
-/** 行右侧的摘要：当前样式，有多种布局时再加上当前布局 */
+/** 行右侧的摘要：有多种布局时显示当前布局；样式不显示名称，看展开后的缩略图 */
 const summaryLabel = (row: HomeRow) =>
-  [currentLabel(row), layoutsOf(row).find((layout) => layout.value === layoutOf(row))?.label]
-    .filter(Boolean)
-    .join(' · ')
+  layoutsOf(row).find((layout) => layout.value === layoutOf(row))?.label ?? ''
 
 /** 有可以展开的内容：有样式 / 布局选项，或者是模块组（展开后列出组内的模块） */
 const expandable = (row: HomeRow) =>
@@ -196,6 +206,31 @@ watch(
 
 onBeforeUnmount(() => document.removeEventListener('keydown', onKeyDown))
 
+// ---- 缩略图 ----
+
+/** 展开的栏中每个样式选项一张缩略图；格子的 name 与下方模板中 PageLayoutOptions 的 name 一致 */
+const previews = computed<LayoutPreview[]>(() => {
+  const list: LayoutPreview[] = []
+  const add = (name: string, group: string | null, row: HomeRow) => {
+    for (const { value } of row.variants ?? []) {
+      list.push({ target: previewSelector(name, value), group, id: row.id, variant: value })
+    }
+  }
+  const entry = openEntry.value
+  if (entry) add(`detail-${entry.key}`, entry.group, entry.row)
+  if (openGroup.value && openChild.value) {
+    add(`child-${openChild.value.id}`, openGroup.value.section, openChild.value)
+  }
+  return list
+})
+
+/** 内容不变时不重复通知（行的数据每次修改都会重新生成） */
+const previewsKey = computed(() => JSON.stringify(previews.value))
+
+// 等格子渲染到页面上之后再通知，页面的 Teleport 才找得到目标；组件卸载时清空
+watch(previewsKey, () => emit('previews', previews.value), { flush: 'post' })
+onBeforeUnmount(() => emit('previews', []))
+
 function onDetailVariant(variant: number) {
   const entry = openEntry.value
   if (!entry) return
@@ -243,7 +278,6 @@ function onChildLayout(layout: string) {
           :key="row.id"
           :data-key="layoutKey(row.id)"
           :title="row.title"
-          :summary="currentLabel(row)"
           :expandable="expandable(row)"
           :can-open="canOpen(row)"
           :open="openEntry?.key === layoutKey(row.id)"
