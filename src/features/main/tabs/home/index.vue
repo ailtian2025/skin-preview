@@ -97,6 +97,14 @@ interface VariantData {
   promos: readonly Banner[]
   video: Video
   paymentMethods: PaymentMethodsProps['items']
+  /** 各游戏分类的列表，见 props.gameLists */
+  gameLists: Readonly<Record<string, GameList>>
+}
+
+/** 一个游戏分类的列表：总数和已加载的游戏 */
+interface GameList {
+  total: number
+  games: readonly GameCover[]
 }
 
 /** 左侧面板的一张缩略图：把 item 渲染到 target（CSS 选择器）指向的格子中；data 中没有的数据用页面的 */
@@ -162,7 +170,7 @@ const props = defineProps<{
   /** 分类卡片显示的分类（与分类导航相反的一种），名称已翻译；key 与首页某个模块的 id 相同时，点击后滚动到该模块 */
   cardCategories: readonly CategoryCard[]
   /** 各游戏分类的列表，按配置项的 source 取用 */
-  gameLists: Readonly<Record<string, { total: number; games: readonly GameCover[] }>>
+  gameLists: Readonly<Record<string, GameList>>
   /** 左侧面板中样式选项的缩略图，面板收起时为空 */
   previews?: readonly Preview[]
 }>()
@@ -236,7 +244,7 @@ type Listeners<E> = {
   ) => void
 }
 
-// 随样式变化的数据（主轮播、营销图、视频、支付方式）写成函数：页面用 props，缩略图用缩略图的数据
+// 随样式变化的数据（主轮播、营销图、视频、支付方式、游戏列表）写成函数：页面用 props，缩略图用缩略图的数据
 const bannerCarousel = (
   data: VariantData,
 ): Pick<BannerCarouselProps, 'slides'> & Listeners<BannerCarouselEmits> => ({
@@ -481,10 +489,16 @@ function gameGridNav(source = ''): Pick<GameGridNavProps, 'count'> & Listeners<G
   }
 }
 
-/** 游戏列表：取配置项 source 对应的游戏 */
-function gameGrid(source = ''): GameGridProps & Listeners<GameGridEmits> {
+/**
+ * 游戏列表：取配置项 source 对应的游戏；奖池金额总是提供，是否在首格显示奖池大图由配置项的 showJackpot 决定
+ */
+function gameGrid(
+  data: VariantData,
+  source = '',
+): Pick<GameGridProps, 'games' | 'jackpot'> & Listeners<GameGridEmits> {
   return {
-    games: props.gameLists[source]?.games ?? [],
+    games: data.gameLists[source]?.games ?? [],
+    jackpot: jackpot.value.amount,
     onSelect: (id) => emit('open-game', id),
   }
 }
@@ -543,7 +557,7 @@ function runtimeBindings(item: WidgetInstance, data: VariantData) {
     case 'home/category-cards':
       return categoryCards.value
     case 'home/game-grid':
-      return gameGrid(item.source)
+      return gameGrid(data, item.source)
     case 'home/game-grid-more':
       return gameGridMore(item.source)
     default:

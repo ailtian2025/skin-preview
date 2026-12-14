@@ -17,6 +17,7 @@ import {
   DEMO_BANNERS,
   DEMO_CATEGORIES,
   DEMO_CERTIFICATIONS,
+  DEMO_GAME_COVERS,
   DEMO_GAME_LISTS,
   DEMO_JACKPOT,
   DEMO_PARTNERS,
@@ -42,11 +43,16 @@ const localeStore = useLocaleStore()
 /** 注册奖励：待接入活动接口，先用设计稿上的金额 */
 const registerBonus = { amount: 999, currency: 'BRL' }
 
-/** 首页内容模块中某个部件当前选中的样式编号（含模块组内的部件）；未使用该部件时为 undefined */
-function variantOf(widget: string): number | undefined {
+/**
+ * 首页内容模块中某个部件当前选中的样式编号（含模块组内的部件）；未使用该部件时为 undefined。
+ * 传 source 时只找该数据来源的实例（如热门游戏的游戏列表）
+ */
+function variantOf(widget: string, source?: string): number | undefined {
   for (const item of pageLayout.home.modules) {
     const items = 'children' in item ? item.children : [item]
-    const found = items.find((child) => child.widget === widget)
+    const found = items.find(
+      (child) => child.widget === widget && (source === undefined || child.source === source),
+    )
     if (found) return found.variant
   }
   return undefined
@@ -69,7 +75,15 @@ const video = computed(() => videoOf(variantOf('home/video')))
 const paymentMethods = computed(() => paymentMethodsOf(variantOf('home/payment-methods')))
 
 /** 缩略图中随样式变化的演示数据：按缩略图的样式取，其余数据与页面相同 */
-function previewData(widget: string, variant: number) {
+function previewData({
+  widget,
+  variant,
+  source,
+}: {
+  widget: string
+  variant: number
+  source?: string
+}) {
   switch (widget) {
     case 'home/banner-carousel':
       return { banners: bannersOf(variant) }
@@ -79,6 +93,10 @@ function previewData(widget: string, variant: number) {
       return { video: videoOf(variant) }
     case 'home/payment-methods':
       return { paymentMethods: paymentMethodsOf(variant) }
+    case 'home/game-grid':
+      return source
+        ? { gameLists: { ...gameLists.value, [source]: gameListOf(source, variant) } }
+        : undefined
     default:
       return undefined
   }
@@ -91,7 +109,7 @@ const previews = computed(() =>
     if (preview.section === 'layout') return []
     const item = pageLayout.previewItem(preview.section, preview.id, preview.variant)
     if (!item) return []
-    const data = 'widget' in item ? previewData(item.widget, item.variant) : undefined
+    const data = 'widget' in item ? previewData(item) : undefined
     return [{ target: preview.target, item, data }]
   }),
 )
@@ -120,18 +138,29 @@ const showcase = computed(() => ({
   items: DEMO_SHOWCASE.items.map((item) => ({ ...item, label: t(item.label) })),
 }))
 
-/** 各游戏分类的列表（热门、PG、TaDa）：只显示第一页；演示时循环同一组封面，id 加上序号保证唯一 */
-const gameLists = Object.fromEntries(
-  Object.entries(DEMO_GAME_LISTS).map(([source, { total, pageSize, covers }]) => [
-    source,
-    {
-      total,
-      games: Array.from({ length: pageSize }, (_, index) => {
-        const cover = covers[index % covers.length]!
-        return { ...cover, id: `${cover.id}-${index}` }
-      }),
-    },
-  ]),
+/**
+ * 一个游戏分类的列表（热门、PG、TaDa）：只显示第一页；演示时按游戏列表的样式取一组封面循环使用，id 加上序号保证唯一
+ */
+function gameListOf(source: string, variant = 1) {
+  const { total = 0, pageSize = 0 } = DEMO_GAME_LISTS[source] ?? {}
+  const covers = DEMO_GAME_COVERS[variant] ?? DEMO_GAME_COVERS[1]!
+  return {
+    total,
+    games: Array.from({ length: pageSize }, (_, index) => {
+      const cover = covers[index % covers.length]!
+      return { ...cover, id: `${cover.id}-${index}` }
+    }),
+  }
+}
+
+/** 各游戏分类的列表：封面随各自游戏列表的样式变化 */
+const gameLists = computed(() =>
+  Object.fromEntries(
+    Object.keys(DEMO_GAME_LISTS).map((source) => [
+      source,
+      gameListOf(source, variantOf('home/game-grid', source)),
+    ]),
+  ),
 )
 
 /** 点击轮播图或营销图：活动详情页完成前先跳到优惠页 */

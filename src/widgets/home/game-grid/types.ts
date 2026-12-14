@@ -13,6 +13,13 @@ export interface GameCover {
 export interface GameGridProps {
   /** 已加载的游戏 */
   games: readonly GameCover[]
+  /**
+   * 是否在列表首格显示奖池大图（占 2 × 2 格，如热门游戏），默认 false；只有样式 2 显示，样式 1 忽略。
+   * 由配置决定，金额由页面通过 jackpot 提供
+   */
+  showJackpot?: boolean
+  /** 奖池金额，已格式化（不带货币符号）；不传时不显示奖池大图 */
+  jackpot?: string
 }
 
 export type GameGridEmits = {

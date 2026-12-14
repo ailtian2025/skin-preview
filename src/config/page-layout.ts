@@ -212,11 +212,12 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
             variant: 1,
           },
           {
-            // 游戏列表按 source 由页面提供
+            // 游戏列表按 source 由页面提供；样式 2 在首格显示奖池大图（金额由页面提供）
             id: 'hot-games',
             widget: 'home/game-grid',
             variant: 1,
             source: 'hot',
+            props: { showJackpot: true },
           },
           {
             // 加载进度和「加载更多」：数量按 source 由页面提供；点击暂不处理

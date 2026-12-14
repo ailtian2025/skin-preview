@@ -77,6 +77,14 @@ import gameFortuneOx from '@/assets/demo/games/fortune-ox.webp'
 import gameThreePirateBarrels from '@/assets/demo/games/3-pirate-barrels.webp'
 import gameThreePotsRiches from '@/assets/demo/games/3pots-riches.webp'
 import gameSherwoodCoins from '@/assets/demo/games/sherwood-coins.webp'
+import gameLuckyCloverLady from '@/assets/demo/games/v2/lucky-clover-lady.webp'
+import gameGemSaviourSword2 from '@/assets/demo/games/v2/gem-saviour-sword.webp'
+import gameTreasuresOfAztec from '@/assets/demo/games/v2/treasures-of-aztec.webp'
+import gameForgeOfWealth from '@/assets/demo/games/v2/forge-of-wealth.webp'
+import gameBikiniParadise from '@/assets/demo/games/v2/bikini-paradise.webp'
+import gameSnakesAndLadders from '@/assets/demo/games/v2/snakes-and-ladders.webp'
+import gameUltimateStriker from '@/assets/demo/games/v2/ultimate-striker.webp'
+import gameBaccaratDeluxe from '@/assets/demo/games/v2/baccarat-deluxe.webp'
 import cardsGameImage from '@/assets/demo/showcase/cards-game.webp'
 import fishingIcon from '@/assets/demo/showcase/fishing.webp'
 import sportsIcon from '@/assets/demo/showcase/sports.webp'
@@ -349,7 +357,13 @@ export const DEMO_SHOWCASE = {
       art: showcaseSportsArt,
       backdrop: sportsBackdrop,
     },
-    { key: 'live', label: 'home.showcase.live', icon: liveIcon, art: showcaseLiveArt, backdrop: liveBackdrop },
+    {
+      key: 'live',
+      label: 'home.showcase.live',
+      icon: liveIcon,
+      art: showcaseLiveArt,
+      backdrop: liveBackdrop,
+    },
     // 1-4 布局的第 4 张小卡、2-3 布局的中卡（样式 1 的中卡右侧用 image）
     {
       key: 'slot',
@@ -390,38 +404,75 @@ export const DEMO_PROVIDERS = [
     monoLogo: inoutMono,
     games: 120,
   },
-  { key: 'cp', name: 'CP Games', image: cpCard, cover: cpCover, logo: cpLogo, monoLogo: cpMono, games: 120 },
+  {
+    key: 'cp',
+    name: 'CP Games',
+    image: cpCard,
+    cover: cpCover,
+    logo: cpLogo,
+    monoLogo: cpMono,
+    games: 120,
+  },
   { key: 'jdb', name: 'JDB Games', image: jdbCard, logo: jdbLogo, games: 120 },
 ] as const
 
-/** 游戏封面：设计稿中热门、PG、TaDa 三个列表用的是同一组封面 */
-const DEMO_COVERS = [
-  { id: 'fortune-tiger', name: 'Fortune Tiger', image: gameFortuneTiger },
-  { id: 'go-high-safari', name: 'Go High Safari', image: gameGoHighSafari },
-  { id: 'caishen-wins', name: 'Caishen Wins', image: gameCaishenWins },
-  { id: 'gem-saviour-sword', name: 'Gem Saviour Sword', image: gameGemSaviourSword },
-  { id: 'mahjong-ways-2', name: 'Mahjong Ways 2', image: gameMahjongWays2 },
-  { id: 'fortune-mouse', name: 'Fortune Mouse', image: gameFortuneMouse },
-  { id: 'go-high-harvest', name: 'Go High Harvest', image: gameGoHighHarvest },
-  { id: 'go-high-panda', name: 'Go High Panda', image: gameGoHighPanda },
-  { id: 'go-high-safari', name: 'Go High Safari', image: gameGoHighSafari },
-  { id: 'mahjong-ways-2', name: 'Mahjong Ways 2', image: gameMahjongWays2 },
-  { id: 'fortune-ox', name: 'Fortune Ox', image: gameFortuneOx },
-  { id: '3-pirate-barrels', name: '3 Pirate Barrels', image: gameThreePirateBarrels },
-  { id: '3pots-riches', name: '3Pots Riches', image: gameThreePotsRiches },
-  { id: '3-pirate-barrels', name: '3 Pirate Barrels', image: gameThreePirateBarrels },
-  { id: 'caishen-wins', name: 'Caishen Wins', image: gameCaishenWins },
-  { id: 'sherwood-coins', name: 'Sherwood Coins', image: gameSherwoodCoins },
-]
+/** 一张演示游戏封面 */
+interface DemoCover {
+  id: string
+  name: string
+  image: string
+}
+
+/**
+ * 游戏封面，按游戏列表的样式取：设计稿中热门、PG、TaDa 三个列表用的是同一组封面。
+ * 样式 2 用金辉绿设计稿的一组（名称、厂商标志都画在封面上，与样式 1 的封面一样）
+ */
+export const DEMO_GAME_COVERS: Readonly<Record<number, readonly DemoCover[]>> = {
+  1: [
+    { id: 'fortune-tiger', name: 'Fortune Tiger', image: gameFortuneTiger },
+    { id: 'go-high-safari', name: 'Go High Safari', image: gameGoHighSafari },
+    { id: 'caishen-wins', name: 'Caishen Wins', image: gameCaishenWins },
+    { id: 'gem-saviour-sword', name: 'Gem Saviour Sword', image: gameGemSaviourSword },
+    { id: 'mahjong-ways-2', name: 'Mahjong Ways 2', image: gameMahjongWays2 },
+    { id: 'fortune-mouse', name: 'Fortune Mouse', image: gameFortuneMouse },
+    { id: 'go-high-harvest', name: 'Go High Harvest', image: gameGoHighHarvest },
+    { id: 'go-high-panda', name: 'Go High Panda', image: gameGoHighPanda },
+    { id: 'go-high-safari', name: 'Go High Safari', image: gameGoHighSafari },
+    { id: 'mahjong-ways-2', name: 'Mahjong Ways 2', image: gameMahjongWays2 },
+    { id: 'fortune-ox', name: 'Fortune Ox', image: gameFortuneOx },
+    { id: '3-pirate-barrels', name: '3 Pirate Barrels', image: gameThreePirateBarrels },
+    { id: '3pots-riches', name: '3Pots Riches', image: gameThreePotsRiches },
+    { id: '3-pirate-barrels', name: '3 Pirate Barrels', image: gameThreePirateBarrels },
+    { id: 'caishen-wins', name: 'Caishen Wins', image: gameCaishenWins },
+    { id: 'sherwood-coins', name: 'Sherwood Coins', image: gameSherwoodCoins },
+  ],
+  // 顺序同设计稿「Popular」列表：奖池右侧 4 个，下面两行各 4 个
+  2: [
+    { id: 'lucky-clover-lady', name: 'Lucky Clover Lady', image: gameLuckyCloverLady },
+    { id: 'gem-saviour-sword', name: 'Gem Saviour Sword', image: gameGemSaviourSword2 },
+    { id: 'treasures-of-aztec', name: 'Treasures of Aztec', image: gameTreasuresOfAztec },
+    { id: 'forge-of-wealth', name: 'Forge of Wealth', image: gameForgeOfWealth },
+    { id: 'bikini-paradise', name: 'Bikini Paradise', image: gameBikiniParadise },
+    { id: 'bikini-paradise', name: 'Bikini Paradise', image: gameBikiniParadise },
+    { id: 'lucky-clover-lady', name: 'Lucky Clover Lady', image: gameLuckyCloverLady },
+    { id: 'gem-saviour-sword', name: 'Gem Saviour Sword', image: gameGemSaviourSword2 },
+    {
+      id: 'snakes-and-ladders',
+      name: 'Snakes & Ladders - Snake Eyes',
+      image: gameSnakesAndLadders,
+    },
+    { id: 'ultimate-striker', name: 'Ultimate Striker', image: gameUltimateStriker },
+    { id: 'baccarat-deluxe', name: 'Baccarat Deluxe', image: gameBaccaratDeluxe },
+    { id: 'forge-of-wealth', name: 'Forge of Wealth', image: gameForgeOfWealth },
+  ],
+}
 
 /**
  * 各游戏分类的列表：待接入游戏列表接口（分页），key 对应配置项的 source。
  * 演示时只显示第一页（循环同一组封面），总数用设计稿上的 235。
  */
-export const DEMO_GAME_LISTS: Readonly<
-  Record<string, { total: number; pageSize: number; covers: typeof DEMO_COVERS }>
-> = {
-  hot: { total: 235, pageSize: 16, covers: DEMO_COVERS },
-  pg: { total: 235, pageSize: 16, covers: DEMO_COVERS },
-  tada: { total: 235, pageSize: 16, covers: DEMO_COVERS },
+export const DEMO_GAME_LISTS: Readonly<Record<string, { total: number; pageSize: number }>> = {
+  hot: { total: 235, pageSize: 16 },
+  pg: { total: 235, pageSize: 16 },
+  tada: { total: 235, pageSize: 16 },
 }
