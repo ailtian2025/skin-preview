@@ -69,9 +69,10 @@ const { t } = useI18n()
   border-color: var(--ep-color-text-weak);
 }
 
-/* 选中：副色系描边，与文字颜色区分，和左侧面板的选中项一致（见 AGENTS.md「主题作用范围」） */
+/* 选中：选中色描边和文字，和左侧面板的选中项一致（见 AGENTS.md「主题作用范围」） */
 .option.is-selected {
-  border-color: var(--ep-secondary-secondary-500);
+  border-color: var(--ep-color-border-selected);
+  color: var(--ep-color-text-selected);
   font-weight: 600;
 }
 
@@ -83,7 +84,7 @@ const { t } = useI18n()
 .radio {
   flex: none;
   margin: 0;
-  accent-color: var(--ep-secondary-secondary-500);
+  accent-color: var(--ep-color-border-selected);
 }
 
 .label {

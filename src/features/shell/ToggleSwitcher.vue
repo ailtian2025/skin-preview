@@ -78,7 +78,7 @@ const titleId = useId()
   white-space: nowrap;
 }
 
-/* 开关：副色系（见 AGENTS.md「主题作用范围」）。轨道关闭时为副色 40% 透明，打开时为副色（与左侧面板选中项一致），白色圆点移到右侧 */
+/* 开关（见 AGENTS.md「主题作用范围」）：轨道关闭时为默认描边色，打开时为选中色（与左右面板的选中项一致），白色圆点移到右侧 */
 .switch {
   position: relative;
   flex: none;
@@ -86,7 +86,7 @@ const titleId = useId()
   height: 20px;
   margin: 0;
   border-radius: 10px;
-  background: var(--ep-secondary-secondary-opacity);
+  background: var(--ep-color-border-default);
   cursor: pointer;
   appearance: none;
   transition: background-color 0.2s;
@@ -106,7 +106,7 @@ const titleId = useId()
 }
 
 .switch:checked {
-  background: var(--ep-secondary-secondary-500);
+  background: var(--ep-color-border-selected);
 }
 
 .switch:checked::before {

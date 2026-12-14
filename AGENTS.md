@@ -181,7 +181,7 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
 
 编写要求：
 
-- 组件、features、widgets 中**不要直接写颜色值**（`#xxx`、`rgb()`、`hsl()` 等），也不要引用主题色板变量；按用途选最接近的语义变量。唯一的例外是外壳面板（`features/shell`）的选中态使用副色系，见下文「主题作用范围」。
+- 组件、features、widgets 和外壳面板中**不要直接写颜色值**（`#xxx`、`rgb()`、`hsl()` 等），也不要引用主题色板变量；按用途选最接近的语义变量。
 - 阴影、遮罩、高光等与主题无关的颜色，直接用 `tokens.css` 中的黑白透明度色 `--ep-neutral-black-black-*`、`--ep-neutral-white-white-*`、`--ep-neutral-transparent`（Figma global 集合中的变量）。
 - 找不到合适的变量时先和设计确认，在 Figma 中补上变量后再同步到代码，不要自行在主题文件里新增。
 - 字号、字重、圆角优先用对应的语义变量，不要随手写数值。
@@ -195,11 +195,11 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
 
 - `.page` 内的代码（views、features、widgets、components）和两侧控制面板（`features/shell`）都直接用 `--ep-` 语义变量。
 - 外壳的约定：底色 `surface-lowered`（`body`）、面板卡片 `surface-raised-l1`、边框 `border-default`、文字 `text-default` / `text-weak`。
-- 外壳的选中态统一用**副色系**（与文字颜色区分，也与内容区的主色区分），直接引用色板变量，这是"不引用色板变量"的唯一例外：
-  - 整块填充（左侧样式 / 布局选项）：底色和描边 `--ep-secondary-secondary-500`，文字 `--ep-color-text-inverse`；
-  - 描边式（右侧语言、主题选项）：描边 `--ep-secondary-secondary-500`，单选框 `accent-color` 同色；
-  - 开关：轨道关闭时 `--ep-secondary-secondary-opacity`、打开时 `--ep-secondary-secondary-500`，圆点 `--ep-neutral-white-white-100`。
-  - 新增外壳控件的选中、激活状态也按以上方式处理；新主题的副色系 500 要能与白字、白色圆点区分开。
+- 外壳的选中态统一用语义变量 `--ep-color-border-selected`（描边、单选框和复选框的 `accent-color`、开关打开时的轨道）和 `--ep-color-text-selected`（文字、展开的箭头）：
+  - 选项（左侧样式 / 布局选项、右侧语言 / 主题选项）：描边 `border-selected`，文字 `text-selected`；左侧样式 / 布局选项描边外再加一圈同色 `box-shadow`；
+  - 展开的行（左侧列表）：描边 `border-selected`，行尾箭头 `text-selected`；
+  - 开关：轨道关闭时 `--ep-color-border-default`、打开时 `--ep-color-border-selected`，圆点 `--ep-neutral-white-white-100`。
+  - 新增外壳控件的选中、激活状态也按以上方式处理；新主题的 `border-selected` 要能与白色圆点区分开。
 - 外壳底色用 `surface-lowered`、内容区用 `body-default`，两者形成区分；不要让 `.page` 和外壳用同一个底色变量。
 - 主题变量在整个文档内都能取到，`<Teleport>` 到 `body` 的弹窗不需要另外绑定 `data-theme`。
 

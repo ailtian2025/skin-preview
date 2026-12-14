@@ -155,7 +155,7 @@ const { t } = useI18n()
   gap: 6px;
 }
 
-/* 样式选项只有缩略图：每行一个；选中时副色系的底色露出一圈，像描边 */
+/* 样式选项只有缩略图：每行一个，缩略图与描边之间留一点空隙 */
 .tiles-preview {
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
@@ -196,11 +196,12 @@ const { t } = useI18n()
     border-color: var(--ep-color-text-weak);
   }
 
-  /* 选中：副色系整块填充，与右侧面板的选中色一致（外壳选中态约定见 AGENTS.md「主题作用范围」） */
+  /* 选中：选中色描边和文字，与右侧面板的选中项一致（外壳选中态约定见 AGENTS.md「主题作用范围」）；
+     描边外再加一圈同色阴影，在缩略图旁边也看得清 */
   &.is-selected {
-    border-color: var(--ep-secondary-secondary-500);
-    background: var(--ep-secondary-secondary-500);
-    color: var(--ep-color-text-inverse);
+    border-color: var(--ep-color-border-selected);
+    box-shadow: 0 0 0 1px var(--ep-color-border-selected);
+    color: var(--ep-color-text-selected);
     font-weight: 600;
   }
 

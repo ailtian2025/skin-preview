@@ -102,9 +102,9 @@ function onClick(event: MouseEvent) {
   border-radius: 8px;
   transition: border-color 0.2s;
 
-  /* 已在右侧展开：副色系描边（外壳选中态约定见 AGENTS.md「主题作用范围」） */
+  /* 已在右侧展开：选中色描边（外壳选中态约定见 AGENTS.md「主题作用范围」） */
   &.is-open {
-    border-color: var(--ep-secondary-secondary-500);
+    border-color: var(--ep-color-border-selected);
   }
 
   /* 模块组：组名加粗 */
@@ -141,7 +141,7 @@ function onClick(event: MouseEvent) {
 .checkbox {
   flex: none;
   margin: 0;
-  accent-color: var(--ep-color-text-default);
+  accent-color: var(--ep-color-border-selected);
   cursor: pointer;
 }
 
@@ -228,7 +228,7 @@ function onClick(event: MouseEvent) {
   }
 
   &[aria-expanded='true'] {
-    color: var(--ep-secondary-secondary-500);
+    color: var(--ep-color-text-selected);
   }
 
   &.is-placeholder {
