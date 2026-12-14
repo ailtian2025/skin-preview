@@ -80,6 +80,8 @@ const emit = defineEmits<{
   toggle: [group: string, id: string, enabled: boolean]
   /** 当前展开的栏中需要渲染的缩略图；全部收起时为空数组 */
   previews: [previews: readonly LayoutPreview[]]
+  /** 展开了首页的模块、模块组或组内的模块（收起时不发出），group 为它所在的首页分组 */
+  select: [group: string, id: string]
 }>()
 
 const { t } = useI18n()
@@ -180,6 +182,8 @@ function onOpen(key: string, keyboard: boolean) {
   openKey.value = key
   childId.value = null
   if (keyboard) focusPanel('detail')
+  const entry = entries.value.get(key)
+  if (entry?.group != null && canOpen(entry.row)) emit('select', entry.group, entry.row.id)
 }
 
 /** 点击第二栏中组内的模块：在第三栏展开，已展开时收起 */
@@ -187,6 +191,7 @@ function onOpenChild(id: string, keyboard: boolean) {
   if (openChild.value?.id === id) return closeChild()
   childId.value = id
   if (keyboard) focusPanel('child')
+  if (openGroup.value && openChild.value) emit('select', openGroup.value.section, id)
 }
 
 function onKeyDown(event: KeyboardEvent) {

@@ -7,6 +7,7 @@ import { SCHEMES, THEME_SCHEMES, THEMES, useThemeStore } from '@/stores/theme'
 import { useLocaleStore } from '@/stores/locale'
 import { usePageLayoutStore } from '@/stores/page-layout'
 import { useLayoutPreviewStore, type LayoutPreview } from '@/stores/layout-preview'
+import { useLayoutFocusStore } from '@/stores/layout-focus'
 import { useSessionStore } from '@/stores/session'
 import { useCategoryNavStore } from '@/stores/category-nav'
 import type { HomeSection } from '@/config/page-layout'
@@ -144,6 +145,12 @@ function onPreviews(
   )
 }
 
+// 面板中选中（展开）内容模块时，首页滚动到该模块；顶部区总在页面顶部，不需要定位
+const layoutFocus = useLayoutFocusStore()
+function onHomeSelect(group: string, id: string) {
+  if (group === 'modules') layoutFocus.focusModule(id)
+}
+
 const localeStore = useLocaleStore()
 const { locale } = storeToRefs(localeStore)
 
@@ -175,6 +182,7 @@ const providerCategories = computed({
           @move="onHomeMove"
           @toggle="onHomeToggle"
           @previews="onPreviews"
+          @select="onHomeSelect"
         />
       </div>
     </aside>

@@ -173,6 +173,11 @@ const props = defineProps<{
   gameLists: Readonly<Record<string, GameList>>
   /** 左侧面板中样式选项的缩略图，面板收起时为空 */
   previews?: readonly Preview[]
+  /**
+   * 要定位的内容模块（模块、模块组或组内的模块）：每次传入新对象时滚动到 id 对应的模块，
+   * 同一个模块再传一次新对象会再次滚动
+   */
+  focus?: { id: string } | null
 }>()
 
 const emit = defineEmits<{
@@ -428,6 +433,15 @@ function scrollToModule(moduleId: string) {
   target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
   return true
 }
+
+// 左侧面板选中内容模块时滚动过去；等 DOM 更新后再找（如刚勾选显示的模块）
+watch(
+  () => props.focus,
+  (focus) => {
+    if (focus) scrollToModule(focus.id)
+  },
+  { flush: 'post' },
+)
 
 /** 分类导航和分类卡片的点击：跳到 id 与分类 key 相同的模块，首页没有时发出 open-category */
 function selectCategory(key: string) {

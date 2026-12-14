@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { usePageLayoutStore } from '@/stores/page-layout'
 import { useLayoutPreviewStore } from '@/stores/layout-preview'
+import { useLayoutFocusStore } from '@/stores/layout-focus'
 import { useSessionStore } from '@/stores/session'
 import { useCategoryNavStore, type CategoryKind } from '@/stores/category-nav'
 import { useLocaleStore } from '@/stores/locale'
@@ -113,6 +114,9 @@ const previews = computed(() =>
     return [{ target: preview.target, item, data }]
   }),
 )
+
+/** 左侧面板选中的内容模块：首页滚动到该模块 */
+const layoutFocus = useLayoutFocusStore()
 
 /** 分类名称按当前语言翻译（厂商名原样显示） */
 function categoryList(kind: CategoryKind) {
@@ -257,6 +261,7 @@ function onOpenQuickEntry(key: string) {
     :card-categories="cardCategories"
     :game-lists="gameLists"
     :previews="previews"
+    :focus="layoutFocus.target"
     @open-banner="onOpenPromotion"
     @open-promo="onOpenPromotion"
     @install-app="onInstallApp"
