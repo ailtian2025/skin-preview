@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { usePageLayoutStore } from '@/stores/page-layout'
 import { useLayoutPreviewStore } from '@/stores/layout-preview'
 import { useLayoutFocusStore } from '@/stores/layout-focus'
+import { useDrawerStore } from '@/stores/drawer'
 import { useSessionStore } from '@/stores/session'
 import { useCategoryNavStore, type CategoryKind } from '@/stores/category-nav'
 import { useLocaleStore } from '@/stores/locale'
@@ -40,6 +41,8 @@ const pageLayout = usePageLayoutStore()
 const session = useSessionStore()
 const categoryNav = useCategoryNavStore()
 const localeStore = useLocaleStore()
+/** 顶部导航栏的菜单按钮打开页面框架的抽屉 */
+const drawer = useDrawerStore()
 
 /** 注册奖励：待接入活动接口，先用设计稿上的金额 */
 const registerBonus = { amount: 999, currency: 'BRL' }
@@ -107,7 +110,7 @@ function previewData({
 const layoutPreview = useLayoutPreviewStore()
 const previews = computed(() =>
   layoutPreview.previews.flatMap((preview) => {
-    if (preview.section === 'layout') return []
+    if (preview.section === 'layout' || preview.section === 'drawerModules') return []
     const item = pageLayout.previewItem(preview.section, preview.id, preview.variant)
     if (!item) return []
     const data = 'widget' in item ? previewData(item) : undefined
@@ -271,6 +274,7 @@ function onOpenQuickEntry(key: string) {
     @register="session.signInDemo"
     @deposit="onDeposit"
     @change-language="onChangeLanguage"
+    @open-menu="drawer.open"
     @open-quick-entry="onOpenQuickEntry"
     @open-profile="router.push({ name: 'profile' })"
   />

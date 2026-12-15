@@ -75,22 +75,26 @@ src/widgets/
 │   │   ├── 1.vue               # 样式 1（凸起式，Figma 设计稿）
 │   │   └── 2.vue               # 样式 2（插画式，金辉绿设计稿）
 │   └── module-placeholder/     # 部件 "common/module-placeholder"：模块实现之前的占位块
-└── home/                       # 分组：首页专用的部件
-    ├── top-nav/                # 部件 "home/top-nav"
-    ├── promo-grid/
-    │   ├── types.ts
-    │   ├── 1.vue … 5.vue
-    │   └── parts/              # （可选）样式内部用的子组件，不会被当成样式
+├── home/                       # 分组：首页专用的部件
+│   ├── top-nav/                # 部件 "home/top-nav"
+│   ├── promo-grid/
+│   │   ├── types.ts
+│   │   ├── 1.vue … 5.vue
+│   │   └── parts/              # （可选）样式内部用的子组件，不会被当成样式
+│   └── ...
+└── drawer/                     # 分组：抽屉（侧边菜单）内容专用的部件，如账户栏、活动入口、社交账号栏
     └── ...
 ```
 
-- **分组**：`src/widgets/<分组>/<部件>/`。`home/` 放首页专用的部件，`common/` 放多个页面共用的部件（如底部导航、占位块）；以后其他页面的专用部件新建对应的分组目录（如 `bonuses/`）。拿不准时，只在一个页面用到就放该页面的分组，多个页面都用到就放 `common/`。
+- **分组**：`src/widgets/<分组>/<部件>/`。`home/` 放首页专用的部件，`drawer/` 放抽屉内容专用的部件，`common/` 放多个页面共用的部件（如底部导航、抽屉容器、占位块）；以后其他页面的专用部件新建对应的分组目录（如 `bonuses/`）。拿不准时，只在一个页面用到就放该页面的分组，多个页面都用到就放 `common/`。
 - **目录**：分组和部件的目录名都用小写短横线；`src/widgets/` 下只允许 `registry.ts` 和分组目录，分组目录下只允许部件目录。
 - **部件名**：带分组前缀的 `"<分组>/<部件>"`，例如 `'home/top-nav'`、`'common/tab-bar'`，配置里的 `widget`、features 里按部件名区分时都用这个完整名称。
 - **分组之间的依赖**：`common/` 的部件只能引用 `common/`；页面分组（如 `home/`）的部件只能引用本分组和 `common/`，不能引用别的页面分组。需要跨页面复用时，移到 `common/`。
 - **样式文件**：部件目录第一层的 `.vue` 都是样式，用编号命名：`1.vue`、`2.vue`……编号就是配置里的 `variant`。
 - **样式可互换**：同一部件的所有样式接收相同的 props、发出相同的事件（定义在 `types.ts`），切换样式时不需要改任何传参。
-- **布局**：部件可以有多种布局（如热门厂商 `home/provider-cards` 的滑动 / 平铺），与样式是两个维度：每个样式都要支持全部布局。在 `types.ts` 中导出 `LAYOUTS`（布局名数组，第一项是默认布局），样式通过 `layout` prop 接收；`registry` 自动收集，左侧面板在样式选项下面列出布局选项，显示名称写在每种语言的 `widgets.<分组>.<部件>.layouts.<布局名>`（缺少时显示布局名）。只在部件需要由配置或面板选择布局时导出 `LAYOUTS`；由数据决定形状的（如分类卡片按分类类型切换 `layout`）不要导出。
+- **布局**：部件可以有多种布局（如热门厂商 `home/provider-cards` 的滑动 / 平铺），与样式是两个维度：每个样式都要支持全部布局。在 `types.ts` 中导出 `LAYOUTS`（布局名数组，第一项是默认布局），样式通过 `layout` prop 接收；`registry` 自动收集，左侧面板在样式选项下面列出布局选项，显示名称写在每种语言的 `widgets.<分组>.<部件>.layouts.<布局名>`（缺少时显示布局名）。只在部件需要由配置或面板选择布局时导出 `LAYOUTS`；由数据决定形状的（如分类卡片按分类类型切换 `layout`）不要导出。首页模块和公共部件（`PAGE_LAYOUT.layout`，如抽屉 `common/drawer` 的左弹出 / 右弹出）都支持布局。
+- **宽度**：部件需要由配置或面板调宽度时，在 `types.ts` 中导出 `WIDTH = { min, max, step, default }`（容器宽度的百分比，如抽屉 10 ~ 100、每 10 一档、默认 100），样式通过 `width` prop 接收；`registry` 自动收集（`hasWidth()`、`widthOf()`），左侧面板在布局选项下面显示宽度滑条。目前只对公共部件有效。
+- **按主题着色的图标**：设计稿里只是纯色形状的图标（如抽屉快捷链接、在线客服图标）不要按原色用 `<img>`，改用遮罩：元素背景用语义变量（如 `--ep-color-icon-brand-primary`），图标作为 `mask-image`。图标地址来自 props 时在 script 里拼成 `` `url("${icon}")` `` 再绑到 `:style`：小图标会被 Vite 内联成带单引号的 data URL，`url()` 不加双引号时整条样式无效。
 - **按需加载**：每个样式单独打包，第一次渲染到时才下载。因此样式组件的 CSS 会晚于使用方插入，**不要在 features 里给 `<component :is>` 的根元素写定位、尺寸等样式**（会被样式组件自己的根样式覆盖），需要时包一层容器，把样式写在容器上。
 - **新增样式**：在部件目录添加下一个编号的 `.vue` 文件即可。样式不单独起名，面板中统一叫「样式 N」（`shell.variantN`，只给读屏用），靠缩略图区分。
 - **新增组合部件**：新建 `src/widgets/<分组>/<部件>/`，放入 `types.ts` 和至少一个样式文件 `1.vue`，在每种语言的 `widgets.<分组>.<部件>.name` 中添加部件名称。
@@ -106,6 +110,8 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
   // 所有底部导航子页共用、位置固定的部件；props 由页面框架 features/main 提供
   layout: {
     tabBar: { widget: 'common/tab-bar', variant: 1 },
+    // 抽屉（侧边菜单）：由首页顶部导航栏的菜单按钮打开，打开状态在 src/stores/drawer.ts
+    drawer: { widget: 'common/drawer', variant: 1 },
   },
   // 首页模块分两组，每组按数组顺序从上到下渲染；同一部件可以出现多次，各自带不同的 props
   home: {
@@ -120,18 +126,24 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
       { id: 'games-pg', widget: 'common/module-placeholder', variant: 2, props: { title: { i18n: 'home.modules.gamesPg' }, height: 566 } },
     ],
   },
+  // 抽屉的内容模块：写法与首页内容模块相同，按数组顺序从上到下渲染，最后一个模块的容器占满剩余高度
+  drawerModules: [
+    { id: 'account', widget: 'drawer/account', variant: 1, props: { balanceLabel: { i18n: 'drawer.account.balance' }, ... } },
+    { id: 'socials', widget: 'drawer/social-bar', variant: 1 },
+  ],
 }
 ```
 
-- **配置项**：`widget` 是带分组的部件名（如 `'home/top-nav'`），`variant` 是样式编号，`id` 在整个首页（两组合计）中唯一，`enabled: false` 表示默认不显示（仍出现在面板中，可勾选），`sticky: true` 表示吸顶（只对内容模块有效，滚动到顶部区下方后停住，如分类导航），`source` 是运行时数据的来源 key（如游戏分类 `'hot'`，features 按它从页面提供的数据中取对应的一份，让同一部件的多个实例各显示各的数据；不传给部件），`layout` 是布局名（只对导出了 `LAYOUTS` 的部件有效，不写时用默认布局，由 features 作为 `layout` prop 传给部件），`props` 原样传给部件。
+- **配置项**：`widget` 是带分组的部件名（如 `'home/top-nav'`），`variant` 是样式编号，`id` 在整个首页（两组合计）中唯一，`enabled: false` 表示默认不显示（仍出现在面板中，可勾选），`sticky: true` 表示吸顶（只对内容模块有效，滚动到顶部区下方后停住，如分类导航），`source` 是运行时数据的来源 key（如游戏分类 `'hot'`，features 按它从页面提供的数据中取对应的一份，让同一部件的多个实例各显示各的数据；不传给部件），`layout` 是布局名（只对导出了 `LAYOUTS` 的部件有效，不写时用默认布局，由 features 作为 `layout` prop 传给部件），`props` 原样传给部件。公共部件（`layout` 里的槽位，类型 `SlotConfig`）只有 `widget`、`variant`，以及可选的 `layout` 和 `width`（宽度百分比，只对导出了 `WIDTH` 的部件有效）。
 - **分组**：`home.header` 是顶部区（PWA 下载条、顶部导航栏等），`home.modules` 是内容模块。模块只能在所在分组内调整顺序。
+- **抽屉内容**：`drawerModules` 是抽屉（`common/drawer`）里的内容模块，配置项写法与首页内容模块相同（可以有模块组，`id` 在抽屉中唯一，不支持 `sticky`），一般用 `drawer/` 分组的部件。由 `features/main/DrawerContent.vue` 渲染：模块之间相隔 10，内容不满一屏时最后一个模块的容器占满剩余高度（纵向 flex），是否沉到底部由部件自己决定（如社交账号栏样式 1 用 `margin-top: auto` 贴底，样式 2 紧跟上一个模块）；账户（未登录为 `null`）、游戏、奖池金额、社交账号等运行时数据由 `views/main` 提供（演示数据在 `views/main/demo.ts`），在 `DrawerContent` 中按部件补充。抽屉顶部的关闭按钮和品牌 logo 属于抽屉容器部件本身，不是内容模块。文案用 `drawer.*`。
 - **模块组**：内容模块中几个总是一起出现的部件可以组成模块组 `{ id, title: { i18n }, frame, children: [...] }`，如热门游戏区（标题栏、自定义卡片、游戏列表）。组在页面中包在同一个容器里渲染（`data-module-id` 为组的 id，分类导航跳到整组），在面板中整体移动、勾选；组内的部件可以各自切换样式、勾选，但只能在组内调整顺序，不支持 `sticky`。组和部件的 `id` 共用同一个命名空间。类型 `WidgetGroup` / `LayoutItem` 和判断函数 `isWidgetGroup()` 在 `@/widgets/registry` 中。
 - **模块组的外框**：整组的内外边距、背景、圆角、边框由 `frame` 指定的外框部件决定，一般用 `{ widget: 'common/module-frame', variant: N }`（1 无外框、2 卡片、3 描边、4 通栏底色、5 纹理底色），面板中组的那一行可以切换外框样式；不写 `frame` 时组内的部件直接排列。外框部件只负责外观，组内的部件通过默认插槽放进去。需要新的外观时给 `common/module-frame` 加样式，不要在 features 或配置里写边距、颜色等样式。组内的部件大多自带左右 12 的内边距，外框不要再加左右内边距，以免挤压内容。
 - **文案**：`props` 中的文案写成 `{ i18n: '<语言文件 key>' }`（也可以写在数组、对象里，如快捷入口的 `entries[].label`），由 features 翻译后再传给部件；不要在配置里写死文字。顶部区用 `home.header.*`，内容模块按模块分组（如 `home.notice.*`、`home.quickEntry.*`），占位模块用 `home.modules.*`。
 - **新增首页模块**：在 `home.header`、`home.modules` 或某个模块组的 `children` 中加一项即可，不需要改 features。
-- **运行时状态**：配置文件只是初始值，运行时由 `src/stores/page-layout.ts` 的 `usePageLayoutStore()` 维护。左侧面板 `features/shell/PageLayoutEditor.vue` 按分组列出模块，可以切换样式、组内上移下移、勾选是否显示，修改只能通过该 store 的方法（第一个参数是分组 `'header' | 'modules'`）。首页只渲染 `visibleHome.header` / `visibleHome.modules`（`enabled !== false` 的模块）。面板中展开内容模块（含模块组、组内的模块）时，首页滚动到该模块：面板发出 `select` 事件，App.vue 写入 `src/stores/layout-focus.ts`，`views/main/tabs/home` 作为 `focus` 传给 features 滚动（与分类导航共用定位逻辑）。
-- **地址栏参数**：面板的修改保存在地址栏参数里（不存 `localStorage`），刷新或分享链接后还原，只记录与配置文件不同的部分，例如 `?tabBar=2&modules=promo.3,notice@4,games-hot(hot-providers~tile,hot-more:off)`（`.N` 样式、`~name` 布局、`@N` 位置、`:off` / `:on` 显示、括号里是组内的改动）。参数的解析和生成在 `src/stores/page-layout.ts`（store 的 `query`、`LAYOUT_QUERY_KEYS`），写回地址栏在 `src/router/index.ts`：store 是唯一来源，每次跳转和每次修改后用 `router.replace` 同步，页面里的跳转不需要自己带这些参数。参数名 `tabBar`、`header`、`modules` 留给布局使用，其他功能不要占用。
-- **样式缩略图**：面板展开某一项时，每个样式选项只显示该样式的缩略图（不显示名称）。面板（`features/shell/PageLayoutPreview.vue`）只提供空的格子，并通过 `previews` 事件把需要的缩略图写进 `src/stores/layout-preview.ts`；部件由页面自己渲染进格子（`<Teleport :to="target" defer>`），用的是页面的真实数据，跟随主题、语言和登录状态。公共部件由 `views/main` → `features/main` 渲染，首页模块由 `views/main/tabs/home` → `features/main/tabs/home` 渲染（模块副本由 store 的 `previewItem()` 生成，随样式变化的演示数据在 views 的 `previewData()` 中按样式另取）。当前不在对应页面时没有缩略图，格子里改为显示样式名称「样式 N」。新增部件不需要额外处理；部件的数据随样式变化时，在 `previewData()` 中补上。
+- **运行时状态**：配置文件只是初始值，运行时由 `src/stores/page-layout.ts` 的 `usePageLayoutStore()` 维护。左侧面板 `features/shell/PageLayoutEditor.vue` 按分组列出模块，可以切换样式、组内上移下移、勾选是否显示，修改只能通过该 store 的方法（`setItemVariant`、`setItemLayout`、`moveItem`、`setItemEnabled`，第一个参数是模块列表 `LayoutSection`：首页分组 `'header' | 'modules'` 或抽屉内容 `'drawerModules'`）。首页只渲染 `visibleHome.header` / `visibleHome.modules`，抽屉只渲染 `visibleDrawerModules`（`enabled !== false` 的模块）。面板第一栏上面是「公共部件」（如底部导航），下面是按场景切换的页面配置（App.vue 的 `pageConfig`）：抽屉打开时是「抽屉配置」（抽屉不在公共部件中列出，见 `SCENE_SLOTS`；抽屉本身的布局、宽度作为 `inline` 直接显示在第一栏，下面是抽屉的内容模块（`drawerModules`，用法与首页模块相同），内容模块展开后才在右侧一栏配置），否则按当前路由显示对应页面的配置，目前只有首页（首页模块），其他页面显示「当前页面暂无配置」；新页面有配置时在 `pageConfig` 中按路由 name 补上。场景切换后原来展开的栏自动收起。面板中展开内容模块（含模块组、组内的模块）时，首页滚动到该模块：面板发出 `select` 事件，App.vue 写入 `src/stores/layout-focus.ts`，`views/main/tabs/home` 作为 `focus` 传给 features 滚动（与分类导航共用定位逻辑）。
+- **地址栏参数**：面板的修改保存在地址栏参数里（不存 `localStorage`），刷新或分享链接后还原，只记录与配置文件不同的部分，例如 `?tabBar=2&drawer=~right*60&modules=promo.3,notice@4,games-hot(hot-providers~tile,hot-more:off)&drawerModules=jackpot@2`（公共部件的值写成 `[样式][~布局][*宽度]`；首页模块和抽屉内容中 `.N` 样式、`~name` 布局、`@N` 位置、`:off` / `:on` 显示、括号里是组内的改动）。参数的解析和生成在 `src/stores/page-layout.ts`（store 的 `query`、`LAYOUT_QUERY_KEYS`），写回地址栏在 `src/router/index.ts`：store 是唯一来源，每次跳转和每次修改后用 `router.replace` 同步，页面里的跳转不需要自己带这些参数。参数名 `tabBar`、`drawer`、`header`、`modules`、`drawerModules`（即 `PAGE_LAYOUT.layout` 的槽位名、首页分组名和抽屉内容）留给布局使用，其他功能不要占用。
+- **样式缩略图**：面板展开某一项时，每个样式选项只显示该样式的缩略图（不显示名称）。面板（`features/shell/PageLayoutPreview.vue`）只提供空的格子，并通过 `previews` 事件把需要的缩略图写进 `src/stores/layout-preview.ts`；部件由页面自己渲染进格子（`<Teleport :to="target" defer>`），用的是页面的真实数据，跟随主题、语言和登录状态。公共部件和抽屉内容模块由 `views/main` → `features/main` 渲染，首页模块由 `views/main/tabs/home` → `features/main/tabs/home` 渲染（模块副本由 store 的 `previewItem()` 生成，随样式变化的演示数据在 views 的 `previewData()` 中按样式另取）。当前不在对应页面时没有缩略图，格子里改为显示样式名称「样式 N」。新增部件不需要额外处理；部件的数据随样式变化时，在 `previewData()` 中补上。
 - **渲染**：页面（views）把 `layout.tabBar` / `visibleHome.header` / `visibleHome.modules` 传给 features；features 用 `resolveWidget(config)` 取得组件，再用 `<component :is>` 渲染（首页见 `features/main/tabs/home/index.vue`，顶部区和吸顶模块的吸顶都写在外层容器上）。类型从 `@/widgets/registry` 和 `@/widgets/<分组>/<部件>/types` 引入。
 
 ## 屏幕自适应

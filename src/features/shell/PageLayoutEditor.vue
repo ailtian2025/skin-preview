@@ -6,9 +6,11 @@ import PageLayoutOptions from '@/features/shell/PageLayoutOptions.vue'
 import { previewSelector } from '@/features/shell/PageLayoutPreview.vue'
 
 /**
- * 页面布局面板：切换公共部件（如底部导航）的样式；首页模块可勾选是否显示、切换样式、调整顺序。
+ * 页面布局面板：切换公共部件（如底部导航）的样式；下面是当前场景的页面配置（page），由上层按场景切换：
+ * 首页是首页模块（可勾选是否显示、切换样式、调整顺序）；抽屉打开时是抽屉的配置，抽屉本身的样式、布局、宽度直接显示在第一栏，
+ * 以后抽屉的内容模块才在右侧展开；没有配置的页面显示提示。
  * 面板分三栏，宽度相同、与屏幕同高、各自滚动，逐级向右展开：
- * - 第一栏：公共部件和首页模块（按顶部区、内容模块分组）的列表，每项一行；
+ * - 第一栏：公共部件和当前页面配置的列表（首页模块按顶部区、内容模块分组），每项一行；场景切换后原来展开的项自动收起；
  * - 第二栏：点击第一栏的行后展开它的选项（样式，有多种布局时再列出布局）；模块组展开的是外框样式和组内的模块列表；
  * - 第三栏：点击第二栏中组内的模块后展开它的选项。
  * 每栏同时只展开一项，再次点击该行、点栏右上角的收起按钮或按 Esc（先收最右边一栏）收起。未勾选的模块不能展开。
@@ -28,6 +30,10 @@ interface LayoutRow {
   layout?: string
   /** 布局选项；部件只有一种布局时为空 */
   layouts?: ReadonlyArray<{ value: string; label: string }>
+  /** 当前宽度（百分比）；部件不能调宽度时不传 */
+  width?: number
+  /** 宽度的范围和档位；部件不能调宽度时不传 */
+  widthRange?: { min: number; max: number; step: number }
 }
 
 /** 模块组：组内的模块作为子项；有外框时 variant / variants 是外框的样式 */
@@ -60,6 +66,21 @@ interface HomeGroup {
   rows: readonly HomeRow[]
 }
 
+/**
+ * 当前场景的页面配置：
+ * - inline：直接显示选项、不需要展开的部件（如抽屉本身的样式、布局、宽度），修改时发出 layout-* 事件，id 为槽位名；
+ * - slots：与公共部件一样、点击后在右侧展开的行，修改时同样发出 layout-* 事件；
+ * - groups：首页模块的分组，修改时发出 home-* / move / toggle 事件；
+ * - empty：两者都没有时显示的提示
+ */
+interface PageConfig {
+  title: string
+  inline: readonly LayoutRow[]
+  slots: readonly LayoutRow[]
+  groups: readonly HomeGroup[]
+  empty: string
+}
+
 /** 第二栏展开的一项：group 为首页分组 id，公共部件为 null */
 interface OpenEntry {
   key: string
@@ -68,12 +89,18 @@ interface OpenEntry {
 }
 
 const props = defineProps<{
+  /** 公共部件 */
   layout: readonly LayoutRow[]
-  home: readonly HomeGroup[]
+  /** 当前场景的页面配置 */
+  page: PageConfig
 }>()
 
 const emit = defineEmits<{
   'layout-variant': [slot: string, variant: number]
+  /** 公共部件切换布局（如抽屉的弹出方向） */
+  'layout-layout': [slot: string, layout: string]
+  /** 公共部件调整宽度（百分比） */
+  'layout-width': [slot: string, width: number]
   'home-variant': [group: string, id: string, variant: number]
   'home-layout': [group: string, id: string, layout: string]
   move: [group: string, id: string, offset: number]
@@ -84,26 +111,35 @@ const emit = defineEmits<{
   select: [group: string, id: string]
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const isGroupRow = (row: HomeRow): row is GroupRow => 'children' in row
 
 const layoutsOf = (row: HomeRow) => (isGroupRow(row) ? [] : (row.layouts ?? []))
 const layoutOf = (row: HomeRow) => (isGroupRow(row) ? undefined : row.layout)
+const widthRangeOf = (row: HomeRow) => (isGroupRow(row) ? undefined : row.widthRange)
+const widthOf = (row: HomeRow) => (isGroupRow(row) ? undefined : row.width)
 
-/** 行右侧的摘要：有多种布局时显示当前布局；样式不显示名称，看展开后的缩略图 */
-const summaryLabel = (row: HomeRow) =>
-  layoutsOf(row).find((layout) => layout.value === layoutOf(row))?.label ?? ''
+/** 宽度按当前语言显示成百分比，如 60% */
+const formatWidth = (width: number) =>
+  new Intl.NumberFormat(locale.value, { style: 'percent' }).format(width / 100)
 
-/** 有可以展开的内容：有样式 / 布局选项，或者是模块组（展开后列出组内的模块） */
+/** 行右侧的摘要：有多种布局时显示当前布局，能调宽度时显示当前宽度；样式不显示名称，看展开后的缩略图 */
+const summaryLabel = (row: HomeRow) => {
+  const layout = layoutsOf(row).find((option) => option.value === layoutOf(row))?.label
+  const width = widthOf(row)
+  return [layout, width === undefined ? undefined : formatWidth(width)].filter(Boolean).join(' · ')
+}
+
+/** 有可以展开的内容：有样式 / 布局 / 宽度选项，或者是模块组（展开后列出组内的模块） */
 const expandable = (row: HomeRow) =>
-  !!row.variants?.length || layoutsOf(row).length > 0 || isGroupRow(row)
+  !!row.variants?.length || layoutsOf(row).length > 0 || !!widthRangeOf(row) || isGroupRow(row)
 /** 首页模块勾选后才能展开；公共部件没有 enabled，总是可以展开 */
 const canOpen = (row: HomeRow) => row.enabled !== false && expandable(row)
 /** 摘要只在能展开时显示，未勾选的模块不显示 */
 const rowSummary = (row: HomeRow) => (canOpen(row) ? summaryLabel(row) : '')
 
-const homeGroups = computed(() => props.home.filter((group) => group.rows.length))
+const homeGroups = computed(() => props.page.groups.filter((group) => group.rows.length))
 
 // ---- 逐级展开 ----
 
@@ -114,7 +150,7 @@ const childKey = (id: string) => `child:${id}`
 /** 第一栏所有的行，按 key 查找；数据更新后展开的栏随之更新 */
 const entries = computed(() => {
   const map = new Map<string, OpenEntry>()
-  for (const row of props.layout) {
+  for (const row of [...props.layout, ...props.page.slots]) {
     const key = layoutKey(row.id)
     map.set(key, { key, group: null, row })
   }
@@ -250,7 +286,13 @@ interface DragSession {
 let session: DragSession | null = null
 
 /** 正在拖动时的显示状态：offset 为整行跟随指针的位移，to 为放下后的位置 */
-const drag = ref<{ list: string; ids: readonly string[]; from: number; offset: number; to: number } | null>(null)
+const drag = ref<{
+  list: string
+  ids: readonly string[]
+  from: number
+  offset: number
+  to: number
+} | null>(null)
 
 function onDragStart(
   event: PointerEvent,
@@ -371,8 +413,7 @@ const dropPosition = (list: string, id: string): DropPosition | undefined => {
   return state.to < state.from ? 'before' : 'after'
 }
 
-const moveHome = (group: string) => (id: string, offset: number) =>
-  emit('move', group, id, offset)
+const moveHome = (group: string) => (id: string, offset: number) => emit('move', group, id, offset)
 
 // ---- 缩略图 ----
 
@@ -384,6 +425,7 @@ const previews = computed<LayoutPreview[]>(() => {
       list.push({ target: previewSelector(name, value), group, id: row.id, variant: value })
     }
   }
+  for (const row of props.page.inline) add(`inline-${row.id}`, null, row)
   const entry = openEntry.value
   if (entry) add(`detail-${entry.key}`, entry.group, entry.row)
   if (openGroup.value && openChild.value) {
@@ -408,7 +450,15 @@ function onDetailVariant(variant: number) {
 
 function onDetailLayout(layout: string) {
   const entry = openEntry.value
-  if (entry?.group != null) emit('home-layout', entry.group, entry.row.id, layout)
+  if (!entry) return
+  if (entry.group === null) emit('layout-layout', entry.row.id, layout)
+  else emit('home-layout', entry.group, entry.row.id, layout)
+}
+
+/** 宽度只有公共部件有 */
+function onDetailWidth(width: number) {
+  const entry = openEntry.value
+  if (entry?.group === null) emit('layout-width', entry.row.id, width)
 }
 
 // 组内的模块：事件带上组所在的首页分组
@@ -435,7 +485,7 @@ function onChildLayout(layout: string) {
 
 <template>
   <div ref="root" class="layout-editor">
-    <!-- 第一栏：公共部件和首页模块 -->
+    <!-- 第一栏：公共部件和当前场景的页面配置 -->
     <section class="panel panel-list">
       <h2 class="title">{{ t('shell.pageLayout') }}</h2>
 
@@ -446,6 +496,7 @@ function onChildLayout(layout: string) {
           :key="row.id"
           :data-key="layoutKey(row.id)"
           :title="row.title"
+          :summary="rowSummary(row)"
           :expandable="expandable(row)"
           :can-open="canOpen(row)"
           :open="openEntry?.key === layoutKey(row.id)"
@@ -453,7 +504,38 @@ function onChildLayout(layout: string) {
         />
       </ul>
 
-      <h3 class="section-title">{{ t('shell.homeSection') }}</h3>
+      <h3 class="section-title">{{ page.title }}</h3>
+      <!-- 直接显示选项的部件（如抽屉）：缩略图格子的 name 与上面 previews 中的 inline-<id> 一致 -->
+      <PageLayoutOptions
+        v-for="row in page.inline"
+        :key="row.id"
+        embedded
+        :title="row.title"
+        :name="`inline-${row.id}`"
+        :variant="row.variant"
+        :variants="row.variants"
+        :layout="row.layout"
+        :layouts="row.layouts"
+        :width="row.width"
+        :width-range="row.widthRange"
+        :format-width="formatWidth"
+        @variant="emit('layout-variant', row.id, $event)"
+        @layout="emit('layout-layout', row.id, $event)"
+        @width="emit('layout-width', row.id, $event)"
+      />
+      <ul v-if="page.slots.length" class="rows">
+        <PageLayoutRow
+          v-for="row in page.slots"
+          :key="row.id"
+          :data-key="layoutKey(row.id)"
+          :title="row.title"
+          :summary="rowSummary(row)"
+          :expandable="expandable(row)"
+          :can-open="canOpen(row)"
+          :open="openEntry?.key === layoutKey(row.id)"
+          @open="onOpen(layoutKey(row.id), $event)"
+        />
+      </ul>
       <template v-for="group in homeGroups" :key="group.id">
         <h4 class="group-title">{{ group.title }}</h4>
         <ol class="rows">
@@ -487,7 +569,7 @@ function onChildLayout(layout: string) {
           />
         </ol>
       </template>
-      <p v-if="!homeGroups.length" class="empty">{{ t('shell.homeEmpty') }}</p>
+      <p v-if="!page.slots.length && !homeGroups.length" class="empty">{{ page.empty }}</p>
     </section>
 
     <!-- 第二栏：第一栏展开项的选项；模块组再列出组内的模块 -->
@@ -502,8 +584,12 @@ function onChildLayout(layout: string) {
         :variants="openEntry.row.variants"
         :layout="layoutOf(openEntry.row)"
         :layouts="layoutsOf(openEntry.row)"
+        :width="widthOf(openEntry.row)"
+        :width-range="widthRangeOf(openEntry.row)"
+        :format-width="formatWidth"
         @variant="onDetailVariant"
         @layout="onDetailLayout"
+        @width="onDetailWidth"
         @close="closeDetail(true)"
       >
         <template v-if="openGroup">
@@ -565,7 +651,11 @@ function onChildLayout(layout: string) {
 /* 三栏宽度相同，高度撑满上层容器（与屏幕同高）；右边的栏收起时位置留空，其余栏宽度不变 */
 .layout-editor {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* 每栏宽度固定（与右侧面板的栏一样最宽 240，不随屏幕缩放），不随内容变化：切换场景（如抽屉配置）时栏宽不变；
+     屏幕窄时各栏一起变窄。三栏贴住屏幕左侧 */
+  /* prettier-ignore */
+  grid-template-columns: repeat(3, minmax(0, 240PX));
+  justify-content: start;
   grid-template-rows: minmax(0, 1fr);
   gap: 8px;
   height: 100%;

@@ -3,14 +3,17 @@ import { computed, reactive } from 'vue'
 import {
   PAGE_LAYOUT,
   type HomeLayout,
-  type HomeSection,
+  type LayoutSection,
   type PageLayoutConfig,
+  type SlotConfig,
 } from '@/config/page-layout'
 import {
   hasLayout,
   hasVariant,
+  hasWidth,
   isWidgetGroup,
   layoutOf,
+  widthOf,
   type LayoutItem,
   type WidgetConfig,
 } from '@/widgets/registry'
@@ -45,10 +48,11 @@ function variantTarget(item: LayoutItem): WidgetConfig | undefined {
 /* ------------------------------------------------------------------------------------------------
  * 地址栏参数：左侧面板的修改保存在地址栏里，刷新或分享链接后还原；只记录与配置文件不同的部分。
  *
- *   ?tabBar=2&header=top-nav.2&modules=notice:off,ranking@5,games-hot.3(hot-providers~tile,hot-more:off)
+ *   ?tabBar=2&drawer=~right*60&header=top-nav.2&modules=notice:off,ranking@5,games-hot.3(hot-providers~tile,hot-more:off)&drawerModules=jackpot@2
  *
- * - 固定部件（PAGE_LAYOUT.layout）：参数名是槽位名，值是样式编号，如 tabBar=2
- * - 首页两组：参数名是分组名（header、modules），值是改动过的项，用逗号分隔，每项写成
+ * - 固定部件（PAGE_LAYOUT.layout）：参数名是槽位名，值写成 [<样式>][~<布局>][*<宽度>]，只写改动过的部分，
+ *   如 tabBar=2、drawer=~right*60（右侧弹出、宽 60%）
+ * - 模块列表（首页两组、抽屉内容）：参数名是列表名（header、modules、drawerModules），值是改动过的项，用逗号分隔，每项写成
  *     <id>[.<样式>][~<布局>][@<位置>][:on|:off][(<组内改动的项>)]
  *   .<样式>：样式编号，模块组是外框的样式；~<布局>：布局名（部件有多种布局时）；@<位置>：在所在列表中的位置，从 1 开始；
  *   :off / :on：隐藏 / 显示；括号里是模块组内改动的部件，写法相同，位置按组内计算
@@ -58,10 +62,25 @@ function variantTarget(item: LayoutItem): WidgetConfig | undefined {
 
 type LayoutSlot = keyof PageLayoutConfig['layout']
 const LAYOUT_SLOTS = Object.keys(PAGE_LAYOUT.layout) as LayoutSlot[]
-const HOME_SECTIONS: readonly HomeSection[] = ['header', 'modules']
+/** 可以在面板中编辑的模块列表，也是它们的地址栏参数名 */
+const SECTIONS: readonly LayoutSection[] = ['header', 'modules', 'drawerModules']
+
+/** 固定部件的参数值：[<样式>][~<布局>][*<宽度>] */
+const SLOT_RE = /^(\d+)?(?:~([\w-]+))?(?:\*(\d+))?$/
+
+/** 生成固定部件的参数值，与配置文件相同时为空字符串 */
+function encodeSlot(current: SlotConfig, initial: SlotConfig): string {
+  let value = ''
+  if (current.variant !== initial.variant) value += current.variant
+  const layout = layoutOf(current)
+  if (layout !== layoutOf(initial)) value += `~${layout}`
+  const width = widthOf(current)
+  if (width !== widthOf(initial)) value += `*${width}`
+  return value
+}
 
 /** 布局占用的地址栏参数名，其他参数不受影响 */
-export const LAYOUT_QUERY_KEYS: readonly string[] = [...LAYOUT_SLOTS, ...HOME_SECTIONS]
+export const LAYOUT_QUERY_KEYS: readonly string[] = [...LAYOUT_SLOTS, ...SECTIONS]
 
 /** current 相对 initial 移动过的 id：两者最长公共子序列之外的项 */
 function movedIds(initial: readonly string[], current: readonly string[]): Set<string> {
@@ -192,35 +211,47 @@ function applyItems(list: LayoutItem[], changes: readonly ItemChange[]) {
 
 /**
  * 当前的页面布局：初始值来自 src/config/page-layout.ts，再叠加地址栏参数中的改动；左侧「页面布局」面板通过这里的方法修改。
- * 页面（views）把 layout / visibleHome 传给 features，features 用 resolveWidget() 取得组件并按顺序渲染。
- * 首页的项用 id 定位，模块组内的部件也一样（id 在整个首页中唯一）。
+ * 页面（views）把 layout / visibleHome / visibleDrawerModules 传给 features，features 用 resolveWidget() 取得组件并按顺序渲染。
+ * 模块用「列表 + id」定位（列表见 LayoutSection），模块组内的部件也一样（id 在整个首页、整个抽屉中唯一）。
  * query 是当前布局对应的地址栏参数，由 src/router 同步到地址栏。
  */
 export const usePageLayoutStore = defineStore('page-layout', () => {
   const layout = reactive<PageLayoutConfig['layout']>(structuredClone(PAGE_LAYOUT.layout))
   /** 首页的全部模块（含未勾选的），按顶部区 / 内容模块分组，供左侧面板编辑 */
   const home = reactive<HomeLayout>(structuredClone(PAGE_LAYOUT.home))
+  /** 抽屉的全部内容模块（含未勾选的），供左侧面板编辑 */
+  const drawerModules = reactive<LayoutItem[]>(structuredClone(PAGE_LAYOUT.drawerModules))
+
+  /** 模块列表：首页的两组或抽屉内容 */
+  function listOf(section: LayoutSection): LayoutItem[] {
+    return section === 'drawerModules' ? drawerModules : home[section]
+  }
+  function initialListOf(section: LayoutSection): readonly LayoutItem[] {
+    return section === 'drawerModules' ? PAGE_LAYOUT.drawerModules : PAGE_LAYOUT.home[section]
+  }
 
   // 首屏直接按地址栏参数渲染，不会先显示默认布局再跳变
   const params = new URLSearchParams(window.location.search)
   for (const slot of LAYOUT_SLOTS) {
-    const value = params.get(slot)
-    if (value && /^\d+$/.test(value)) setLayoutVariant(slot, Number(value))
+    const [, variant, layoutName, width] = SLOT_RE.exec(params.get(slot) ?? '') ?? []
+    if (variant) setLayoutVariant(slot, Number(variant))
+    if (layoutName) setLayoutLayout(slot, layoutName)
+    if (width) setLayoutWidth(slot, Number(width))
   }
-  for (const section of HOME_SECTIONS) {
+  for (const section of SECTIONS) {
     const value = params.get(section)
-    if (value) applyItems(home[section], decodeItems(value))
+    if (value) applyItems(listOf(section), decodeItems(value))
   }
 
   /** 当前布局对应的地址栏参数：只包含与配置文件不同的部分，参数名见 LAYOUT_QUERY_KEYS */
   const query = computed(() => {
     const result: Record<string, string> = {}
     for (const slot of LAYOUT_SLOTS) {
-      const { variant } = layout[slot]
-      if (variant !== PAGE_LAYOUT.layout[slot].variant) result[slot] = String(variant)
+      const value = encodeSlot(layout[slot], PAGE_LAYOUT.layout[slot])
+      if (value) result[slot] = value
     }
-    for (const section of HOME_SECTIONS) {
-      const tokens = encodeItems(home[section], PAGE_LAYOUT.home[section])
+    for (const section of SECTIONS) {
+      const tokens = encodeItems(listOf(section), initialListOf(section))
       if (tokens.length) result[section] = tokens.join(',')
     }
     return result
@@ -230,27 +261,43 @@ export const usePageLayoutStore = defineStore('page-layout', () => {
     header: home.header.filter((entry) => entry.enabled !== false),
     modules: visibleItems(home.modules),
   }))
+  /** 抽屉实际渲染的内容模块 */
+  const visibleDrawerModules = computed(() => visibleItems(drawerModules))
+
+  function visibleListOf(section: LayoutSection): LayoutItem[] {
+    return section === 'drawerModules' ? visibleDrawerModules.value : visibleHome.value[section]
+  }
 
   function setLayoutVariant(slot: LayoutSlot, variant: number) {
     if (hasVariant(layout[slot].widget, variant)) layout[slot].variant = variant
   }
 
+  /** 切换公共部件的布局（部件在 types.ts 中导出 LAYOUTS 时才有多种布局，如抽屉的弹出方向） */
+  function setLayoutLayout(slot: LayoutSlot, name: string) {
+    if (hasLayout(layout[slot].widget, name)) layout[slot].layout = name
+  }
+
+  /** 调整公共部件的宽度（部件在 types.ts 中导出 WIDTH 时才能调，如抽屉）；不在范围内或不在档位上时忽略 */
+  function setLayoutWidth(slot: LayoutSlot, width: number) {
+    if (hasWidth(layout[slot].widget, width)) layout[slot].width = width
+  }
+
   /** 切换部件的样式；对模块组切换的是它外框的样式 */
-  function setHomeVariant(section: HomeSection, id: string, variant: number) {
-    const item = locate(home[section], id)?.item
+  function setItemVariant(section: LayoutSection, id: string, variant: number) {
+    const item = locate(listOf(section), id)?.item
     const target = item && variantTarget(item)
     if (target && hasVariant(target.widget, variant)) target.variant = variant
   }
 
   /** 切换部件的布局（部件在 types.ts 中导出 LAYOUTS 时才有多种布局） */
-  function setHomeLayout(section: HomeSection, id: string, layout: string) {
-    const item = locate(home[section], id)?.item
+  function setItemLayout(section: LayoutSection, id: string, layout: string) {
+    const item = locate(listOf(section), id)?.item
     if (item && !isWidgetGroup(item) && hasLayout(item.widget, layout)) item.layout = layout
   }
 
   /** 在所在列表内上移（offset = -1）或下移（offset = 1）一位：模块组整体移动，组内的部件只在组内移动 */
-  function moveHomeItem(section: HomeSection, id: string, offset: number) {
-    const found = locate(home[section], id)
+  function moveItem(section: LayoutSection, id: string, offset: number) {
+    const found = locate(listOf(section), id)
     if (!found) return
     const { list } = found
     const from = list.indexOf(found.item)
@@ -260,18 +307,22 @@ export const usePageLayoutStore = defineStore('page-layout', () => {
     if (item) list.splice(to, 0, item)
   }
 
-  /** 勾选 / 取消勾选：控制模块（或整个模块组）是否在首页显示 */
-  function setHomeEnabled(section: HomeSection, id: string, enabled: boolean) {
-    const item = locate(home[section], id)?.item
+  /** 勾选 / 取消勾选：控制模块（或整个模块组）是否显示 */
+  function setItemEnabled(section: LayoutSection, id: string, enabled: boolean) {
+    const item = locate(listOf(section), id)?.item
     if (item) item.enabled = enabled
   }
 
   /**
-   * 左侧面板缩略图用：首页正在显示的某一项（含模块组内的部件）换成指定样式后的副本，不修改布局；
+   * 左侧面板缩略图用：首页或抽屉中正在显示的某一项（含模块组内的部件）换成指定样式后的副本，不修改布局；
    * 模块组换的是外框的样式。该项没有显示、没有这个样式或模块组没有外框时返回 undefined
    */
-  function previewItem(section: HomeSection, id: string, variant: number): LayoutItem | undefined {
-    const item = locate(visibleHome.value[section], id)?.item
+  function previewItem(
+    section: LayoutSection,
+    id: string,
+    variant: number,
+  ): LayoutItem | undefined {
+    const item = locate(visibleListOf(section), id)?.item
     const target = item && variantTarget(item)
     if (!item || !target || !hasVariant(target.widget, variant)) return undefined
     return isWidgetGroup(item) ? { ...item, frame: { ...target, variant } } : { ...item, variant }
@@ -281,12 +332,16 @@ export const usePageLayoutStore = defineStore('page-layout', () => {
     layout,
     home,
     visibleHome,
+    drawerModules,
+    visibleDrawerModules,
     query,
     previewItem,
     setLayoutVariant,
-    setHomeVariant,
-    setHomeLayout,
-    moveHomeItem,
-    setHomeEnabled,
+    setLayoutLayout,
+    setLayoutWidth,
+    setItemVariant,
+    setItemLayout,
+    moveItem,
+    setItemEnabled,
   }
 })

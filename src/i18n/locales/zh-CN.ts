@@ -17,6 +17,36 @@ const messages = {
   common: {
     placeholderHint: '页面内容待设计',
   },
+  drawer: {
+    title: '菜单',
+    close: '关闭菜单',
+    placeholder: '菜单内容待设计',
+    account: {
+      balance: '账户余额',
+      deposit: '充值',
+    },
+    games: {
+      title: '热门游戏',
+      subtitle: '从 2000 多款游戏中精选',
+    },
+    activities: {
+      lucky: '幸运',
+      vip: 'VIP',
+      redeem: '兑换',
+      spin: '转盘',
+      affiliate: '推广',
+      promotions: '优惠',
+      events: '活动',
+      bonus: '奖金',
+    },
+    support: '在线客服',
+    links: {
+      security: '安全',
+      favorites: '收藏',
+      invite: '邀请',
+      promotion: '优惠',
+    },
+  },
   shell: {
     session: '登录状态',
     loggedIn: '已登录',
@@ -38,8 +68,14 @@ const messages = {
       modules: '内容模块',
     },
     homeEmpty: '首页还没有模块',
+    drawerSection: '抽屉配置',
+    drawerEmpty: '暂无内容模块',
+    contentModules: '内容模块',
+    pageSection: '页面配置',
+    pageEmpty: '当前页面暂无配置',
     variant: '样式',
     widgetLayout: '布局',
+    width: '宽度',
     variantN: '样式 {n}',
     moveUp: '上移',
     moveDown: '下移',
@@ -146,6 +182,13 @@ const messages = {
   },
   widgets: {
     common: {
+      drawer: {
+        name: '抽屉',
+        layouts: {
+          left: '左弹出',
+          right: '右弹出',
+        },
+      },
       'module-frame': {
         name: '模块外框',
       },
@@ -154,6 +197,26 @@ const messages = {
       },
       'tab-bar': {
         name: '底部导航',
+      },
+    },
+    drawer: {
+      account: {
+        name: '账户栏',
+      },
+      'activity-grid': {
+        name: '活动入口',
+      },
+      'game-card': {
+        name: '游戏卡片',
+      },
+      jackpot: {
+        name: '奖池',
+      },
+      'link-list': {
+        name: '快捷链接',
+      },
+      'social-bar': {
+        name: '社交账号栏',
       },
     },
     home: {

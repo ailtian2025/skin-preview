@@ -15,6 +15,20 @@ import withdrawThumb from '@/assets/quick-entry/thumb-withdraw.webp'
 import popularIcon from '@/assets/category/popular.svg'
 import pgIcon from '@/assets/category/pg.svg'
 import tadaIcon from '@/assets/category/tada.webp'
+import popularGamesIcon from '@/assets/drawer/popular-games.svg'
+import luckyIcon from '@/assets/drawer/activity/lucky.webp'
+import vipActivityIcon from '@/assets/drawer/activity/vip.webp'
+import redeemIcon from '@/assets/drawer/activity/redeem.webp'
+import spinIcon from '@/assets/drawer/activity/spin.webp'
+import affiliateIcon from '@/assets/drawer/activity/affiliate.webp'
+import promotionsIcon from '@/assets/drawer/activity/promotions.webp'
+import eventsIcon from '@/assets/drawer/activity/events.webp'
+import bonusActivityIcon from '@/assets/drawer/activity/bonus.webp'
+import securityIcon from '@/assets/drawer/links/security.svg'
+import favoritesIcon from '@/assets/drawer/links/favorites.svg'
+import inviteIcon from '@/assets/drawer/links/invite.svg'
+import promotionIcon from '@/assets/drawer/links/promotion.svg'
+import supportIcon from '@/assets/drawer/support.svg'
 
 /**
  * 页面布局配置：页面由哪些组合部件组成、用哪个样式、按什么顺序排列。
@@ -31,12 +45,30 @@ import tadaIcon from '@/assets/category/tada.webp'
  * 在面板中整体移动、显示或隐藏；组内的部件只能在组内调整顺序，不支持 sticky。
  * frame 是组的外框（如 common/module-frame），负责整组的内外边距、背景、圆角、边框，样式可在面板中切换。
  */
+/**
+ * 公共部件的配置：部件和样式，部件在 types.ts 中导出 LAYOUTS / WIDTH 时还可以指定布局和宽度
+ * （不写时用默认值，由 features 作为 layout / width prop 传给部件）
+ */
+export interface SlotConfig extends WidgetConfig {
+  /** 布局名，见部件 types.ts 的 LAYOUTS */
+  layout?: string
+  /** 宽度，容器宽度的百分比，见部件 types.ts 的 WIDTH */
+  width?: number
+}
+
 export interface PageLayoutConfig {
   /** 所有底部导航子页共用、位置固定的部件；props 由页面框架（features/main）提供 */
   layout: {
-    tabBar: WidgetConfig
+    tabBar: SlotConfig
+    /** 抽屉（侧边菜单）：由首页顶部导航栏的菜单按钮打开；布局为弹出方向（left / right），宽度为百分比 */
+    drawer: SlotConfig
   }
   home: HomeLayout
+  /**
+   * 抽屉的内容模块：按数组顺序从上到下渲染，写法与首页内容模块相同（可以有模块组），id 在抽屉中唯一；
+   * 最后一个模块贴在抽屉底部（如社交账号栏）。登录状态、余额、游戏、奖池金额、社交账号等运行时数据由页面框架提供
+   */
+  drawerModules: LayoutItem[]
 }
 
 /** 首页由两组模块组成，每组内部按数组顺序从上到下渲染；同一部件可以出现多次，id 在整个首页中不能重复 */
@@ -49,9 +81,13 @@ export interface HomeLayout {
 
 export type HomeSection = keyof HomeLayout
 
+/** 可以在左侧面板中编辑的模块列表：首页的两组，以及抽屉的内容模块 */
+export type LayoutSection = HomeSection | 'drawerModules'
+
 export const PAGE_LAYOUT: PageLayoutConfig = {
   layout: {
     tabBar: { widget: 'common/tab-bar', variant: 1 },
+    drawer: { widget: 'common/drawer', variant: 1 },
   },
   // 模块划分和占位高度参照 Figma「首页全尺寸-厂商类型」
   home: {
@@ -393,4 +429,80 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
       },
     ],
   },
+  // 抽屉内容（Figma「侧边栏-未登录 / 已登录」）：账户栏、热门游戏、活动入口、奖池、快捷链接、社交账号
+  drawerModules: [
+    {
+      // 未登录时是登录、注册按钮，已登录时是余额和充值按钮
+      id: 'account',
+      widget: 'drawer/account',
+      variant: 1,
+      props: {
+        balanceLabel: { i18n: 'drawer.account.balance' },
+        depositLabel: { i18n: 'drawer.account.deposit' },
+        loginLabel: { i18n: 'home.header.login' },
+        registerLabel: { i18n: 'home.header.register' },
+      },
+    },
+    {
+      // 游戏封面由页面提供
+      id: 'games',
+      widget: 'drawer/game-card',
+      variant: 1,
+      props: {
+        title: { i18n: 'drawer.games.title' },
+        subtitle: { i18n: 'drawer.games.subtitle' },
+        icon: popularGamesIcon,
+      },
+    },
+    {
+      // key 由页面处理点击
+      id: 'activities',
+      widget: 'drawer/activity-grid',
+      variant: 1,
+      props: {
+        entries: [
+          { key: 'lucky', label: { i18n: 'drawer.activities.lucky' }, icon: luckyIcon },
+          { key: 'vip', label: { i18n: 'drawer.activities.vip' }, icon: vipActivityIcon },
+          { key: 'redeem', label: { i18n: 'drawer.activities.redeem' }, icon: redeemIcon },
+          { key: 'spin', label: { i18n: 'drawer.activities.spin' }, icon: spinIcon },
+          { key: 'affiliate', label: { i18n: 'drawer.activities.affiliate' }, icon: affiliateIcon },
+          {
+            key: 'promotions',
+            label: { i18n: 'drawer.activities.promotions' },
+            icon: promotionsIcon,
+          },
+          { key: 'events', label: { i18n: 'drawer.activities.events' }, icon: eventsIcon },
+          { key: 'bonus', label: { i18n: 'drawer.activities.bonus' }, icon: bonusActivityIcon },
+        ],
+      },
+    },
+    {
+      // 奖池金额和币种由页面提供
+      id: 'jackpot',
+      widget: 'drawer/jackpot',
+      variant: 1,
+      props: { title: { i18n: 'home.jackpot.title' } },
+    },
+    {
+      // key 由页面处理点击
+      id: 'links',
+      widget: 'drawer/link-list',
+      variant: 1,
+      props: {
+        links: [
+          { key: 'security', label: { i18n: 'drawer.links.security' }, icon: securityIcon },
+          { key: 'favorites', label: { i18n: 'drawer.links.favorites' }, icon: favoritesIcon },
+          { key: 'invite', label: { i18n: 'drawer.links.invite' }, icon: inviteIcon },
+          { key: 'promotion', label: { i18n: 'drawer.links.promotion' }, icon: promotionIcon },
+        ],
+      },
+    },
+    {
+      // 社交账号由页面提供；样式 1 作为最后一个模块贴在抽屉底部，样式 2 左边带在线客服入口
+      id: 'socials',
+      widget: 'drawer/social-bar',
+      variant: 1,
+      props: { supportLabel: { i18n: 'drawer.support' }, supportIcon },
+    },
+  ],
 }

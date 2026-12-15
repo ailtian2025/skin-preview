@@ -16,6 +16,36 @@ const messages: MessageSchema = {
   common: {
     placeholderHint: 'Content coming soon',
   },
+  drawer: {
+    title: 'Menu',
+    close: 'Close menu',
+    placeholder: 'Menu content coming soon',
+    account: {
+      balance: 'Account balance',
+      deposit: 'Deposit',
+    },
+    games: {
+      title: 'Popular Games',
+      subtitle: 'Selected from over 2000 games',
+    },
+    activities: {
+      lucky: 'LUCKY',
+      vip: 'VIP',
+      redeem: 'REDEEM',
+      spin: 'SPIN',
+      affiliate: 'AFFILIATE',
+      promotions: 'PROMOTIONS',
+      events: 'EVENTS',
+      bonus: 'BONUS',
+    },
+    support: 'ONLINE SUPPORT',
+    links: {
+      security: 'SECURITY',
+      favorites: 'FAVORITES',
+      invite: 'INVITE',
+      promotion: 'PROMOTION',
+    },
+  },
   shell: {
     session: 'Login state',
     loggedIn: 'Logged in',
@@ -37,8 +67,14 @@ const messages: MessageSchema = {
       modules: 'Content modules',
     },
     homeEmpty: 'No modules on the home page yet',
+    drawerSection: 'Drawer',
+    drawerEmpty: 'No content modules',
+    contentModules: 'Content modules',
+    pageSection: 'Page settings',
+    pageEmpty: 'No settings for this page yet',
     variant: 'Style',
     widgetLayout: 'Layout',
+    width: 'Width',
     variantN: 'Style {n}',
     moveUp: 'Move up',
     moveDown: 'Move down',
@@ -146,6 +182,13 @@ const messages: MessageSchema = {
   },
   widgets: {
     common: {
+      drawer: {
+        name: 'Drawer',
+        layouts: {
+          left: 'From left',
+          right: 'From right',
+        },
+      },
       'module-frame': {
         name: 'Module frame',
       },
@@ -154,6 +197,26 @@ const messages: MessageSchema = {
       },
       'tab-bar': {
         name: 'Tab bar',
+      },
+    },
+    drawer: {
+      account: {
+        name: 'Account bar',
+      },
+      'activity-grid': {
+        name: 'Activity entries',
+      },
+      'game-card': {
+        name: 'Game card',
+      },
+      jackpot: {
+        name: 'Jackpot',
+      },
+      'link-list': {
+        name: 'Quick links',
+      },
+      'social-bar': {
+        name: 'Social bar',
       },
     },
     home: {

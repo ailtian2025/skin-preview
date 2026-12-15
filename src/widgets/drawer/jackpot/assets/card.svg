@@ -1,0 +1,21 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="310" height="84.6992" viewBox="0 0 310 84.6992" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Subtract">
+<use xlink:href="#stroke0_0_107" fill="url(#paint0_linear_0_107)"/>
+<mask id="stroke1_0_107" fill="white">
+<use xlink:href="#stroke0_0_107"/>
+</mask>
+<path d="M303.224 0C306.966 0 310 3.03411 310 6.77637V77.9238C310 81.6659 306.966 84.6992 303.224 84.6992H6.77637C3.03422 84.6992 0.000177875 81.6659 0 77.9238V6.77637C0 3.03411 3.03411 0 6.77637 0H303.224Z" stroke-width="1.69399" stroke="url(#paint1_linear_0_107)" mask="url(#stroke1_0_107)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_107" x1="0" y1="42.3497" x2="310" y2="42.3497" gradientUnits="userSpaceOnUse">
+<stop stop-color="#121C13"/>
+<stop offset="1" stop-color="#213623"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_107" x1="310" y1="42.3497" x2="0" y2="42.3497" gradientUnits="userSpaceOnUse">
+<stop stop-color="#98CA8A"/>
+<stop offset="0.548077" stop-color="#73974F"/>
+<stop offset="1" stop-color="#86AA50"/>
+</linearGradient>
+<path id="stroke0_0_107" d="M303.224 0C306.966 0 310 3.03411 310 6.77637V77.9238C310 81.6659 306.966 84.6992 303.224 84.6992H6.77637C3.03422 84.6992 0.000177875 81.6659 0 77.9238V6.77637C0 3.03411 3.03411 0 6.77637 0H303.224Z"/>
+</defs>
+</svg>

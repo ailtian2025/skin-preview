@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, watchEffect } from 'vue'
-import { RouterView } from 'vue-router'
+import { RouterView, useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { SCHEMES, THEME_SCHEMES, THEMES, useThemeStore } from '@/stores/theme'
@@ -10,12 +10,14 @@ import { useLayoutPreviewStore, type LayoutPreview } from '@/stores/layout-previ
 import { useLayoutFocusStore } from '@/stores/layout-focus'
 import { useSessionStore } from '@/stores/session'
 import { useCategoryNavStore } from '@/stores/category-nav'
-import type { HomeSection } from '@/config/page-layout'
+import { useDrawerStore } from '@/stores/drawer'
+import type { HomeSection, LayoutSection } from '@/config/page-layout'
 import {
   WIDGETS,
   isI18nText,
   isWidgetGroup,
   layoutOf,
+  widthOf,
   type LayoutItem,
   type WidgetConfig,
   type WidgetInstance,
@@ -71,8 +73,25 @@ const toRow = (id: string, config: WidgetConfig, title = widgetLabel(config.widg
   variants: variantOptions(config.widget),
 })
 
+// 固定部件（PAGE_LAYOUT.layout 的槽位）：除样式外，部件有多种布局时列出布局（如抽屉的弹出方向），能调宽度时带上宽度
+const widthRange = (widget: string) => WIDGETS.find((entry) => entry.name === widget)?.width
+type LayoutSlot = keyof typeof pageLayout.layout
+const toSlotRow = (slot: LayoutSlot) => {
+  const config = pageLayout.layout[slot]
+  return {
+    ...toRow(slot, config),
+    layout: layoutOf(config),
+    layouts: layoutOptions(config.widget),
+    width: widthOf(config),
+    widthRange: widthRange(config.widget),
+  }
+}
+/** 不在「公共部件」中列出、只在对应场景的页面配置中出现的槽位：抽屉只在打开时配置 */
+const SCENE_SLOTS: readonly LayoutSlot[] = ['drawer']
 const layoutRows = computed(() =>
-  Object.entries(pageLayout.layout).map(([slot, config]) => toRow(slot, config)),
+  (Object.keys(pageLayout.layout) as LayoutSlot[])
+    .filter((slot) => !SCENE_SLOTS.includes(slot))
+    .map(toSlotRow),
 )
 /** 模块的名称：默认用 props 里的标题（如占位模块的「PG 游戏」）区分同一部件的多个实例；useWidgetName 时直接用部件名 */
 const toWidgetRow = (item: WidgetInstance, useWidgetName = false) => {
@@ -110,29 +129,81 @@ const homeGroups = computed(() =>
   })),
 )
 
+/** 抽屉的内容模块：写法与首页内容模块相同，作为一个分组列出，展开后在右侧一栏配置 */
+const drawerGroups = computed(() => [
+  {
+    id: 'drawerModules',
+    title: t('shell.contentModules'),
+    rows: pageLayout.drawerModules.map(toHomeRow),
+  },
+])
+
+/**
+ * 左侧面板「公共部件」下面的页面配置，按场景切换：抽屉打开时是抽屉的配置，关上后回到当前页面的配置。
+ * 目前只有首页有页面配置，其他页面显示提示；以后按路由 name 补上对应页面的配置。
+ */
+const route = useRoute()
+const drawer = useDrawerStore()
+const pageConfig = computed(() => {
+  const none = { inline: [], slots: [], groups: [] }
+  // 抽屉本身的布局、宽度直接显示在第一栏；内容模块作为 groups 列出，展开后在右侧配置
+  if (drawer.opened) {
+    return {
+      ...none,
+      title: t('shell.drawerSection'),
+      // 暂时只配置布局和宽度，不列出样式（也就不渲染样式缩略图）
+      inline: [{ ...toSlotRow('drawer'), variants: [] }],
+      groups: drawerGroups.value,
+      empty: t('shell.drawerEmpty'),
+    }
+  }
+  if (route.name === 'home') {
+    return {
+      ...none,
+      title: t('shell.homeSection'),
+      groups: homeGroups.value,
+      empty: t('shell.homeEmpty'),
+    }
+  }
+  return { ...none, title: t('shell.pageSection'), empty: t('shell.pageEmpty') }
+})
+
 function onLayoutVariant(slot: string, variant: number) {
   if (slot in pageLayout.layout) {
     pageLayout.setLayoutVariant(slot as keyof typeof pageLayout.layout, variant)
   }
 }
 
-const isHomeSection = (group: string): group is HomeSection =>
-  (HOME_SECTIONS as readonly string[]).includes(group)
+const isLayoutSlot = (slot: string): slot is keyof typeof pageLayout.layout =>
+  slot in pageLayout.layout
+
+function onLayoutLayout(slot: string, layout: string) {
+  if (isLayoutSlot(slot)) pageLayout.setLayoutLayout(slot, layout)
+}
+function onLayoutWidth(slot: string, width: number) {
+  if (isLayoutSlot(slot)) pageLayout.setLayoutWidth(slot, width)
+}
+
+/** 面板中的分组 id 就是模块列表名：首页的两组和抽屉内容 */
+const LAYOUT_SECTIONS: readonly LayoutSection[] = [...HOME_SECTIONS, 'drawerModules']
+const isLayoutSection = (group: string): group is LayoutSection =>
+  (LAYOUT_SECTIONS as readonly string[]).includes(group)
 
 function onHomeVariant(group: string, id: string, variant: number) {
-  if (isHomeSection(group)) pageLayout.setHomeVariant(group, id, variant)
+  if (isLayoutSection(group)) pageLayout.setItemVariant(group, id, variant)
 }
 function onHomeLayout(group: string, id: string, layout: string) {
-  if (isHomeSection(group)) pageLayout.setHomeLayout(group, id, layout)
+  if (isLayoutSection(group)) pageLayout.setItemLayout(group, id, layout)
 }
 function onHomeMove(group: string, id: string, offset: number) {
-  if (isHomeSection(group)) pageLayout.moveHomeItem(group, id, offset)
+  if (isLayoutSection(group)) pageLayout.moveItem(group, id, offset)
 }
 function onHomeToggle(group: string, id: string, enabled: boolean) {
-  if (isHomeSection(group)) pageLayout.setHomeEnabled(group, id, enabled)
+  if (isLayoutSection(group)) pageLayout.setItemEnabled(group, id, enabled)
 }
 
-// 样式选项的缩略图：面板只提供格子，由页面（views/main、views/main/tabs/home）把部件渲染进去
+// 样式选项的缩略图：面板只提供格子，由页面（views/main、views/main/tabs/home）把部件渲染进去；
+// 抽屉内容模块由 views/main 渲染
 const layoutPreview = useLayoutPreviewStore()
 function onPreviews(
   list: readonly { target: string; group: string | null; id: string; variant: number }[],
@@ -140,7 +211,7 @@ function onPreviews(
   layoutPreview.setPreviews(
     list.flatMap(({ group, ...preview }): LayoutPreview[] => {
       if (group === null) return [{ ...preview, section: 'layout' }]
-      return isHomeSection(group) ? [{ ...preview, section: group }] : []
+      return isLayoutSection(group) ? [{ ...preview, section: group }] : []
     }),
   )
 }
@@ -175,8 +246,10 @@ const providerCategories = computed({
       <div class="side-inner">
         <PageLayoutEditor
           :layout="layoutRows"
-          :home="homeGroups"
+          :page="pageConfig"
           @layout-variant="onLayoutVariant"
+          @layout-layout="onLayoutLayout"
+          @layout-width="onLayoutWidth"
           @home-variant="onHomeVariant"
           @home-layout="onHomeLayout"
           @move="onHomeMove"
@@ -234,11 +307,24 @@ const providerCategories = computed({
   min-height: 100vh;
 }
 
+/*
+ * 两侧按栏数分配内容区以外的空间（左侧布局面板 3 栏、右侧 2 栏），宽度不随面板内容变化，
+ * 两侧每一栏一样宽；栏各自限定最大宽度（240）并贴住屏幕边缘，宽屏上多出的空间留在面板与内容区之间
+ */
 .side {
+  flex: 1 1 0;
   align-self: flex-start;
   position: sticky;
   top: 0;
   min-width: 0;
+}
+
+.side-left {
+  flex-grow: 3;
+}
+
+.side-right {
+  flex-grow: 2;
 }
 
 /* 左侧面板与屏幕同高：布局面板分三栏（列表 / 展开的选项 / 组内模块的选项），各自在栏内滚动 */

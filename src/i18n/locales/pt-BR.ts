@@ -16,6 +16,36 @@ const messages: MessageSchema = {
   common: {
     placeholderHint: 'Conteúdo em breve',
   },
+  drawer: {
+    title: 'Menu',
+    close: 'Fechar menu',
+    placeholder: 'Conteúdo do menu em breve',
+    account: {
+      balance: 'Saldo da conta',
+      deposit: 'Depósito',
+    },
+    games: {
+      title: 'Jogos Populares',
+      subtitle: 'Selecionado entre mais de 2000 jogos',
+    },
+    activities: {
+      lucky: 'LUCKY',
+      vip: 'VIP',
+      redeem: 'RESGATAR',
+      spin: 'SPIN',
+      affiliate: 'AFILIADO',
+      promotions: 'PROMOÇÕES',
+      events: 'EVENTOS',
+      bonus: 'BÔNUS',
+    },
+    support: 'SUPORTE ONLINE',
+    links: {
+      security: 'SEGURANÇA',
+      favorites: 'FAVORITOS',
+      invite: 'CONVIDAR',
+      promotion: 'PROMOÇÃO',
+    },
+  },
   shell: {
     session: 'Estado de login',
     loggedIn: 'Conectado',
@@ -37,8 +67,14 @@ const messages: MessageSchema = {
       modules: 'Módulos de conteúdo',
     },
     homeEmpty: 'A página inicial ainda não tem módulos',
+    drawerSection: 'Gaveta',
+    drawerEmpty: 'Nenhum módulo de conteúdo',
+    contentModules: 'Módulos de conteúdo',
+    pageSection: 'Configurações da página',
+    pageEmpty: 'Esta página ainda não tem configurações',
     variant: 'Estilo',
     widgetLayout: 'Layout',
+    width: 'Largura',
     variantN: 'Estilo {n}',
     moveUp: 'Mover para cima',
     moveDown: 'Mover para baixo',
@@ -146,6 +182,13 @@ const messages: MessageSchema = {
   },
   widgets: {
     common: {
+      drawer: {
+        name: 'Gaveta',
+        layouts: {
+          left: 'Pela esquerda',
+          right: 'Pela direita',
+        },
+      },
       'module-frame': {
         name: 'Moldura do módulo',
       },
@@ -154,6 +197,26 @@ const messages: MessageSchema = {
       },
       'tab-bar': {
         name: 'Barra de navegação',
+      },
+    },
+    drawer: {
+      account: {
+        name: 'Barra da conta',
+      },
+      'activity-grid': {
+        name: 'Atividades',
+      },
+      'game-card': {
+        name: 'Cartão de jogos',
+      },
+      jackpot: {
+        name: 'Jackpot',
+      },
+      'link-list': {
+        name: 'Links rápidos',
+      },
+      'social-bar': {
+        name: 'Redes sociais',
       },
     },
     home: {

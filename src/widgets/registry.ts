@@ -102,26 +102,54 @@ for (const [file, loader] of Object.entries(loaders)) {
   registry.get(widget)?.set(Number(variant), defineAsyncComponent(loader))
 }
 
-/** 部件名 → 布局名（来自部件 types.ts 导出的 LAYOUTS；没有导出的部件只有一种布局，不在这里） */
-const layouts = new Map<string, readonly string[]>()
-
-// 取整个模块再读 LAYOUTS：用 import: 'LAYOUTS' 会生成具名导入，没有导出 LAYOUTS 的 types.ts 会加载失败
-for (const [file, types] of Object.entries(
-  import.meta.glob<{ LAYOUTS?: readonly string[] }>('./*/*/types.ts', { eager: true }),
-)) {
-  const match = /^\.\/([a-z0-9-]+\/[a-z0-9-]+)\/types\.ts$/.exec(file)
-  if (match?.[1] && types.LAYOUTS?.length) layouts.set(match[1], types.LAYOUTS)
+/**
+ * 部件的宽度选项（部件 types.ts 导出的 WIDTH）：按容器宽度的百分比，在 min ~ max 之间每 step 一档，默认 default。
+ * 目前只对公共部件（PAGE_LAYOUT.layout）有效，如抽屉。
+ */
+export interface WidthRange {
+  min: number
+  max: number
+  step: number
+  default: number
 }
 
-/** 全部组合部件及其样式编号、布局：部件按名称排序，样式按编号排序，布局按 LAYOUTS 的顺序（只有一种布局时为空）。 */
+/** 部件名 → 布局名（来自部件 types.ts 导出的 LAYOUTS；没有导出的部件只有一种布局，不在这里） */
+const layouts = new Map<string, readonly string[]>()
+/** 部件名 → 宽度选项（来自部件 types.ts 导出的 WIDTH；没有导出的部件不能调宽度，不在这里） */
+const widths = new Map<string, WidthRange>()
+
+function isWidthRange(value: unknown): value is WidthRange {
+  if (typeof value !== 'object' || value === null) return false
+  const { min, max, step, default: initial } = value as Partial<WidthRange>
+  return [min, max, step, initial].every((item) => typeof item === 'number') && step! > 0
+}
+
+// 取整个模块再读 LAYOUTS / WIDTH：用 import: 'LAYOUTS' 会生成具名导入，没有导出它的 types.ts 会加载失败
+for (const [file, types] of Object.entries(
+  import.meta.glob<{ LAYOUTS?: readonly string[]; WIDTH?: unknown }>('./*/*/types.ts', {
+    eager: true,
+  }),
+)) {
+  const match = /^\.\/([a-z0-9-]+\/[a-z0-9-]+)\/types\.ts$/.exec(file)
+  if (!match?.[1]) continue
+  if (types.LAYOUTS?.length) layouts.set(match[1], types.LAYOUTS)
+  if (isWidthRange(types.WIDTH)) widths.set(match[1], types.WIDTH)
+}
+
+/**
+ * 全部组合部件及其样式编号、布局、宽度选项：部件按名称排序，样式按编号排序，布局按 LAYOUTS 的顺序（只有一种布局时为空），
+ * 不能调宽度的部件没有 width。
+ */
 export const WIDGETS: ReadonlyArray<{
   name: string
   variants: readonly number[]
   layouts: readonly string[]
+  width?: WidthRange
 }> = [...registry.keys()].sort().map((name) => ({
   name,
   variants: [...(registry.get(name)?.keys() ?? [])].sort((a, b) => a - b),
   layouts: layouts.get(name) ?? [],
+  width: widths.get(name),
 }))
 
 /** 部件是否有这个样式。 */
@@ -138,6 +166,20 @@ export function hasLayout(widget: string, layout: string) {
 export function layoutOf({ widget, layout }: Pick<WidgetInstance, 'widget' | 'layout'>) {
   const list = layouts.get(widget)
   return list && (layout && list.includes(layout) ? layout : list[0])
+}
+
+/** 部件能否用这个宽度：在 WIDTH 的范围内，并且落在某一档上 */
+export function hasWidth(widget: string, width: number) {
+  const range = widths.get(widget)
+  return (
+    !!range && width >= range.min && width <= range.max && (width - range.min) % range.step === 0
+  )
+}
+
+/** 部件当前的宽度（百分比）：配置里没写或不合法时为默认宽度；部件不能调宽度时为 undefined */
+export function widthOf({ widget, width }: { widget: string; width?: number }) {
+  const range = widths.get(widget)
+  return range && (width !== undefined && hasWidth(widget, width) ? width : range.default)
 }
 
 /** 取得部件指定样式的组件；样式不存在时退回该部件编号最小的样式。 */

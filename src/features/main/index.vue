@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { resolveWidget, type WidgetConfig } from '@/widgets/registry'
+import {
+  layoutOf,
+  resolveWidget,
+  widthOf,
+  type LayoutItem,
+  type WidgetConfig,
+} from '@/widgets/registry'
 import type { TabBarCenterItem, TabBarItem } from '@/widgets/common/tab-bar/types'
 import IconHome from '@/components/icons/IconHome.vue'
 import IconHomeFilled from '@/components/icons/IconHomeFilled.vue'
@@ -22,6 +28,8 @@ import depositImage from '@/assets/tab-bar/deposit.webp'
 import depositActiveImage from '@/assets/tab-bar/deposit-active.webp'
 import profileImage from '@/assets/tab-bar/profile.webp'
 import profileActiveImage from '@/assets/tab-bar/profile-active.webp'
+import brandMark from '@/assets/brand/logo-mark.webp'
+import DrawerContent, { type DrawerData } from './DrawerContent.vue'
 
 /**
  * 带底部导航栏的页面框架。内容通过默认插槽传入。
@@ -74,19 +82,69 @@ const center = computed<TabBarCenterItem>(() => ({
   activeImage: shareActiveImage,
 }))
 
+/** 公共部件的配置：部件有多种布局、能调宽度时带 layout / width */
+type DrawerConfig = WidgetConfig & { layout?: string; width?: number }
+
 const props = defineProps<{
   active: string
   /** 底部导航栏使用的部件和样式，来自页面布局配置 */
   tabBar: WidgetConfig
   /** 左侧面板的缩略图：把 tabBar 指定的样式渲染到 target（CSS 选择器）指向的格子中 */
   tabBarPreviews?: readonly { target: string; tabBar: WidgetConfig }[]
+  /** 抽屉（侧边菜单）使用的部件、样式、布局（弹出方向）和宽度（百分比），来自页面布局配置 */
+  drawer: DrawerConfig
+  /** 抽屉是否打开 */
+  drawerOpen: boolean
+  /** 左侧面板中抽屉各样式的缩略图，渲染成打开的样子 */
+  drawerPreviews?: readonly { target: string; drawer: DrawerConfig }[]
+  /** 抽屉的内容模块（只含要显示的），来自页面布局配置 */
+  drawerModules: readonly LayoutItem[]
+  /** 抽屉内容的运行时数据（余额、游戏、奖池、社交账号等） */
+  drawerData: DrawerData
+  /** 左侧面板中抽屉内容模块各样式的缩略图：把 item 渲染到 target 指向的格子中 */
+  drawerModulePreviews?: readonly { target: string; item: LayoutItem }[]
 }>()
 
 const TabBar = computed(() => resolveWidget(props.tabBar))
+const Drawer = computed(() => resolveWidget(props.drawer))
+
+/** 抽屉的标题、关闭按钮文案、品牌，以及配置里的布局和宽度（没写时用部件的默认值），页面和缩略图共用 */
+const drawerBindings = (config: DrawerConfig) => ({
+  title: t('drawer.title'),
+  closeLabel: t('drawer.close'),
+  brandMark,
+  brandName: t('brand.name'),
+  brandTagline: t('brand.tagline'),
+  layout: layoutOf(config),
+  width: widthOf(config),
+})
 
 const emit = defineEmits<{
   select: [key: string]
+  /** 点抽屉的遮罩、关闭按钮或按 Esc */
+  'close-drawer': []
+  // 以下为抽屉内容模块的事件，见 DrawerContent
+  login: []
+  register: []
+  deposit: []
+  'open-game': [id: string]
+  'open-activity': [key: string]
+  'open-link': [key: string]
+  'open-social': [key: string]
+  'open-support': []
 }>()
+
+/** 抽屉内容模块的事件原样转给页面 */
+const drawerListeners = {
+  onLogin: () => emit('login'),
+  onRegister: () => emit('register'),
+  onDeposit: () => emit('deposit'),
+  onOpenGame: (id: string) => emit('open-game', id),
+  onOpenActivity: (key: string) => emit('open-activity', key),
+  onOpenLink: (key: string) => emit('open-link', key),
+  onOpenSocial: (key: string) => emit('open-social', key),
+  onOpenSupport: () => emit('open-support'),
+}
 
 // 导航栏 fixed 后脱离文档流，内容底部留出与它等高的占位，避免最后的内容被遮住。
 // 不同样式的高度不同、样式组件又是异步加载的，所以按实际高度测量。
@@ -185,6 +243,23 @@ onBeforeUnmount(() => {
         @select="emit('select', $event)"
       />
     </div>
+    <!-- 抽屉：容器固定在 .page 这一列上、与屏幕同高，抽屉铺满容器；内容是配置里的抽屉内容模块 -->
+    <div class="drawer-dock">
+      <component
+        :is="Drawer"
+        :open="drawerOpen"
+        v-bind="drawerBindings(drawer)"
+        @close="emit('close-drawer')"
+      >
+        <DrawerContent
+          v-if="drawerModules.length"
+          :modules="drawerModules"
+          :data="drawerData"
+          v-bind="drawerListeners"
+        />
+        <p v-else class="drawer-placeholder">{{ t('drawer.placeholder') }}</p>
+      </component>
+    </div>
     <!-- 左侧面板的缩略图：格子由面板提供，defer 等面板的格子渲染完成后再挂载 -->
     <Teleport v-for="preview in tabBarPreviews" :key="preview.target" :to="preview.target" defer>
       <div class="tab-bar-preview">
@@ -194,6 +269,24 @@ onBeforeUnmount(() => {
           :center="center"
           :active="active"
         />
+      </div>
+    </Teleport>
+    <Teleport v-for="preview in drawerPreviews" :key="preview.target" :to="preview.target" defer>
+      <div class="drawer-preview">
+        <component :is="resolveWidget(preview.drawer)" open v-bind="drawerBindings(preview.drawer)">
+          <DrawerContent v-if="drawerModules.length" :modules="drawerModules" :data="drawerData" />
+          <p v-else class="drawer-placeholder">{{ t('drawer.placeholder') }}</p>
+        </component>
+      </div>
+    </Teleport>
+    <Teleport
+      v-for="preview in drawerModulePreviews"
+      :key="preview.target"
+      :to="preview.target"
+      defer
+    >
+      <div class="drawer-module-preview">
+        <DrawerContent :modules="[preview.item]" :data="drawerData" />
       </div>
     </Teleport>
   </div>
@@ -231,5 +324,45 @@ onBeforeUnmount(() => {
 /* 缩略图垫上内容区的底色：导航栏透明的部分（如样式 1 凸起两侧）和页面上一样透出内容区 */
 .tab-bar-preview {
   background: var(--ep-color-background-fill-body-default);
+}
+
+/*
+ * 抽屉的容器：与 .tab-bar-dock 一样不设 left / right，水平方向停在 .page 这一列上，宽度与 .page 相同；
+ * 纵向与屏幕同高。容器本身不接收点击，关闭的抽屉不会挡住页面（打开时由抽屉自己接收点击）。
+ * 盖在底部导航栏（z-index 10）上面
+ */
+.drawer-dock {
+  position: fixed;
+  top: 0;
+  z-index: 20;
+  width: 390px;
+  height: 100vh;
+  height: 100dvh;
+  pointer-events: none;
+}
+
+/* 缩略图：给抽屉一个与页面上比例相近的定位容器（按 390 宽排版，格子最高 150，超出部分裁掉） */
+.drawer-preview {
+  position: relative;
+  height: 480px;
+  background: var(--ep-color-background-fill-body-default);
+}
+
+/* 抽屉内容模块的缩略图：垫上抽屉的底色和文字色，和抽屉里看到的一样（按 390 宽排版） */
+.drawer-module-preview {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 0;
+  isolation: isolate;
+  color: var(--ep-color-text-default);
+  background: var(--ep-color-background-fill-body-default);
+}
+
+.drawer-placeholder {
+  margin: 0;
+  padding: 24px 16px;
+  font-size: var(--ep-font-size-m);
+  text-align: center;
+  color: var(--ep-color-text-weaker);
 }
 </style>
