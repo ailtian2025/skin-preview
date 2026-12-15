@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import PageLayoutRow from '@/features/shell/PageLayoutRow.vue'
+import PageLayoutRow, { type DropPosition } from '@/features/shell/PageLayoutRow.vue'
 import PageLayoutOptions from '@/features/shell/PageLayoutOptions.vue'
 import { previewSelector } from '@/features/shell/PageLayoutPreview.vue'
 
@@ -12,7 +12,7 @@ import { previewSelector } from '@/features/shell/PageLayoutPreview.vue'
  * - 第二栏：点击第一栏的行后展开它的选项（样式，有多种布局时再列出布局）；模块组展开的是外框样式和组内的模块列表；
  * - 第三栏：点击第二栏中组内的模块后展开它的选项。
  * 每栏同时只展开一项，再次点击该行、点栏右上角的收起按钮或按 Esc（先收最右边一栏）收起。未勾选的模块不能展开。
- * 首页模块只能在所在分组内调整顺序，组内的模块只能在组内调整顺序。
+ * 首页模块只能在所在分组内调整顺序，组内的模块只能在组内调整顺序：用上移下移按钮，或按住整行拖到同一列表的其他位置。
  * 展开的栏中每个样式选项都有缩略图：面板只提供空的格子，通过 previews 事件告诉上层当前有哪些格子，由页面把部件渲染进去。
  * 位于应用外壳（.page 之外），跟随当前主题，直接使用 --ep- 语义变量。所有修改都通过事件交给上层。
  */
@@ -211,6 +211,169 @@ watch(
 
 onBeforeUnmount(() => document.removeEventListener('keydown', onKeyDown))
 
+// ---- 拖拽排序 ----
+
+// 用 pointer 事件实现（不用原生 HTML5 拖拽，后者在各浏览器中表现不一致）：
+// 长按行进入拖动：按住不动 LONG_PRESS 毫秒后整行浮起，之后整行跟随指针，按指针位置算出放下后的位置并显示插入线；
+// 长按生效前松开是普通点击（展开 / 收起），移动超过 MOVE_TOLERANCE 则放弃这次长按。
+// 松开时换算成与上移下移相同的偏移量交给上层，按 Esc 或指针被系统取消时放弃。
+// 首页分组的列表和组内模块的列表各是一个拖拽范围，只在同一列表内排序。
+
+/** 首页分组的列表和组内模块的列表各自的标识 */
+const homeListKey = (group: string) => `home:${group}`
+const CHILD_LIST = 'children'
+
+/** 按住多久（毫秒）进入拖动 */
+const LONG_PRESS = 400
+/** 长按生效前允许的手抖距离（屏幕像素），超过则不再进入拖动 */
+const MOVE_TOLERANCE = 6
+
+/** 按下行后的跟踪信息（不需要响应式） */
+interface DragSession {
+  list: string
+  /** 列表中各行的 id，按当前顺序 */
+  ids: readonly string[]
+  /** 被拖动的行原来的位置 */
+  from: number
+  /** 列表元素，用来量各行的位置 */
+  listElement: HTMLElement
+  pointerId: number
+  startX: number
+  startY: number
+  /** 指针最近的纵坐标，长按生效时用它确定位移 */
+  lastY: number
+  /** 长按计时器 */
+  timer: ReturnType<typeof setTimeout>
+  move: (id: string, offset: number) => void
+}
+
+let session: DragSession | null = null
+
+/** 正在拖动时的显示状态：offset 为整行跟随指针的位移，to 为放下后的位置 */
+const drag = ref<{ list: string; ids: readonly string[]; from: number; offset: number; to: number } | null>(null)
+
+function onDragStart(
+  event: PointerEvent,
+  list: string,
+  ids: readonly string[],
+  from: number,
+  move: (id: string, offset: number) => void,
+) {
+  const listElement = (event.target as Element).closest('ol')
+  if (event.button !== 0 || !(listElement instanceof HTMLElement)) return
+  // 不选中文字
+  event.preventDefault()
+  endDrag()
+  session = {
+    list,
+    ids,
+    from,
+    listElement,
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    lastY: event.clientY,
+    timer: setTimeout(startDragging, LONG_PRESS),
+    move,
+  }
+  window.addEventListener('pointermove', onPointerMove)
+  window.addEventListener('pointerup', onPointerUp)
+  window.addEventListener('pointercancel', endDrag)
+  window.addEventListener('keydown', onDragKeyDown, true)
+}
+
+/** 放下后的位置：其余各行中，中线在指针上方的行数 */
+function dropIndex(current: DragSession, clientY: number) {
+  return [...current.listElement.children].filter((row, index) => {
+    if (index === current.from) return false
+    const rect = row.getBoundingClientRect()
+    return rect.top + rect.height / 2 < clientY
+  }).length
+}
+
+/** 长按生效：整行浮起，进入拖动 */
+function startDragging() {
+  const current = session
+  if (!current) return
+  const { list, ids, from } = current
+  drag.value = { list, ids, from, offset: current.lastY - current.startY, to: from }
+}
+
+function onPointerMove(event: PointerEvent) {
+  const current = session
+  if (!current || event.pointerId !== current.pointerId) return
+  current.lastY = event.clientY
+  if (!drag.value) {
+    // 长按生效前移动了：不是长按，放弃跟踪，松开后照常算点击
+    const moved = Math.hypot(event.clientX - current.startX, event.clientY - current.startY)
+    if (moved > MOVE_TOLERANCE) endDrag()
+    return
+  }
+  drag.value = {
+    ...drag.value,
+    offset: event.clientY - current.startY,
+    to: dropIndex(current, event.clientY),
+  }
+}
+
+function onPointerUp(event: PointerEvent) {
+  const current = session
+  if (!current || event.pointerId !== current.pointerId) return
+  const state = drag.value
+  endDrag()
+  if (!state) return
+  // 进入过拖动：松开后浏览器还会在行上触发一次 click，拦掉它，免得把行展开或收起
+  suppressNextClick()
+  const offset = state.to - state.from
+  if (offset) current.move(current.ids[current.from]!, offset)
+}
+
+/** Esc：放弃这次拖动；已经在拖动时不让它再收起面板 */
+function onDragKeyDown(event: KeyboardEvent) {
+  if (event.key !== 'Escape') return
+  if (drag.value) event.stopPropagation()
+  endDrag()
+}
+
+function endDrag() {
+  if (session) clearTimeout(session.timer)
+  session = null
+  drag.value = null
+  window.removeEventListener('pointermove', onPointerMove)
+  window.removeEventListener('pointerup', onPointerUp)
+  window.removeEventListener('pointercancel', endDrag)
+  window.removeEventListener('keydown', onDragKeyDown, true)
+}
+
+function suppressNextClick() {
+  const stop = (event: MouseEvent) => {
+    event.stopPropagation()
+    event.preventDefault()
+  }
+  window.addEventListener('click', stop, { capture: true, once: true })
+  setTimeout(() => window.removeEventListener('click', stop, true))
+}
+
+onBeforeUnmount(endDrag)
+
+/** 某一行正在被拖动时的位移；不是被拖动的行返回 undefined */
+const dragOffset = (list: string, id: string) => {
+  const state = drag.value
+  return state?.list === list && state.ids[state.from] === id ? state.offset : undefined
+}
+
+/** 某一行的插入线：放下后会排在它前面 / 后面时显示，位置不变时不显示 */
+const dropPosition = (list: string, id: string): DropPosition | undefined => {
+  const state = drag.value
+  if (!state || state.list !== list || state.to === state.from || state.ids[state.to] !== id) {
+    return undefined
+  }
+  return state.to < state.from ? 'before' : 'after'
+}
+
+const moveHome = (group: string) => (id: string, offset: number) =>
+  emit('move', group, id, offset)
+
 // ---- 缩略图 ----
 
 /** 展开的栏中每个样式选项一张缩略图；格子的 name 与下方模板中 PageLayoutOptions 的 name 一致 */
@@ -307,9 +470,20 @@ function onChildLayout(layout: string) {
             :expandable="expandable(row)"
             :can-open="canOpen(row)"
             :open="openEntry?.key === homeKey(group.id, row.id)"
+            :drag-offset="dragOffset(homeListKey(group.id), row.id)"
+            :drop-position="dropPosition(homeListKey(group.id), row.id)"
             @open="onOpen(homeKey(group.id, row.id), $event)"
             @toggle="emit('toggle', group.id, row.id, $event)"
             @move="emit('move', group.id, row.id, $event)"
+            @drag-start="
+              onDragStart(
+                $event,
+                homeListKey(group.id),
+                group.rows.map((item) => item.id),
+                index,
+                moveHome(group.id),
+              )
+            "
           />
         </ol>
       </template>
@@ -347,9 +521,20 @@ function onChildLayout(layout: string) {
               :expandable="expandable(child)"
               :can-open="canOpen(child)"
               :open="openChild?.id === child.id"
+              :drag-offset="dragOffset(CHILD_LIST, child.id)"
+              :drop-position="dropPosition(CHILD_LIST, child.id)"
               @open="onOpenChild(child.id, $event)"
               @toggle="onChildToggle(child.id, $event)"
               @move="onChildMove(child.id, $event)"
+              @drag-start="
+                onDragStart(
+                  $event,
+                  CHILD_LIST,
+                  openGroup.row.children.map((item) => item.id),
+                  index,
+                  onChildMove,
+                )
+              "
             />
           </ol>
         </template>

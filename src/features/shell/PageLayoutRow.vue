@@ -4,9 +4,13 @@ import { useI18n } from 'vue-i18n'
 
 /**
  * 页面布局面板中的一行：部件 / 模块名、当前样式摘要，行尾的箭头表示可以在右侧一栏展开。
- * 首页模块（传了 index）另有勾选框、编号和上移下移按钮。
- * 点击行（勾选框和按钮除外）发出 open，由上层决定展开还是收起；其余修改也都通过事件交给上层。
+ * 首页模块（传了 index）另有勾选框、编号和上移下移按钮，并且可以长按整行（勾选框和上移下移按钮除外）后拖动调整顺序
+ * （用 pointer 事件实现，各浏览器表现一致；键盘和读屏仍用上移下移按钮）。
+ * 按下时发出 drag-start，之后是点击还是长按、跟随、插入位置和放下后的移动都由上层处理，这里只按 props 显示。
+ * 点击行（勾选框和按钮除外）发出 open，由上层决定展开还是收起；拖动过的不算点击。其余修改也都通过事件交给上层。
  */
+export type DropPosition = 'before' | 'after'
+
 const props = defineProps<{
   title: string
   /** 行右侧的摘要（当前样式 / 布局），不传则不显示 */
@@ -24,6 +28,10 @@ const props = defineProps<{
   open: boolean
   /** 模块组：名称加粗 */
   group?: boolean
+  /** 正在被拖动时，整行跟随指针的纵向位移（屏幕像素）；不在拖动时不传 */
+  dragOffset?: number
+  /** 拖动中放下时会插到这一行的前面 / 后面，显示插入线；不传则不显示 */
+  dropPosition?: DropPosition
 }>()
 
 const emit = defineEmits<{
@@ -31,20 +39,50 @@ const emit = defineEmits<{
   open: [keyboard: boolean]
   toggle: [enabled: boolean]
   move: [offset: number]
+  /** 在行上按下指针（勾选框和上移下移按钮除外），上层据此开始跟踪拖动 */
+  'drag-start': [event: PointerEvent]
 }>()
 
 const { t } = useI18n()
 
 const isModule = computed(() => props.index !== undefined)
+/** 列表中只有一项时不能拖动 */
+const canDrag = computed(() => isModule.value && (props.count ?? 0) > 1)
+const dragging = computed(() => props.dragOffset !== undefined)
 
 function onClick(event: MouseEvent) {
   if (props.canOpen || props.open) emit('open', event.detail === 0)
 }
+
+/** 按在勾选框或上移下移按钮上时不拖动，保留它们自己的操作 */
+function onPointerDown(event: PointerEvent) {
+  if (!canDrag.value) return
+  if ((event.target as Element).closest('.checkbox, .actions')) return
+  emit('drag-start', event)
+}
 </script>
 
 <template>
-  <li class="row" :class="{ 'is-off': enabled === false, 'is-group': group, 'is-open': open }">
-    <div class="row-header" :class="{ 'is-clickable': canOpen }" @click="onClick">
+  <!-- 拖动时的位移是指针的屏幕像素，写在行内样式里，不参与 px → rem 换算 -->
+  <li
+    class="row"
+    :class="[
+      {
+        'is-off': enabled === false,
+        'is-group': group,
+        'is-open': open,
+        'is-dragging': dragging,
+      },
+      dropPosition && `is-drop-${dropPosition}`,
+    ]"
+    :style="dragging ? { transform: `translateY(${dragOffset}px)` } : undefined"
+  >
+    <div
+      class="row-header"
+      :class="{ 'is-clickable': canOpen, 'is-draggable': canDrag }"
+      @click="onClick"
+      @pointerdown="onPointerDown"
+    >
       <template v-if="isModule">
         <input
           class="checkbox"
@@ -98,6 +136,7 @@ function onClick(event: MouseEvent) {
 
 <style scoped lang="less">
 .row {
+  position: relative;
   border: 1px solid var(--ep-color-border-default);
   border-radius: 8px;
   transition: border-color 0.2s;
@@ -123,6 +162,39 @@ function onClick(event: MouseEvent) {
       opacity: 0.8;
     }
   }
+
+  /* 拖动中：整行浮起、跟随指针，盖在其他行上面 */
+  &.is-dragging {
+    z-index: 1;
+    background: var(--ep-color-background-fill-surface-raised-l1);
+    box-shadow: 0 4px 12px var(--ep-neutral-black-black-20);
+    transition: none;
+
+    .row-header {
+      cursor: grabbing;
+    }
+  }
+
+  /* 插入线：画在与相邻行之间的空隙正中（列表的行间距为 6，插入线高 2，加上 1 的边框） */
+  &.is-drop-before::before,
+  &.is-drop-after::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    left: 0;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--ep-color-border-selected);
+    pointer-events: none;
+  }
+
+  &.is-drop-before::before {
+    top: -5px;
+  }
+
+  &.is-drop-after::after {
+    bottom: -5px;
+  }
 }
 
 .row-header {
@@ -132,6 +204,13 @@ function onClick(event: MouseEvent) {
   min-width: 0;
   padding: 6px 8px;
   user-select: none;
+
+  /* 可以拖动：不能展开的行（未勾选）显示抓手；能展开的行仍显示手形，按住拖动同样有效 */
+  &.is-draggable {
+    cursor: grab;
+    /* 触屏上按住行时不滚动面板 */
+    touch-action: none;
+  }
 
   &.is-clickable {
     cursor: pointer;
