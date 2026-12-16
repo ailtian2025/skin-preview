@@ -90,6 +90,11 @@ function openDrawerEntry(key: string) {
 function onSelect(name: string) {
   if (name !== route.name) router.push({ name })
 }
+
+function openDrawerDeposit() {
+  drawer.close()
+  onSelect('deposit-full')
+}
 </script>
 
 <template>
@@ -107,7 +112,7 @@ function onSelect(name: string) {
     @close-drawer="drawer.close"
     @login="session.signInDemo"
     @register="session.signInDemo"
-    @deposit="onSelect('deposit')"
+    @deposit="openDrawerDeposit"
     @open-activity="openDrawerEntry"
     @open-link="openDrawerEntry"
   >

@@ -75,8 +75,8 @@ const tabs = computed<TabBarItem[]>(() => [
 ])
 
 const center = computed<TabBarCenterItem>(() => ({
-  key: 'share',
-  label: t('nav.share'),
+  key: 'agent-activity',
+  label: t('nav.agentActivity'),
   icon: IconShare,
   image: shareImage,
   activeImage: shareActiveImage,
@@ -223,14 +223,14 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="tab-layout">
+  <div class="tab-layout" :style="{ '--tab-bar-height': `${barHeight}px` }">
     <main ref="content" class="content">
       <slot />
     </main>
     <!-- 占位：高度与导航栏相同，背景色取自内容区最后一个模块（行内样式都是从页面上读到的实际值，不需要换算） -->
     <div
       class="tab-bar-space"
-      :style="{ height: `${barHeight}px`, backgroundColor: spaceColor || undefined }"
+      :style="{ backgroundColor: spaceColor || undefined }"
       aria-hidden="true"
     />
     <!-- 定位放在外层容器上：样式组件按需异步加载，它的 CSS 晚于这里插入，直接给组件根元素设定位会被覆盖 -->
@@ -307,6 +307,7 @@ onBeforeUnmount(() => {
 
 .tab-bar-space {
   flex: none;
+  height: var(--tab-bar-height);
 }
 
 /*

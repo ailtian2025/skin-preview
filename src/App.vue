@@ -11,12 +11,13 @@ import { useLayoutFocusStore } from '@/stores/layout-focus'
 import { useSessionStore } from '@/stores/session'
 import { useCategoryNavStore } from '@/stores/category-nav'
 import { useDrawerStore } from '@/stores/drawer'
-import type { HomeSection, LayoutSection } from '@/config/page-layout'
+import { LAYOUT_SECTIONS, type HomeSection, type LayoutSection } from '@/config/page-layout'
 import {
   WIDGETS,
   isI18nText,
   isWidgetGroup,
   layoutOf,
+  stateOf,
   widthOf,
   type LayoutItem,
   type WidgetConfig,
@@ -58,13 +59,18 @@ const widgetLabel = (widget: string) => label(`${widgetKey(widget)}.name`, widge
 const variantOptions = (widget: string) =>
   (WIDGETS.find((entry) => entry.name === widget)?.variants ?? []).map((value) => ({
     value,
-    label: t('shell.variantN', { n: value }),
+    label: label(`${widgetKey(widget)}.variants.${value}`, t('shell.variantN', { n: value })),
   }))
 // 布局名对应语言文件中的 widgets.<分组>.<部件>.layouts.<布局>，缺少文案时直接显示布局名
 const layoutOptions = (widget: string) =>
   (WIDGETS.find((entry) => entry.name === widget)?.layouts ?? []).map((value) => ({
     value,
     label: label(`${widgetKey(widget)}.layouts.${value}`, value),
+  }))
+const stateOptions = (widget: string) =>
+  (WIDGETS.find((entry) => entry.name === widget)?.states ?? []).map((value) => ({
+    value,
+    label: label(`${widgetKey(widget)}.states.${value}`, value),
   }))
 const toRow = (id: string, config: WidgetConfig, title = widgetLabel(config.widget)) => ({
   id,
@@ -103,11 +109,13 @@ const toWidgetRow = (item: WidgetInstance, useWidgetName = false) => {
     enabled: item.enabled !== false,
     layout: layoutOf(item),
     layouts: layoutOptions(item.widget),
+    state: stateOf(item),
+    states: stateOptions(item.widget),
   }
 }
 // 模块组：组名来自配置，样式选项是外框的样式，组内的部件作为子项；
 // 组名已说明是哪个区块，组内的模块显示部件名（如「标题栏」）
-const toHomeRow = (item: LayoutItem) =>
+const toModuleRow = (item: LayoutItem) =>
   isWidgetGroup(item)
     ? {
         id: item.id,
@@ -125,7 +133,7 @@ const homeGroups = computed(() =>
   HOME_SECTIONS.map((section) => ({
     id: section,
     title: t(`shell.homeGroups.${section}`),
-    rows: pageLayout.home[section].map(toHomeRow),
+    rows: pageLayout.home[section].map(toModuleRow),
   })),
 )
 
@@ -134,15 +142,18 @@ const drawerGroups = computed(() => [
   {
     id: 'drawerModules',
     title: t('shell.contentModules'),
-    rows: pageLayout.drawerModules.map(toHomeRow),
+    rows: pageLayout.drawerModules.map(toModuleRow),
   },
 ])
 
 /**
  * 左侧面板「公共部件」下面的页面配置，按场景切换：抽屉打开时是抽屉的配置，关上后回到当前页面的配置。
- * 目前只有首页有页面配置，其他页面显示提示；以后按路由 name 补上对应页面的配置。
+ * 有布局配置的页面各自显示模块分组，其他页面显示提示。
  */
 const route = useRoute()
+const isDepositPage = computed(() => route.name === 'deposit' || route.name === 'deposit-full')
+const isProfilePage = computed(() => route.name === 'profile')
+const isAgentActivityPage = computed(() => route.name === 'agent-activity')
 const drawer = useDrawerStore()
 const pageConfig = computed(() => {
   const none = { inline: [], slots: [], groups: [] }
@@ -165,6 +176,77 @@ const pageConfig = computed(() => {
       empty: t('shell.homeEmpty'),
     }
   }
+  if (route.name === 'bonuses') {
+    return {
+      ...none,
+      title: t('shell.bonusesSection'),
+      groups: [
+        {
+          id: 'bonusesHeader',
+          title: t('shell.homeGroups.header'),
+          rows: pageLayout.bonuses.header.map(toModuleRow),
+        },
+        {
+          id: 'bonusesModules',
+          title: t('shell.contentModules'),
+          rows: pageLayout.bonuses.modules.map(toModuleRow),
+        },
+      ],
+      empty: t('shell.pageEmpty'),
+    }
+  }
+  if (isDepositPage.value) {
+    return {
+      ...none,
+      title: t('shell.depositSection'),
+      groups: [
+        {
+          id: 'depositHeader',
+          title: t('shell.topSection'),
+          rows: pageLayout.deposit.header.map(toModuleRow),
+        },
+        {
+          id: 'depositModules',
+          title: t('shell.contentModules'),
+          rows: pageLayout.deposit.modules.map(toModuleRow),
+        },
+      ],
+      empty: t('shell.pageEmpty'),
+    }
+  }
+  if (isProfilePage.value) {
+    return {
+      ...none,
+      title: t('shell.profileSection'),
+      groups: [
+        {
+          id: 'profileHeader',
+          title: t('shell.topSection'),
+          rows: pageLayout.profile.header.map(toModuleRow),
+        },
+        {
+          id: 'profileModules',
+          title: t('shell.contentModules'),
+          rows: pageLayout.profile.modules.map(toModuleRow),
+        },
+      ],
+      empty: t('shell.pageEmpty'),
+    }
+  }
+  if (isAgentActivityPage.value) {
+    return {
+      ...none,
+      title: t('shell.agentActivitySection'),
+      groups: [
+        {
+          id: 'agentActivityModules',
+          title: t('shell.contentModules'),
+          rows: pageLayout.agentActivityModules.map(toModuleRow),
+        },
+      ],
+      empty: t('shell.pageEmpty'),
+    }
+  }
   return { ...none, title: t('shell.pageSection'), empty: t('shell.pageEmpty') }
 })
 
@@ -184,8 +266,7 @@ function onLayoutWidth(slot: string, width: number) {
   if (isLayoutSlot(slot)) pageLayout.setLayoutWidth(slot, width)
 }
 
-/** 面板中的分组 id 就是模块列表名：首页的两组和抽屉内容 */
-const LAYOUT_SECTIONS: readonly LayoutSection[] = [...HOME_SECTIONS, 'drawerModules']
+/** 面板中的分组 id 就是模块列表名 */
 const isLayoutSection = (group: string): group is LayoutSection =>
   (LAYOUT_SECTIONS as readonly string[]).includes(group)
 
@@ -195,6 +276,9 @@ function onHomeVariant(group: string, id: string, variant: number) {
 function onHomeLayout(group: string, id: string, layout: string) {
   if (isLayoutSection(group)) pageLayout.setItemLayout(group, id, layout)
 }
+function onHomeState(group: string, id: string, state: string) {
+  if (isLayoutSection(group)) pageLayout.setItemState(group, id, state)
+}
 function onHomeMove(group: string, id: string, offset: number) {
   if (isLayoutSection(group)) pageLayout.moveItem(group, id, offset)
 }
@@ -202,11 +286,10 @@ function onHomeToggle(group: string, id: string, enabled: boolean) {
   if (isLayoutSection(group)) pageLayout.setItemEnabled(group, id, enabled)
 }
 
-// 样式选项的缩略图：面板只提供格子，由页面（views/main、views/main/tabs/home）把部件渲染进去；
-// 抽屉内容模块由 views/main 渲染
+// 样式选项的缩略图：面板只提供格子，由各页面把部件渲染进去；抽屉内容模块由 views/main 渲染
 const layoutPreview = useLayoutPreviewStore()
 function onPreviews(
-  list: readonly { target: string; group: string | null; id: string; variant: number }[],
+  list: readonly (Omit<LayoutPreview, 'section'> & { group: string | null })[],
 ) {
   layoutPreview.setPreviews(
     list.flatMap(({ group, ...preview }): LayoutPreview[] => {
@@ -241,7 +324,7 @@ const providerCategories = computed({
 </script>
 
 <template>
-  <div class="layout">
+  <div class="layout" :class="{ 'is-full-width-on-mobile': isDepositPage || isProfilePage || isAgentActivityPage }">
     <aside class="side side-left">
       <div class="side-inner">
         <PageLayoutEditor
@@ -252,6 +335,7 @@ const providerCategories = computed({
           @layout-width="onLayoutWidth"
           @home-variant="onHomeVariant"
           @home-layout="onHomeLayout"
+          @home-state="onHomeState"
           @move="onHomeMove"
           @toggle="onHomeToggle"
           @previews="onPreviews"
@@ -297,7 +381,7 @@ const providerCategories = computed({
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .layout {
   display: flex;
   gap: 24px;
@@ -367,5 +451,15 @@ const providerCategories = computed({
   transition:
     color 0.5s,
     background-color 0.5s;
+}
+
+@media (max-width: 500px) {
+  .layout.is-full-width-on-mobile {
+    justify-content: center;
+
+    > .side {
+      display: none;
+    }
+  }
 }
 </style>

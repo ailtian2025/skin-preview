@@ -12,7 +12,7 @@ import { previewSelector } from '@/features/shell/PageLayoutPreview.vue'
  * 面板分三栏，宽度相同、与屏幕同高、各自滚动，逐级向右展开：
  * - 第一栏：公共部件和当前页面配置的列表（首页模块按顶部区、内容模块分组），每项一行；场景切换后原来展开的项自动收起；
  * - 第二栏：点击第一栏的行后展开它的选项（样式，有多种布局时再列出布局）；模块组展开的是外框样式和组内的模块列表；
- * - 第三栏：点击第二栏中组内的模块后展开它的选项。
+ * - 第三栏：点击第二栏的组内模块或状态设置后展开对应选项。
  * 每栏同时只展开一项，再次点击该行、点栏右上角的收起按钮或按 Esc（先收最右边一栏）收起。未勾选的模块不能展开。
  * 首页模块只能在所在分组内调整顺序，组内的模块只能在组内调整顺序：用上移下移按钮，或按住整行拖到同一列表的其他位置。
  * 展开的栏中每个样式选项都有缩略图：面板只提供空的格子，通过 previews 事件告诉上层当前有哪些格子，由页面把部件渲染进去。
@@ -30,6 +30,8 @@ interface LayoutRow {
   layout?: string
   /** 布局选项；部件只有一种布局时为空 */
   layouts?: ReadonlyArray<{ value: string; label: string }>
+  state?: string
+  states?: ReadonlyArray<{ value: string; label: string }>
   /** 当前宽度（百分比）；部件不能调宽度时不传 */
   width?: number
   /** 宽度的范围和档位；部件不能调宽度时不传 */
@@ -57,6 +59,7 @@ interface LayoutPreview {
   group: string | null
   id: string
   variant: number
+  state?: string
 }
 
 interface HomeGroup {
@@ -103,6 +106,7 @@ const emit = defineEmits<{
   'layout-width': [slot: string, width: number]
   'home-variant': [group: string, id: string, variant: number]
   'home-layout': [group: string, id: string, layout: string]
+  'home-state': [group: string, id: string, state: string]
   move: [group: string, id: string, offset: number]
   toggle: [group: string, id: string, enabled: boolean]
   /** 当前展开的栏中需要渲染的缩略图；全部收起时为空数组 */
@@ -165,6 +169,7 @@ const entries = computed(() => {
 
 const openKey = ref<string | null>(null)
 const childId = ref<string | null>(null)
+const stateExpanded = ref(false)
 
 /** 第二栏：行被取消勾选或移除后自动收起 */
 const openEntry = computed(() => {
@@ -182,6 +187,23 @@ const openGroup = computed(() => {
 const openChild = computed(() =>
   openGroup.value?.row.children.find((child) => child.id === childId.value && canOpen(child)),
 )
+const stateEntry = computed(() => {
+  const entry = openEntry.value
+  if (!entry || entry.group === null || isGroupRow(entry.row) || !entry.row.states?.length) {
+    return undefined
+  }
+  return {
+    name: `state-${entry.key}`,
+    group: entry.group,
+    row: entry.row,
+    options: entry.row.states,
+  }
+})
+const openState = computed(() => (stateExpanded.value ? stateEntry.value : undefined))
+const stateSummary = computed(() => {
+  const entry = stateEntry.value
+  return entry?.options.find(({ value }) => value === entry.row.state)?.label
+})
 
 const root = ref<HTMLElement | null>(null)
 
@@ -191,7 +213,7 @@ function focusRow(key: string) {
 }
 
 /** 用键盘展开时，把焦点移到新展开的一栏中：选中的选项，没有选项时是第一个可展开的行 */
-function focusPanel(panel: 'detail' | 'child') {
+function focusPanel(panel: 'detail' | 'child' | 'state') {
   void nextTick(() => {
     const element = root.value?.querySelector(`[data-panel="${panel}"]`)
     const target =
@@ -205,6 +227,7 @@ function closeDetail(restoreFocus = false) {
   if (restoreFocus && openKey.value) focusRow(openKey.value)
   openKey.value = null
   childId.value = null
+  stateExpanded.value = false
 }
 
 function closeChild(restoreFocus = false) {
@@ -212,11 +235,23 @@ function closeChild(restoreFocus = false) {
   childId.value = null
 }
 
+function closeState(restoreFocus = false) {
+  if (restoreFocus && stateEntry.value) focusRow(stateEntry.value.name)
+  stateExpanded.value = false
+}
+
+function onOpenState(keyboard: boolean) {
+  if (openState.value) return closeState()
+  stateExpanded.value = true
+  if (keyboard) focusPanel('state')
+}
+
 /** 点击第一栏的行：在第二栏展开，已展开时收起；点击别的行直接切换过去 */
 function onOpen(key: string, keyboard: boolean) {
   if (openEntry.value?.key === key) return closeDetail()
   openKey.value = key
   childId.value = null
+  stateExpanded.value = false
   if (keyboard) focusPanel('detail')
   const entry = entries.value.get(key)
   if (entry?.group != null && canOpen(entry.row)) emit('select', entry.group, entry.row.id)
@@ -232,7 +267,8 @@ function onOpenChild(id: string, keyboard: boolean) {
 
 function onKeyDown(event: KeyboardEvent) {
   if (event.key !== 'Escape') return
-  if (openChild.value) closeChild(true)
+  if (openState.value) closeState(true)
+  else if (openChild.value) closeChild(true)
   else closeDetail(true)
 }
 
@@ -241,7 +277,10 @@ watch(
   () => openEntry.value !== undefined,
   (opened) => {
     if (opened) document.addEventListener('keydown', onKeyDown)
-    else document.removeEventListener('keydown', onKeyDown)
+    else {
+      document.removeEventListener('keydown', onKeyDown)
+      stateExpanded.value = false
+    }
   },
 )
 
@@ -431,6 +470,19 @@ const previews = computed<LayoutPreview[]>(() => {
   if (openGroup.value && openChild.value) {
     add(`child-${openChild.value.id}`, openGroup.value.section, openChild.value)
   }
+  const stateEntry = openState.value
+  if (stateEntry) {
+    const { name, group, row, options } = stateEntry
+    for (const { value } of options) {
+      list.push({
+        target: previewSelector(name, value),
+        group,
+        id: row.id,
+        variant: row.variant,
+        state: value,
+      })
+    }
+  }
   return list
 })
 
@@ -453,6 +505,11 @@ function onDetailLayout(layout: string) {
   if (!entry) return
   if (entry.group === null) emit('layout-layout', entry.row.id, layout)
   else emit('home-layout', entry.group, entry.row.id, layout)
+}
+
+function onStateSelect(state: string) {
+  const entry = openState.value
+  if (entry) emit('home-state', entry.group, entry.row.id, state)
 }
 
 /** 宽度只有公共部件有 */
@@ -624,10 +681,21 @@ function onChildLayout(layout: string) {
             />
           </ol>
         </template>
+        <ul v-else-if="stateEntry" class="rows">
+          <PageLayoutRow
+            :data-key="stateEntry.name"
+            :title="t('shell.widgetState')"
+            :summary="stateSummary"
+            :open="!!openState"
+            expandable
+            can-open
+            @open="onOpenState"
+          />
+        </ul>
       </PageLayoutOptions>
     </Transition>
 
-    <!-- 第三栏：组内展开的模块的选项 -->
+    <!-- 第三栏：组内模块的选项，或当前部件的可选展示状态 -->
     <Transition name="panel">
       <PageLayoutOptions
         v-if="openChild"
@@ -642,6 +710,17 @@ function onChildLayout(layout: string) {
         @variant="onChildVariant"
         @layout="onChildLayout"
         @close="closeChild(true)"
+      />
+      <PageLayoutOptions
+        v-else-if="openState"
+        class="panel-child"
+        data-panel="state"
+        :title="t('shell.widgetState')"
+        :name="openState.name"
+        :state="openState.row.state"
+        :states="openState.options"
+        @state="onStateSelect"
+        @close="closeState(true)"
       />
     </Transition>
   </div>

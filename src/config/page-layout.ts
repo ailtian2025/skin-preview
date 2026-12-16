@@ -64,6 +64,10 @@ export interface PageLayoutConfig {
     drawer: SlotConfig
   }
   home: HomeLayout
+  bonuses: BonusesLayout
+  deposit: DepositLayout
+  profile: ProfileLayout
+  agentActivityModules: WidgetInstance[]
   /**
    * 抽屉的内容模块：按数组顺序从上到下渲染，写法与首页内容模块相同（可以有模块组），id 在抽屉中唯一；
    * 最后一个模块贴在抽屉底部（如社交账号栏）。登录状态、余额、游戏、奖池金额、社交账号等运行时数据由页面框架提供
@@ -81,8 +85,36 @@ export interface HomeLayout {
 
 export type HomeSection = keyof HomeLayout
 
-/** 可以在左侧面板中编辑的模块列表：首页的两组，以及抽屉的内容模块 */
-export type LayoutSection = HomeSection | 'drawerModules'
+/** 优惠页的顶部区一起吸顶，内容模块在分类标签下方渲染 */
+export interface BonusesLayout {
+  header: WidgetInstance[]
+  modules: WidgetInstance[]
+}
+
+export interface DepositLayout {
+  header: WidgetInstance[]
+  modules: WidgetInstance[]
+}
+
+export interface ProfileLayout {
+  header: WidgetInstance[]
+  modules: WidgetInstance[]
+}
+
+/** 可以在左侧面板中编辑的模块列表，也是它们的地址栏参数名 */
+export const LAYOUT_SECTIONS = [
+  'header',
+  'modules',
+  'bonusesHeader',
+  'bonusesModules',
+  'depositHeader',
+  'depositModules',
+  'profileHeader',
+  'profileModules',
+  'agentActivityModules',
+  'drawerModules',
+] as const
+export type LayoutSection = (typeof LAYOUT_SECTIONS)[number]
 
 export const PAGE_LAYOUT: PageLayoutConfig = {
   layout: {
@@ -429,6 +461,61 @@ export const PAGE_LAYOUT: PageLayoutConfig = {
       },
     ],
   },
+  bonuses: {
+    header: [{ id: 'category-tabs', widget: 'bonuses/category-tabs', variant: 1 }],
+    modules: [{ id: 'event-list', widget: 'bonuses/event-list', variant: 1 }],
+  },
+  deposit: {
+    header: [{ id: 'deposit-header', widget: 'deposit/header', variant: 1 }],
+    modules: [
+      { id: 'channels', widget: 'deposit/channel-tabs', variant: 1 },
+      { id: 'amount', widget: 'deposit/amount-fields', variant: 1 },
+      { id: 'presets', widget: 'deposit/amount-presets', variant: 1 },
+      { id: 'bonus', widget: 'deposit/bonus-toggle', variant: 1 },
+      { id: 'submit', widget: 'deposit/submit', variant: 1 },
+    ],
+  },
+  profile: {
+    header: [{ id: 'account', widget: 'profile/account-card', variant: 1 }],
+    modules: [
+      { id: 'vip', widget: 'profile/vip-card', variant: 1 },
+      {
+        id: 'support',
+        widget: 'profile/menu-list',
+        variant: 1,
+        props: {
+          title: { i18n: 'profile.menu.support' },
+          entries: [
+            { key: 'support', label: { i18n: 'profile.menu.support' }, accent: true },
+          ],
+        },
+      },
+      {
+        id: 'settings',
+        widget: 'profile/menu-list',
+        variant: 1,
+        props: {
+          entries: [
+            { key: 'reports', label: { i18n: 'profile.menu.reports' } },
+            { key: 'invite', label: { i18n: 'profile.menu.invite' } },
+            { key: 'security', label: { i18n: 'profile.menu.security' } },
+            { key: 'language', label: { i18n: 'profile.menu.language' } },
+          ],
+        },
+      },
+      {
+        id: 'sign-out',
+        widget: 'profile/menu-list',
+        variant: 1,
+        props: {
+          title: { i18n: 'profile.menu.signOut' },
+          centered: true,
+          entries: [{ key: 'sign-out', label: { i18n: 'profile.menu.signOut' } }],
+        },
+      },
+    ],
+  },
+  agentActivityModules: [{ id: 'campaign', widget: 'agent-activity/campaign', variant: 1 }],
   // 抽屉内容（Figma「侧边栏-未登录 / 已登录」）：账户栏、热门游戏、活动入口、奖池、快捷链接、社交账号
   drawerModules: [
     {

@@ -1,10 +1,10 @@
 <script lang="ts">
 /** 缩略图格子的 data-layout-preview 属性值：name 为所在一栏的单选框前缀（在页面内唯一），variant 为样式编号 */
-export const previewKey = (name: string, variant: number) => `${name}:${variant}`
+export const previewKey = (name: string, value: number | string) => `${name}:${value}`
 
 /** 缩略图格子的选择器：页面的 features 用 <Teleport :to> 把部件渲染进这个格子 */
-export const previewSelector = (name: string, variant: number) =>
-  `[data-layout-preview="${previewKey(name, variant)}"]`
+export const previewSelector = (name: string, value: number | string) =>
+  `[data-layout-preview="${previewKey(name, value)}"]`
 </script>
 
 <script setup lang="ts">

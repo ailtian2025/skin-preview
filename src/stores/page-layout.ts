@@ -1,18 +1,24 @@
 import { defineStore } from 'pinia'
 import { computed, reactive } from 'vue'
 import {
+  LAYOUT_SECTIONS,
   PAGE_LAYOUT,
+  type BonusesLayout,
+  type DepositLayout,
   type HomeLayout,
   type LayoutSection,
   type PageLayoutConfig,
+  type ProfileLayout,
   type SlotConfig,
 } from '@/config/page-layout'
 import {
   hasLayout,
+  hasState,
   hasVariant,
   hasWidth,
   isWidgetGroup,
   layoutOf,
+  stateOf,
   widthOf,
   type LayoutItem,
   type WidgetConfig,
@@ -52,9 +58,10 @@ function variantTarget(item: LayoutItem): WidgetConfig | undefined {
  *
  * - 固定部件（PAGE_LAYOUT.layout）：参数名是槽位名，值写成 [<样式>][~<布局>][*<宽度>]，只写改动过的部分，
  *   如 tabBar=2、drawer=~right*60（右侧弹出、宽 60%）
- * - 模块列表（首页两组、抽屉内容）：参数名是列表名（header、modules、drawerModules），值是改动过的项，用逗号分隔，每项写成
- *     <id>[.<样式>][~<布局>][@<位置>][:on|:off][(<组内改动的项>)]
+ * - 模块列表：参数名见 LAYOUT_SECTIONS，值是改动过的项，用逗号分隔，每项写成
+ *     <id>[.<样式>][~<布局>][!<状态>][@<位置>][:on|:off][(<组内改动的项>)]
  *   .<样式>：样式编号，模块组是外框的样式；~<布局>：布局名（部件有多种布局时）；@<位置>：在所在列表中的位置，从 1 开始；
+ *   !<状态>：部件的展示状态名，如 profileModules=vip!max-level
  *   :off / :on：隐藏 / 显示；括号里是模块组内改动的部件，写法相同，位置按组内计算
  * - 顺序只记录"移动过"的项：与默认顺序的最长公共子序列之外的项。还原时先把它们取出，再按位置从小到大插回
  * - 配置文件改过之后，旧链接里不存在的 id、不存在的样式编号或布局会被忽略，没提到的模块按配置文件显示
@@ -62,8 +69,17 @@ function variantTarget(item: LayoutItem): WidgetConfig | undefined {
 
 type LayoutSlot = keyof PageLayoutConfig['layout']
 const LAYOUT_SLOTS = Object.keys(PAGE_LAYOUT.layout) as LayoutSlot[]
-/** 可以在面板中编辑的模块列表，也是它们的地址栏参数名 */
-const SECTIONS: readonly LayoutSection[] = ['header', 'modules', 'drawerModules']
+const INITIAL_SECTIONS: Record<LayoutSection, readonly LayoutItem[]> = {
+  ...PAGE_LAYOUT.home,
+  bonusesHeader: PAGE_LAYOUT.bonuses.header,
+  bonusesModules: PAGE_LAYOUT.bonuses.modules,
+  depositHeader: PAGE_LAYOUT.deposit.header,
+  depositModules: PAGE_LAYOUT.deposit.modules,
+  profileHeader: PAGE_LAYOUT.profile.header,
+  profileModules: PAGE_LAYOUT.profile.modules,
+  agentActivityModules: PAGE_LAYOUT.agentActivityModules,
+  drawerModules: PAGE_LAYOUT.drawerModules,
+}
 
 /** 固定部件的参数值：[<样式>][~<布局>][*<宽度>] */
 const SLOT_RE = /^(\d+)?(?:~([\w-]+))?(?:\*(\d+))?$/
@@ -80,7 +96,7 @@ function encodeSlot(current: SlotConfig, initial: SlotConfig): string {
 }
 
 /** 布局占用的地址栏参数名，其他参数不受影响 */
-export const LAYOUT_QUERY_KEYS: readonly string[] = [...LAYOUT_SLOTS, ...SECTIONS]
+export const LAYOUT_QUERY_KEYS: readonly string[] = [...LAYOUT_SLOTS, ...LAYOUT_SECTIONS]
 
 /** current 相对 initial 移动过的 id：两者最长公共子序列之外的项 */
 function movedIds(initial: readonly string[], current: readonly string[]): Set<string> {
@@ -123,6 +139,8 @@ function encodeItems(current: readonly LayoutItem[], initial: readonly LayoutIte
     if (!isWidgetGroup(item) && !isWidgetGroup(base)) {
       const layout = layoutOf(item)
       if (layout !== layoutOf(base)) token += `~${layout}`
+      const state = stateOf(item)
+      if (state !== stateOf(base)) token += `!${state}`
     }
     if (moved.has(item.id)) token += `@${index + 1}`
     const enabled = item.enabled !== false
@@ -139,12 +157,13 @@ interface ItemChange {
   id: string
   variant?: number
   layout?: string
+  state?: string
   position?: number
   enabled?: boolean
   children: ItemChange[]
 }
 
-const TOKEN_RE = /^([\w-]+)(?:\.(\d+))?(?:~([\w-]+))?(?:@(\d+))?(?::(on|off))?(?:\((.*)\))?$/
+const TOKEN_RE = /^([\w-]+)(?:\.(\d+))?(?:~([\w-]+))?(?:!([\w-]+))?(?:@(\d+))?(?::(on|off))?(?:\((.*)\))?$/
 
 /** 按顶层的逗号拆分（括号里的逗号属于组内的项） */
 function splitTokens(text: string): string[] {
@@ -169,12 +188,13 @@ function decodeItems(text: string): ItemChange[] {
   return splitTokens(text).flatMap((token): ItemChange[] => {
     const match = TOKEN_RE.exec(token)
     if (!match) return []
-    const [, id = '', variant, layout, position, enabled, children] = match
+    const [, id = '', variant, layout, state, position, enabled, children] = match
     return [
       {
         id,
         variant: variant ? Number(variant) : undefined,
         layout,
+        state,
         position: position ? Number(position) : undefined,
         enabled: enabled ? enabled === 'on' : undefined,
         children: children ? decodeItems(children) : [],
@@ -194,8 +214,11 @@ function applyItems(list: LayoutItem[], changes: readonly ItemChange[]) {
     if (target && change.variant !== undefined && hasVariant(target.widget, change.variant)) {
       target.variant = change.variant
     }
-    if (!isWidgetGroup(item) && change.layout && hasLayout(item.widget, change.layout)) {
-      item.layout = change.layout
+    if (!isWidgetGroup(item)) {
+      if (change.layout && hasLayout(item.widget, change.layout)) item.layout = change.layout
+      // VIP 卡片旧链接里的样式 2 对应满级状态。
+      const state = change.state ?? (item.widget === 'profile/vip-card' && change.variant === 2 ? 'max-level' : undefined)
+      if (state && hasState(item.widget, state)) item.state = state
     }
     if (change.enabled !== undefined) item.enabled = change.enabled
     if (isWidgetGroup(item)) applyItems(item.children, change.children)
@@ -211,23 +234,32 @@ function applyItems(list: LayoutItem[], changes: readonly ItemChange[]) {
 
 /**
  * 当前的页面布局：初始值来自 src/config/page-layout.ts，再叠加地址栏参数中的改动；左侧「页面布局」面板通过这里的方法修改。
- * 页面（views）把 layout / visibleHome / visibleDrawerModules 传给 features，features 用 resolveWidget() 取得组件并按顺序渲染。
- * 模块用「列表 + id」定位（列表见 LayoutSection），模块组内的部件也一样（id 在整个首页、整个抽屉中唯一）。
+ * 页面（views）把公共部件和可见模块传给 features，features 用 resolveWidget() 取得组件并按顺序渲染。
+ * 模块用「列表 + id」定位（列表见 LayoutSection），模块组内的部件也一样。
  * query 是当前布局对应的地址栏参数，由 src/router 同步到地址栏。
  */
 export const usePageLayoutStore = defineStore('page-layout', () => {
   const layout = reactive<PageLayoutConfig['layout']>(structuredClone(PAGE_LAYOUT.layout))
   /** 首页的全部模块（含未勾选的），按顶部区 / 内容模块分组，供左侧面板编辑 */
   const home = reactive<HomeLayout>(structuredClone(PAGE_LAYOUT.home))
+  /** 优惠页的全部模块（含未勾选的），按顶部区 / 内容模块分组，供左侧面板编辑 */
+  const bonuses = reactive<BonusesLayout>(structuredClone(PAGE_LAYOUT.bonuses))
+  const deposit = reactive<DepositLayout>(structuredClone(PAGE_LAYOUT.deposit))
+  const profile = reactive<ProfileLayout>(structuredClone(PAGE_LAYOUT.profile))
+  const agentActivityModules = reactive(structuredClone(PAGE_LAYOUT.agentActivityModules))
   /** 抽屉的全部内容模块（含未勾选的），供左侧面板编辑 */
   const drawerModules = reactive<LayoutItem[]>(structuredClone(PAGE_LAYOUT.drawerModules))
 
-  /** 模块列表：首页的两组或抽屉内容 */
-  function listOf(section: LayoutSection): LayoutItem[] {
-    return section === 'drawerModules' ? drawerModules : home[section]
-  }
-  function initialListOf(section: LayoutSection): readonly LayoutItem[] {
-    return section === 'drawerModules' ? PAGE_LAYOUT.drawerModules : PAGE_LAYOUT.home[section]
+  const sections: Record<LayoutSection, LayoutItem[]> = {
+    ...home,
+    bonusesHeader: bonuses.header,
+    bonusesModules: bonuses.modules,
+    depositHeader: deposit.header,
+    depositModules: deposit.modules,
+    profileHeader: profile.header,
+    profileModules: profile.modules,
+    agentActivityModules,
+    drawerModules,
   }
 
   // 首屏直接按地址栏参数渲染，不会先显示默认布局再跳变
@@ -238,9 +270,9 @@ export const usePageLayoutStore = defineStore('page-layout', () => {
     if (layoutName) setLayoutLayout(slot, layoutName)
     if (width) setLayoutWidth(slot, Number(width))
   }
-  for (const section of SECTIONS) {
+  for (const section of LAYOUT_SECTIONS) {
     const value = params.get(section)
-    if (value) applyItems(listOf(section), decodeItems(value))
+    if (value) applyItems(sections[section], decodeItems(value))
   }
 
   /** 当前布局对应的地址栏参数：只包含与配置文件不同的部分，参数名见 LAYOUT_QUERY_KEYS */
@@ -250,8 +282,8 @@ export const usePageLayoutStore = defineStore('page-layout', () => {
       const value = encodeSlot(layout[slot], PAGE_LAYOUT.layout[slot])
       if (value) result[slot] = value
     }
-    for (const section of SECTIONS) {
-      const tokens = encodeItems(listOf(section), initialListOf(section))
+    for (const section of LAYOUT_SECTIONS) {
+      const tokens = encodeItems(sections[section], INITIAL_SECTIONS[section])
       if (tokens.length) result[section] = tokens.join(',')
     }
     return result
@@ -261,12 +293,22 @@ export const usePageLayoutStore = defineStore('page-layout', () => {
     header: home.header.filter((entry) => entry.enabled !== false),
     modules: visibleItems(home.modules),
   }))
+  /** 优惠页实际渲染的模块 */
+  const visibleBonuses = computed<BonusesLayout>(() => ({
+    header: bonuses.header.filter((entry) => entry.enabled !== false),
+    modules: bonuses.modules.filter((entry) => entry.enabled !== false),
+  }))
+  const visibleDeposit = computed<DepositLayout>(() => ({
+    header: deposit.header.filter((entry) => entry.enabled !== false),
+    modules: deposit.modules.filter((entry) => entry.enabled !== false),
+  }))
+  const visibleProfile = computed<ProfileLayout>(() => ({
+    header: profile.header.filter((entry) => entry.enabled !== false),
+    modules: profile.modules.filter((entry) => entry.enabled !== false),
+  }))
+  const visibleAgentActivityModules = computed(() => agentActivityModules.filter((item) => item.enabled !== false))
   /** 抽屉实际渲染的内容模块 */
   const visibleDrawerModules = computed(() => visibleItems(drawerModules))
-
-  function visibleListOf(section: LayoutSection): LayoutItem[] {
-    return section === 'drawerModules' ? visibleDrawerModules.value : visibleHome.value[section]
-  }
 
   function setLayoutVariant(slot: LayoutSlot, variant: number) {
     if (hasVariant(layout[slot].widget, variant)) layout[slot].variant = variant
@@ -284,20 +326,25 @@ export const usePageLayoutStore = defineStore('page-layout', () => {
 
   /** 切换部件的样式；对模块组切换的是它外框的样式 */
   function setItemVariant(section: LayoutSection, id: string, variant: number) {
-    const item = locate(listOf(section), id)?.item
+    const item = locate(sections[section], id)?.item
     const target = item && variantTarget(item)
     if (target && hasVariant(target.widget, variant)) target.variant = variant
   }
 
   /** 切换部件的布局（部件在 types.ts 中导出 LAYOUTS 时才有多种布局） */
   function setItemLayout(section: LayoutSection, id: string, layout: string) {
-    const item = locate(listOf(section), id)?.item
+    const item = locate(sections[section], id)?.item
     if (item && !isWidgetGroup(item) && hasLayout(item.widget, layout)) item.layout = layout
+  }
+
+  function setItemState(section: LayoutSection, id: string, state: string) {
+    const item = locate(sections[section], id)?.item
+    if (item && !isWidgetGroup(item) && hasState(item.widget, state)) item.state = state
   }
 
   /** 在所在列表内上移（offset = -1）或下移（offset = 1）一位：模块组整体移动，组内的部件只在组内移动 */
   function moveItem(section: LayoutSection, id: string, offset: number) {
-    const found = locate(listOf(section), id)
+    const found = locate(sections[section], id)
     if (!found) return
     const { list } = found
     const from = list.indexOf(found.item)
@@ -309,29 +356,39 @@ export const usePageLayoutStore = defineStore('page-layout', () => {
 
   /** 勾选 / 取消勾选：控制模块（或整个模块组）是否显示 */
   function setItemEnabled(section: LayoutSection, id: string, enabled: boolean) {
-    const item = locate(listOf(section), id)?.item
+    const item = locate(sections[section], id)?.item
     if (item) item.enabled = enabled
   }
 
   /**
-   * 左侧面板缩略图用：首页或抽屉中正在显示的某一项（含模块组内的部件）换成指定样式后的副本，不修改布局；
+   * 左侧面板缩略图用：正在显示的某一项（含模块组内的部件）换成指定样式或状态后的副本，不修改布局；
    * 模块组换的是外框的样式。该项没有显示、没有这个样式或模块组没有外框时返回 undefined
    */
   function previewItem(
     section: LayoutSection,
     id: string,
     variant: number,
+    state?: string,
   ): LayoutItem | undefined {
-    const item = locate(visibleListOf(section), id)?.item
+    const item = locate(visibleItems(sections[section]), id)?.item
     const target = item && variantTarget(item)
     if (!item || !target || !hasVariant(target.widget, variant)) return undefined
-    return isWidgetGroup(item) ? { ...item, frame: { ...target, variant } } : { ...item, variant }
+    if (isWidgetGroup(item)) return { ...item, frame: { ...target, variant } }
+    return { ...item, variant, state: state && hasState(item.widget, state) ? state : item.state }
   }
 
   return {
     layout,
     home,
     visibleHome,
+    bonuses,
+    visibleBonuses,
+    deposit,
+    visibleDeposit,
+    profile,
+    visibleProfile,
+    agentActivityModules,
+    visibleAgentActivityModules,
     drawerModules,
     visibleDrawerModules,
     query,
@@ -341,6 +398,7 @@ export const usePageLayoutStore = defineStore('page-layout', () => {
     setLayoutWidth,
     setItemVariant,
     setItemLayout,
+    setItemState,
     moveItem,
     setItemEnabled,
   }

@@ -4,14 +4,16 @@ import { LAYOUT_QUERY_KEYS, usePageLayoutStore } from '@/stores/page-layout'
 import MainPage from '@/views/main/index.vue'
 import HomeTab from '@/views/main/tabs/home/index.vue'
 
+const DepositTab = () => import('@/views/main/tabs/deposit/index.vue')
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
       path: '/',
       component: MainPage,
-      // 底部导航的五个子页，位于 views/main/tabs/<name>/；
-      // name 与 src/features/layout/TabLayout.vue 中导航项的 key 对应
+      // 带底部导航的子页位于 views/main/tabs/<name>/；
+      // name 与 src/features/main/index.vue 中导航项的 key 对应
       children: [
         { path: '', name: 'home', component: HomeTab },
         {
@@ -24,17 +26,20 @@ const router = createRouter({
           name: 'share',
           component: () => import('@/views/main/tabs/share/index.vue'),
         },
-        {
-          path: 'deposit',
-          name: 'deposit',
-          component: () => import('@/views/main/tabs/deposit/index.vue'),
-        },
+        { path: 'deposit', name: 'deposit', component: DepositTab },
         {
           path: 'profile',
           name: 'profile',
           component: () => import('@/views/main/tabs/profile/index.vue'),
         },
       ],
+    },
+    // 全屏入口复用充值页，直接由 App 的路由出口渲染。
+    { path: '/assets/deposit', name: 'deposit-full', component: DepositTab },
+    {
+      path: '/activity/agent',
+      name: 'agent-activity',
+      component: () => import('@/views/agent-activity/index.vue'),
     },
     // 未知地址回到首页
     { path: '/:pathMatch(.*)*', redirect: { name: 'home' } },

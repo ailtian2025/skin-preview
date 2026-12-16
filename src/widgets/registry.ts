@@ -49,6 +49,8 @@ export interface WidgetInstance extends WidgetConfig {
    * 布局：部件在 types.ts 中导出 LAYOUTS 时可选，作为 layout prop 传给部件；不写时由部件使用默认布局（LAYOUTS 的第一项）
    */
   layout?: string
+  /** 展示状态，由部件 types.ts 的 STATES 声明，第一项为默认状态 */
+  state?: string
   /** 传给部件组件的 props；文案写成 I18nText */
   props?: Readonly<Record<string, unknown>>
 }
@@ -115,6 +117,8 @@ export interface WidthRange {
 
 /** 部件名 → 布局名（来自部件 types.ts 导出的 LAYOUTS；没有导出的部件只有一种布局，不在这里） */
 const layouts = new Map<string, readonly string[]>()
+/** 部件名 → 可配置的展示状态（来自部件 types.ts 的 STATES） */
+const states = new Map<string, readonly string[]>()
 /** 部件名 → 宽度选项（来自部件 types.ts 导出的 WIDTH；没有导出的部件不能调宽度，不在这里） */
 const widths = new Map<string, WidthRange>()
 
@@ -124,15 +128,19 @@ function isWidthRange(value: unknown): value is WidthRange {
   return [min, max, step, initial].every((item) => typeof item === 'number') && step! > 0
 }
 
-// 取整个模块再读 LAYOUTS / WIDTH：用 import: 'LAYOUTS' 会生成具名导入，没有导出它的 types.ts 会加载失败
+// 取整个模块再读可选的 LAYOUTS、STATES、WIDTH，避免缺少具名导出时加载失败
 for (const [file, types] of Object.entries(
-  import.meta.glob<{ LAYOUTS?: readonly string[]; WIDTH?: unknown }>('./*/*/types.ts', {
-    eager: true,
-  }),
+  import.meta.glob<{ LAYOUTS?: readonly string[]; STATES?: readonly string[]; WIDTH?: unknown }>(
+    './*/*/types.ts',
+    {
+      eager: true,
+    },
+  ),
 )) {
   const match = /^\.\/([a-z0-9-]+\/[a-z0-9-]+)\/types\.ts$/.exec(file)
   if (!match?.[1]) continue
   if (types.LAYOUTS?.length) layouts.set(match[1], types.LAYOUTS)
+  if (types.STATES?.length) states.set(match[1], types.STATES)
   if (isWidthRange(types.WIDTH)) widths.set(match[1], types.WIDTH)
 }
 
@@ -144,11 +152,13 @@ export const WIDGETS: ReadonlyArray<{
   name: string
   variants: readonly number[]
   layouts: readonly string[]
+  states: readonly string[]
   width?: WidthRange
 }> = [...registry.keys()].sort().map((name) => ({
   name,
   variants: [...(registry.get(name)?.keys() ?? [])].sort((a, b) => a - b),
   layouts: layouts.get(name) ?? [],
+  states: states.get(name) ?? [],
   width: widths.get(name),
 }))
 
@@ -166,6 +176,15 @@ export function hasLayout(widget: string, layout: string) {
 export function layoutOf({ widget, layout }: Pick<WidgetInstance, 'widget' | 'layout'>) {
   const list = layouts.get(widget)
   return list && (layout && list.includes(layout) ? layout : list[0])
+}
+
+export function hasState(widget: string, state: string) {
+  return states.get(widget)?.includes(state) ?? false
+}
+
+export function stateOf({ widget, state }: Pick<WidgetInstance, 'widget' | 'state'>) {
+  const options = states.get(widget)
+  return options && (state && options.includes(state) ? state : options[0])
 }
 
 /** 部件能否用这个宽度：在 WIDTH 的范围内，并且落在某一档上 */

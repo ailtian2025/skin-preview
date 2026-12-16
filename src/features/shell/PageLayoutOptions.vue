@@ -19,6 +19,8 @@ const props = defineProps<{
   variants?: ReadonlyArray<{ value: number; label: string }>
   layout?: string
   layouts?: ReadonlyArray<{ value: string; label: string }>
+  state?: string
+  states?: ReadonlyArray<{ value: string; label: string }>
   /** 当前宽度（百分比）；不传则不显示宽度滑条 */
   width?: number
   /** 宽度的范围和档位 */
@@ -32,6 +34,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   variant: [variant: number]
   layout: [layout: string]
+  state: [state: string]
   width: [width: number]
   close: []
 }>()
@@ -122,6 +125,25 @@ function onWidthInput(event: Event) {
           @change="emit('layout', option.value)"
         />
         <span class="tile-label">{{ option.label }}</span>
+      </label>
+    </div>
+    <div v-if="states?.length" class="tiles tiles-preview" role="radiogroup" :aria-label="title">
+      <label
+        v-for="option in states"
+        :key="option.value"
+        class="tile"
+        :class="{ 'is-selected': state === option.value }"
+      >
+        <input
+          class="tile-radio"
+          type="radio"
+          :name="`${name}-state`"
+          :value="option.value"
+          :checked="state === option.value"
+          @change="emit('state', option.value)"
+        />
+        <span class="tile-label">{{ option.label }}</span>
+        <PageLayoutPreview :preview-id="previewKey(name, option.value)" />
       </label>
     </div>
     <div v-if="slider && widthRange" class="width">

@@ -110,7 +110,7 @@ function previewData({
 const layoutPreview = useLayoutPreviewStore()
 const previews = computed(() =>
   layoutPreview.previews.flatMap((preview) => {
-    if (preview.section === 'layout' || preview.section === 'drawerModules') return []
+    if (preview.section !== 'header' && preview.section !== 'modules') return []
     const item = pageLayout.previewItem(preview.section, preview.id, preview.variant)
     if (!item) return []
     const data = 'widget' in item ? previewData(item) : undefined
@@ -221,14 +221,14 @@ function onChangeLanguage() {
 }
 
 function onDeposit() {
-  router.push({ name: 'deposit' })
+  router.push({ name: 'deposit-full' })
 }
 
 // ===== 快捷入口 =====
 
 /** 快捷入口的 key 与页面路由的对应；VIP 和提现页面完成后再补上 */
 const QUICK_ENTRY_ROUTES: Record<string, string> = {
-  deposit: 'deposit',
+  deposit: 'deposit-full',
   bonus: 'bonuses',
 }
 
